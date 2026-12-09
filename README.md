@@ -8,7 +8,7 @@ Remote control hub and version-controlled mirror of the **CachyOS AI_OS MCP Serv
 |---|---|---|---|
 | **SSH Control** | `arkan@192.168.8.222` | `ssh cachyos` (`100.72.56.35`) | Key auth (`~/.ssh/id_ed25519_cachyos`); `sudo -u aicockpit -i` to assume service profile |
 | **Service Owner** | `aicockpit` (UID 1003, unknown random password) | `/srv/aicockpit` (on `/mnt/nvme-fast`) | Audited sudo (`/var/log/aicockpit-sudo.log`), `/etc/aios/secrets.env` (`0640`) |
-| **Unified AI_OS MCP (45 tools)** | `http://192.168.8.222:8109/mcp` | `http://cachyos:8109/mcp` & `https://cachyos.tail2c7e84.ts.net:8446/mcp` | `aios-mcp.service` v2.0.0 (AI_OS + Stash + Overhaul unified) |
+| **Unified AI_OS MCP (45 tools)** | `http://192.168.8.222:8109/mcp` | `https://cachyos.tail2c7e84.ts.net/mcp` (`:8446/mcp` & `:8446/health`) | `aios-mcp.service` v2.0.0 (AI_OS + Stash + Overhaul unified) |
 | **AI_OS Cockpit** | `http://192.168.8.222:8100` | `https://cachyos.tail2c7e84.ts.net:10000` | `aios-cockpit.service` |
 | **Antigravity Web Console** | `http://192.168.8.222:8110` | `https://cachyos.tail2c7e84.ts.net` | `antigravity-web-console.service` |
 | **Browser VM noVNC** | `127.0.0.1:6080` | `https://cachyos.tail2c7e84.ts.net:8443` | `aios-vm-aios-browser.service` |
