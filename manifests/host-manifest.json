@@ -22,6 +22,7 @@
     "aios-mcp.service",
     "aios-ops-agent.service",
     "aios-overhaul-mcp.service",
+    "aios-poormans-github.service",
     "aios-router.service",
     "aios-stash-ai-model-server.service",
     "aios-stash-ai-postgres.service",
@@ -44,5 +45,5 @@
     "aios-watchdog.timer",
     "aios-workspace-sync.timer"
   ],
-  "synced_at_utc": "2026-12-09T03:27:51.824497+00:00"
+  "synced_at_utc": "2026-12-09T03:30:54.386012+00:00"
 }

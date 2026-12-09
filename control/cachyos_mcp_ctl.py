@@ -184,7 +184,13 @@ def cmd_tools(args: argparse.Namespace) -> int:
 
 
 def cmd_call(args: argparse.Namespace) -> int:
-    tool_args = json.loads(args.args) if args.args else {}
+    if getattr(args, "stdin", False):
+        raw_args = sys.stdin.read().strip() or "{}"
+    elif getattr(args, "args_file", None):
+        raw_args = Path(args.args_file).read_text(encoding="utf-8")
+    else:
+        raw_args = args.args or "{}"
+    tool_args = json.loads(raw_args)
     resp = mcp_rpc(
         args.server,
         args.host,
@@ -292,6 +298,8 @@ def main() -> int:
     p_call = sub.add_parser("call", help="Call any MCP tool by name")
     p_call.add_argument("tool", help="MCP tool name")
     p_call.add_argument("--args", default="{}", help="JSON object of tool arguments")
+    p_call.add_argument("--args-file", help="Path to JSON file of tool arguments")
+    p_call.add_argument("--stdin", action="store_true", help="Read JSON arguments from stdin (avoids PowerShell quote stripping)")
     p_call.add_argument("--server", choices=list(SERVERS), default="aios")
     p_call.add_argument("--timeout", type=int, default=60)
     p_call.add_argument("--raw", action="store_true")

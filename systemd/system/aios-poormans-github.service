@@ -1,0 +1,17 @@
+[Unit]
+Description=AI_OS Poor Man's GitHub Web UI (CACHYOS_MCP_SERVER on :8118)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER
+ExecStart=/usr/bin/python3 /mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER/control/poormans_github_server.py --repo /mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER --host 0.0.0.0 --port 8118
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -16,6 +16,15 @@ Remote control hub and version-controlled mirror of the **CachyOS AI_OS MCP Serv
 | **CrowPanel HMI Bridge** | `192.168.8.222:5001` | `tcp://cachyos.tail2c7e84.ts.net:5001` | `aios-hmi.service` |
 | **AI_OS Router** | `http://192.168.8.222:8099` | `http://cachyos:8099` | `aios-router.service` |
 | **AI_OS Mesh Bridge** | `http://192.168.8.222:8105` | `http://cachyos:8105` | `aios-bridge.service` |
+| **Poor Man's GitHub (this repo)** | `http://192.168.8.222:8118` | `https://cachyos.tail2c7e84.ts.net:8445` | `aios-poormans-github.service` (auto-updated on `git push`) |
+
+## Poor Man's GitHub (Browse by Link)
+
+- **Tailscale HTTPS:** https://cachyos.tail2c7e84.ts.net:8445
+- **LAN HTTP:** http://192.168.8.222:8118
+- **Git Remote (`origin`):** `ssh://cachyos/mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER.git` (post-receive hook auto-updates the live web UI on every `git push`)
+- **Offline / Google Drive Snapshot:** Open [`index.html`](./index.html) or [`REPO_TREE.md`](./REPO_TREE.md) directly inside `G:\My Drive\CACHYOS_MCP_SERVER`
+- **Routes:** `/` (tree + README), `/tree/<dir>`, `/blob/<file>` (line-numbered viewer), `/raw/<file>`, `/commits`, `/commit/<sha>` (diffs), `/search?q=<term>`, `/api/tree` (JSON)
 
 ## Repository Layout
 
@@ -40,9 +49,9 @@ python control/cachyos_mcp_ctl.py tools --server aios
 python control/cachyos_mcp_ctl.py health
 python control/cachyos_mcp_ctl.py boot
 
-# Call any MCP tool directly (including OS Backchannel / aios-ctl v5)
+# Call any MCP tool directly (use --stdin in Windows PowerShell to avoid quote stripping)
 python control/cachyos_mcp_ctl.py call aios_backchannel_state
-python control/cachyos_mcp_ctl.py call aios_memory_query --args '{"query":"MCP"}'
+'{"query":"MCP"}' | python control/cachyos_mcp_ctl.py call aios_memory_query --stdin
 python control/cachyos_mcp_ctl.py call stash_stats --server stash
 
 # Manage systemd units on cachyos
