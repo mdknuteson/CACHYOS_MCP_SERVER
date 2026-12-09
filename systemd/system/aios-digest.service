@@ -7,6 +7,6 @@ Type=oneshot
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_digest.py --hours 1
+ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_digest.py --hours 1
 Nice=18
 IOSchedulingClass=idle

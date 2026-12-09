@@ -43,10 +43,9 @@ SERVERS = {
 }
 
 DEPLOY_MAP = {
-    "ai_os_linux": "/srv/aicockpit/app/ai_os",
-    "antigravity_web_console": "/srv/aicockpit/app/web_console",
-    "cloud_stack_mcps": "/srv/aicockpit/app/cloud_stack",
-    "host_bin": "/usr/local/bin",
+    "services": "/srv/aicockpit/repo/services",
+    "bin": "/srv/aicockpit/repo/bin",
+    "control": "/srv/aicockpit/repo/control",
     "systemd/system": "/etc/systemd/system",
 }
 

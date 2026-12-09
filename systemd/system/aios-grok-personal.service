@@ -8,8 +8,8 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/ai_os
-ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/ai_os/aios_grok_archive.py serve --host 0.0.0.0 --port 8115
+WorkingDirectory=/srv/aicockpit/repo/services/ai_os
+ExecStart=/srv/aicockpit/venvs/compute/bin/python /srv/aicockpit/repo/services/ai_os/aios_grok_archive.py serve --host 0.0.0.0 --port 8115
 Restart=on-failure
 RestartSec=3
 

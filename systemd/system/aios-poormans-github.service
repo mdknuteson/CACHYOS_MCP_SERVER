@@ -8,8 +8,8 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/git/CACHYOS_MCP_SERVER
-ExecStart=/usr/bin/python3 /srv/aicockpit/git/CACHYOS_MCP_SERVER/control/poormans_github_server.py --repo /srv/aicockpit/git/CACHYOS_MCP_SERVER --host 0.0.0.0 --port 8118
+WorkingDirectory=/srv/aicockpit/repo
+ExecStart=/usr/bin/python3 /srv/aicockpit/repo/control/poormans_github_server.py --repo /srv/aicockpit/repo --host 0.0.0.0 --port 8118
 Restart=always
 RestartSec=3
 

@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-if [[ $EUID -eq 0 ]]; then
-    sudo -u mknuteson python3 /home/mknuteson/AI_OS/collect_os_knowledge.py
-    python3 /home/mknuteson/AI_OS/collect_root_supplement.py
-else
-    python3 /home/mknuteson/AI_OS/collect_os_knowledge.py
-fi

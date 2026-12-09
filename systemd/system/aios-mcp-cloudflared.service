@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Quick Tunnel for AI_OS HTTP-GET MCP Bridge (127.0.0.1:8787)
+After=network-online.target aios-mcp-bridge.service
+Wants=network-online.target aios-mcp-bridge.service
+
+[Service]
+Type=simple
+User=aicockpit
+Group=aicockpit
+Slice=aios.slice
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8787
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

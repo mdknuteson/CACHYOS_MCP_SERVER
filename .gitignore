@@ -1,4 +1,4 @@
-# Local credentials / operator notes (NEVER commit)
+# Secrets & local operator notes (NEVER commit)
 mandate.md
 .env
 *.env
@@ -12,17 +12,24 @@ icloud_cookies/
 google_cloud.json
 google_photos_picked.json
 
-# Runtime databases & state
+# Runtime DBs, data symlinks & mutable state (live in /srv/aicockpit/data/)
 *.db
 *.db-wal
 *.db-shm
 *.db.tmp
-console.db*
-cloud_index.db*
+services/ai_os/aios_memory.db
+services/ai_os/os_knowledge.db
+services/ai_os/research
+services/ai_os/archive_stale
+services/web_console/console.db
+services/web_console/rea_data
+services/cloud_stack/stash-runtime
+services/cloud_stack/stash-ai-server
+services/cloud_stack/projects
 state.md
 changes.log
 
-# Python / build / IDE artifacts
+# Python / build artifacts
 __pycache__/
 *.py[cod]
 .venv/
@@ -34,13 +41,8 @@ android/**/build/
 *.restored
 .DS_Store
 Thumbs.db
-
-# Generated bundles / large binary blobs
 BUNDLE.md
 *.uf2
 *.qcow2
 *.iso
 *.img
-archive_stale/
-research/
-rea_data/

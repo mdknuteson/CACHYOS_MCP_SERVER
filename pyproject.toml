@@ -1,0 +1,25 @@
+[project]
+name = "cachyos-aios"
+version = "2.0.0"
+description = "Consolidated CachyOS AI_OS Monorepo — Unified 45-tool MCP Server, Cockpit, Antigravity Web Console, Stash Stack, and Control Plane"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+web = [
+    "cursor-sdk>=1.5.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "mcp[cli]>=1.20.0,<2.0.0",
+    "requests>=2.32.0",
+    "uvicorn>=0.34.0",
+]
+
+[tool.aios]
+service_user = "aicockpit"
+repo_root = "/srv/aicockpit/repo"
+data_root = "/srv/aicockpit/data"
+venvs_root = "/srv/aicockpit/venvs"
+config_root = "/etc/aios"
+mcp_url = "https://cachyos.tail2c7e84.ts.net/mcp"
+poormans_github_url = "https://cachyos.tail2c7e84.ts.net:8445"

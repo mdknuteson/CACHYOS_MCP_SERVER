@@ -10,10 +10,10 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/cloud_stack/stash-runtime
+WorkingDirectory=/srv/aicockpit/data/stash/stash-runtime
 Environment=HOME=/srv/aicockpit
 Environment=LANG=C.UTF-8
-ExecStartPre=/usr/bin/mkdir -p /srv/aicockpit/app/cloud_stack/stash-runtime/cache/chrome-cdp
+ExecStartPre=/usr/bin/mkdir -p /srv/aicockpit/data/stash/stash-runtime/cache/chrome-cdp
 ExecStart=/var/lib/flatpak/app/com.google.Chrome/current/active/files/extra/chrome \
   --headless=new \
   --disable-gpu \
@@ -25,7 +25,7 @@ ExecStart=/var/lib/flatpak/app/com.google.Chrome/current/active/files/extra/chro
   --remote-debugging-address=127.0.0.1 \
   --remote-debugging-port=9222 \
   --remote-allow-origins=* \
-  --user-data-dir=/srv/aicockpit/app/cloud_stack/stash-runtime/cache/chrome-cdp \
+  --user-data-dir=/srv/aicockpit/data/stash/stash-runtime/cache/chrome-cdp \
   about:blank
 Restart=on-failure
 RestartSec=5

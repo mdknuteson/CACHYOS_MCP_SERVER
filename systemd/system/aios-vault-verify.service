@@ -7,6 +7,6 @@ Type=oneshot
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_vault.py verify --subset 5%
+ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_vault.py verify --subset 5%
 Nice=19
 IOSchedulingClass=idle

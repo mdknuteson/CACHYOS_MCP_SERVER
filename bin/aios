@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Root-installed shim — library lives in /srv/aicockpit/repo/services/ai_os (not /usr/local).
+set -euo pipefail
+exec /usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_cli.py "$@"

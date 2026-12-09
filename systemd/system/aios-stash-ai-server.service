@@ -9,10 +9,10 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend
-Environment=AI_SERVER_CONFIG_FILE=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend/config.env
-Environment=PYTHONPATH=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend
-ExecStart=/srv/aicockpit/venvs/scratch/stash-ai-server/bin/python -m stash_ai_server.entrypoint
+WorkingDirectory=/srv/aicockpit/data/stash/projects/Stash-AIServer/backend
+Environment=AI_SERVER_CONFIG_FILE=/srv/aicockpit/data/stash/projects/Stash-AIServer/backend/config.env
+Environment=PYTHONPATH=/srv/aicockpit/data/stash/projects/Stash-AIServer/backend
+ExecStart=/srv/aicockpit/venvs/ml-stash/bin/python -m stash_ai_server.entrypoint
 Restart=on-failure
 RestartSec=10
 

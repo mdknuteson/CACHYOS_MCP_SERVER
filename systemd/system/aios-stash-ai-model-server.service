@@ -10,12 +10,12 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/cloud_stack/projects/nsfw_ai_model_server
+WorkingDirectory=/srv/aicockpit/data/stash/projects/nsfw_ai_model_server
 Environment=PYTHONUNBUFFERED=1
 Environment=CUDA_VISIBLE_DEVICES=
 Environment=OMP_NUM_THREADS=16
 Environment=MKL_NUM_THREADS=16
-ExecStart=/srv/aicockpit/venvs/scratch/nsfw-ai-model-server/bin/python /srv/aicockpit/app/cloud_stack/projects/nsfw_ai_model_server/server.py
+ExecStart=/srv/aicockpit/venvs/ml-nsfw/bin/python /srv/aicockpit/data/stash/projects/nsfw_ai_model_server/server.py
 Restart=on-failure
 RestartSec=10
 

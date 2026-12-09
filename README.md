@@ -1,69 +1,40 @@
-# CACHYOS_MCP_SERVER
+# CachyOS AI_OS — Consolidated Production Monorepo
 
-Remote control hub and version-controlled mirror of the **CachyOS AI_OS MCP Server** stack (`cachyos`, Dell Precision Tower 7910 — Dual Xeon E5-2697A v4 / 64T / 251 GiB RAM).
+Single-owner (`aicockpit`, UID `1003`), single-repo (`/srv/aicockpit/repo`) Linux AI workstation appliance running on `cachyos` (Dell Precision Tower 7910 · Dual Xeon E5-2697A v4 · 64T · 251 GiB RAM · GTX 960 · NVMe + 29 TB SAS3008).
 
-## Network & Endpoints
+## Architecture
 
-| Surface | LAN | Tailscale | Transport / Unit |
-|---|---|---|---|
-| **SSH Control** | `arkan@192.168.8.222` | `ssh cachyos` (`100.72.56.35`) | Key auth (`~/.ssh/id_ed25519_cachyos`); `sudo -u aicockpit -i` to assume service profile |
-| **Service Owner** | `aicockpit` (UID 1003, unknown random password) | `/srv/aicockpit` (on `/mnt/nvme-fast`) | Audited sudo (`/var/log/aicockpit-sudo.log`), `/etc/aios/secrets.env` (`0640`) |
-| **Unified AI_OS MCP (45 tools)** | `http://192.168.8.222:8109/mcp` | `https://cachyos.tail2c7e84.ts.net/mcp` (`:8446/mcp` & `:8446/health`) | `aios-mcp.service` v2.0.0 (AI_OS + Stash + Overhaul unified) |
-| **AI_OS Cockpit** | `http://192.168.8.222:8100` | `https://cachyos.tail2c7e84.ts.net:10000` | `aios-cockpit.service` |
-| **Antigravity Web Console** | `http://192.168.8.222:8110` | `https://cachyos.tail2c7e84.ts.net` | `antigravity-web-console.service` |
-| **Browser VM noVNC** | `127.0.0.1:6080` | `https://cachyos.tail2c7e84.ts.net:8443` | `aios-vm-aios-browser.service` |
-| **CrowPanel HMI Bridge** | `192.168.8.222:5001` | `tcp://cachyos.tail2c7e84.ts.net:5001` | `aios-hmi.service` |
-| **AI_OS Router** | `http://192.168.8.222:8099` | `http://cachyos:8099` | `aios-router.service` |
-| **AI_OS Mesh Bridge** | `http://192.168.8.222:8105` | `http://cachyos:8105` | `aios-bridge.service` |
-| **Poor Man's GitHub (this repo)** | `http://192.168.8.222:8118` | `https://cachyos.tail2c7e84.ts.net:8445` | `aios-poormans-github.service` (auto-updated on `git push`) |
+- **One Service Identity:** `aicockpit` (unknown random password, audited sudo in `/var/log/aicockpit-sudo.log`; operator `arkan` assumes via `sudo -u aicockpit -i`). Zero personal-user (`mknuteson`) daemon coupling.
+- **One Live On-Device Git Monorepo:** `/srv/aicockpit/repo` — ALL 24 active systemd services and `/usr/local/bin/aios*` execute directly from this tree.
+- **Strict Code / Data / Secret Separation:**
+  - Code: `/srv/aicockpit/repo` (`services/`, `bin/`, `systemd/`, `control/`, `manifests/`)
+  - Runtime DBs & State: `/srv/aicockpit/data/{db,scratch,stash,web_console,cloud_cache}`
+  - Python Environments: `/srv/aicockpit/venvs/{compute,web,ml-stash,ml-nsfw,comfy,stash-scrapers}`
+  - Secrets: `/etc/aios/{secrets.env,vault.key,mcp_bridge.env}` (`0640 root:aicockpit`)
 
-## Poor Man's GitHub (Browse by Link)
+## Endpoints
 
-- **Tailscale HTTPS:** https://cachyos.tail2c7e84.ts.net:8445
-- **LAN HTTP:** http://192.168.8.222:8118
-- **Git Remote (`origin`):** `ssh://cachyos/mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER.git` (post-receive hook auto-updates the live web UI on every `git push`)
-- **Offline / Google Drive Snapshot:** Open [`index.html`](./index.html) or [`REPO_TREE.md`](./REPO_TREE.md) directly inside `G:\My Drive\CACHYOS_MCP_SERVER`
-- **Routes:** `/` (tree + README), `/tree/<dir>`, `/blob/<file>` (line-numbered viewer), `/raw/<file>`, `/commits`, `/commit/<sha>` (diffs), `/search?q=<term>`, `/api/tree` (JSON)
+| Service | LAN | Tailscale (Private HTTPS) |
+|---|---|---|
+| **Unified MCP Server (45 tools)** | `http://192.168.8.222:8109/mcp` | `https://cachyos.tail2c7e84.ts.net/mcp` (`:8446/health`) |
+| **Antigravity Web Console** | `http://192.168.8.222:8110` | `https://cachyos.tail2c7e84.ts.net/` |
+| **AI_OS Cockpit** | `http://192.168.8.222:8100` | `https://cachyos.tail2c7e84.ts.net:10000/` |
+| **Poor Man's GitHub (this repo)** | `http://192.168.8.222:8118` | `https://cachyos.tail2c7e84.ts.net:8445/` |
+| **Isolated Browser VM noVNC** | loopback `:6080` | `https://cachyos.tail2c7e84.ts.net:8443/` |
+| **CrowPanel HMI Bridge** | `192.168.8.222:5001` | `tcp://cachyos.tail2c7e84.ts.net:5001` |
+| **HTTP-GET MCP Bridge** | `127.0.0.1:8787` | Exposed via Cloudflare Tunnel (`aios-mcp-cloudflared.service`) |
 
-## Repository Layout
+## Operations
 
-- `control/` — Remote control CLI (`cachyos_mcp_ctl.py`), reproducible sync script (`sync_from_cachyos.py`), and MCP client config example.
-- `ai_os_linux/` — Mirror of `/mnt/nvme-fast/cloud-stack/AI_OS_LINUX` (symlinked at `/home/mknuteson/AI_OS`): `aios_mcp.py`, `aios_mcp_lib.py`, `aios_backchannel.py`, `aios_cockpit.py`, `aios_router.py`, `aios_memory.py`, `aios_rag.py`, `muthur/`, `cloud_vault/`, `web/`, `firmware/`, `android/`, `docs/`, `tests/`, etc.
-- `antigravity_web_console/` — Mirror of `/mnt/nvme-fast/cloud-stack/antigravity-web-console`: `server.py`, `engines.py`, `bulletin.py`, `cloud/`, `router/`, `rea/`, `persona.py`, `index.html`.
-- `cloud_stack_mcps/` — Mirror of `/mnt/nvme-fast/scratch/cloud-stack` MCPs & scripts (`stash-mcp/`, `ai-overhaul/`, `cloud_chat.py`, `scripts/`, `systemd/`).
-- `host_bin/` — Mirror of `/usr/local/bin/aios*` host control scripts (`aios-ctl`, `aios`, `aios-activity-watch`, `aios-gpu-mode`, `aios-refresh`, `aios-session-boot`, plus `symlinks.json`).
-- `systemd/` — Live snapshot of all `aios*` and `antigravity*` system and user systemd units, timers, and slices.
-- `manifests/` — Exact dependency locklists for every Python venv (`requirements-*.txt`), explicit Arch/CachyOS packages (`pacman-explicit.txt`), Tailscale Serve rules (`tailscale-serve.txt`), live MCP tool schemas (`mcp-tools-inventory.json`), and `host-manifest.json`.
+```bash
+# On cachyos: verify symlinks, ownership (24/24 aicockpit), and live HTTP probes
+aios-deploy check
 
-## Quick Remote Control Commands
+# Apply systemd unit changes from repo -> /etc/systemd/system & reload
+aios-deploy apply
 
-```powershell
-# Check all 3 MCP servers and active systemd units
+# From Windows workstation (G:\My Drive\CACHYOS_MCP_SERVER):
 python control/cachyos_mcp_ctl.py status
-
-# List all 37 AI_OS MCP tools (or --server stash / --server overhaul)
-python control/cachyos_mcp_ctl.py tools --server aios
-
-# Live health check & session boot via MCP
-python control/cachyos_mcp_ctl.py health
-python control/cachyos_mcp_ctl.py boot
-
-# Call any MCP tool directly (use --stdin in Windows PowerShell to avoid quote stripping)
-python control/cachyos_mcp_ctl.py call aios_backchannel_state
-'{"query":"MCP"}' | python control/cachyos_mcp_ctl.py call aios_memory_query --stdin
-python control/cachyos_mcp_ctl.py call stash_stats --server stash
-
-# Manage systemd units on cachyos
-python control/cachyos_mcp_ctl.py svc list
-python control/cachyos_mcp_ctl.py svc restart aios-mcp.service
-python control/cachyos_mcp_ctl.py svc logs aios-mcp.service -n 50
-
-# Pull latest files, units, and manifests from cachyos into this repo
-python control/sync_from_cachyos.py
-
-# Push an edited file back to cachyos and restart its service
-python control/cachyos_mcp_ctl.py deploy ai_os_linux/aios_mcp.py --restart aios-mcp.service
-
-# Open local SSH port forwards for loopback-only MCPs & web UIs
-python control/cachyos_mcp_ctl.py tunnel
+python control/cachyos_mcp_ctl.py call aios_os_health
+git push origin main   # auto-updates /srv/aicockpit/repo & live Poor Man's GitHub
 ```

@@ -7,9 +7,9 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/ai_os
+WorkingDirectory=/srv/aicockpit/repo/services/ai_os
 EnvironmentFile=-/etc/aios/secrets.env
-ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_ops_agent.py
+ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_ops_agent.py
 Restart=always
 RestartSec=3
 

@@ -8,9 +8,9 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/cloud_stack
-Environment=PYTHONPATH=/srv/aicockpit/app/ai_os:/srv/aicockpit/app/cloud_stack/stash-mcp
-ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/cloud_stack/cloud_chat.py --host 0.0.0.0 --port 8113
+WorkingDirectory=/srv/aicockpit/repo/services/cloud_stack
+Environment=PYTHONPATH=/srv/aicockpit/repo/services/ai_os:/srv/aicockpit/repo/services/cloud_stack/stash-mcp
+ExecStart=/srv/aicockpit/venvs/compute/bin/python /srv/aicockpit/repo/services/cloud_stack/cloud_chat.py --host 0.0.0.0 --port 8113
 Restart=on-failure
 RestartSec=4
 

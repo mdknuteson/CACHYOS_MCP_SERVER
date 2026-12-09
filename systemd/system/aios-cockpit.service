@@ -9,11 +9,11 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/ai_os
+WorkingDirectory=/srv/aicockpit/repo/services/ai_os
 EnvironmentFile=-/etc/aios/secrets.env
 # Completely open on LAN/tailnet/localhost until PIN policy is explicitly re-enabled.
 Environment=AIOS_COCKPIT_LAN_POLICY=open
-ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/ai_os/aios_cockpit.py --host :: --port 8100
+ExecStart=/srv/aicockpit/venvs/compute/bin/python /srv/aicockpit/repo/services/ai_os/aios_cockpit.py --host :: --port 8100
 Restart=always
 RestartSec=3
 Nice=5

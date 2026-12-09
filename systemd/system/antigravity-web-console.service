@@ -11,12 +11,12 @@ Type=simple
 User=aicockpit
 Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/srv/aicockpit/app/web_console
+WorkingDirectory=/srv/aicockpit/repo/services/web_console
 Environment="AGY_WEB_HOST=0.0.0.0"
 Environment="AGY_WEB_PORT=8110"
-Environment="AGY_WEB_WORKSPACE=/srv/aicockpit/app/ai_os"
+Environment="AGY_WEB_WORKSPACE=/srv/aicockpit/repo/services/ai_os"
 Environment="AGY_WEB_MODEL=gemini-4-neon-high"
-ExecStart=/srv/aicockpit/app/web_console/.venv/bin/python /srv/aicockpit/app/web_console/server.py
+ExecStart=/srv/aicockpit/venvs/web/bin/python /srv/aicockpit/repo/services/web_console/server.py
 Restart=always
 RestartSec=3
 
