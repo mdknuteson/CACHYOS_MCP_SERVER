@@ -1,8 +1,8 @@
 # CACHYOS_MCP_SERVER — Repository Map (Poor Man's GitHub)
 
-- **Branch:** `main` (`fa1397b`)
-- **Tracked Files:** 367 (6.54 MB)
-- **Updated:** 2026-12-09 03:30 UTC
+- **Branch:** `main` (`af2b541`)
+- **Tracked Files:** 364 (6.54 MB)
+- **Updated:** 2026-12-09 03:45 UTC
 - **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail2c7e84.ts.net`)
 - **Primary MCP Endpoint:** `http://cachyos:8109/mcp`
 
@@ -10,6 +10,8 @@
 
 | Commit | Date | Author | Message |
 |---|---|---|---|
+| `af2b541` | 2026-12-08 | arkan | Consolidate CachyOS onto single aicockpit user (/srv/aicockpit), unify 45-tool MCP v2.0.0, add HTTPS :8446 |
+| `a612326` | 2026-12-08 | arkan | Refresh Poor Man's GitHub static index and REPO_TREE.md |
 | `fa1397b` | 2026-12-08 | arkan | Capture aios-poormans-github.service, Tailscale :8445, stdin JSON support, and updated docs |
 | `37ae783` | 2026-12-08 | arkan | Add Poor Man's GitHub static browser (index.html) and REPO_TREE.md |
 | `b8b3f1c` | 2026-12-08 | arkan | Initial assembly: CachyOS MCP server stack, AI_OS, Web Console, systemd, host_bin & manifests |
@@ -18,23 +20,23 @@
 
 | Directory | Files | Size |
 |---|---|---|
-| `(root)` | 4 | 105.1 KB |
-| `ai_os_linux` | 218 | 5254.9 KB |
+| `(root)` | 4 | 106.9 KB |
+| `ai_os_linux` | 218 | 5259.7 KB |
 | `antigravity_web_console` | 41 | 1052.8 KB |
-| `cloud_stack_mcps` | 20 | 32.7 KB |
-| `control` | 5 | 62.4 KB |
+| `cloud_stack_mcps` | 20 | 32.8 KB |
+| `control` | 5 | 62.2 KB |
 | `host_bin` | 9 | 99.1 KB |
-| `manifests` | 11 | 59.7 KB |
-| `systemd` | 59 | 27.9 KB |
+| `manifests` | 11 | 59.8 KB |
+| `systemd` | 56 | 25.9 KB |
 
 ## Full File Index
 
 ### `(root)`
 
 - [`.gitignore`](./.gitignore) (580 B)
-- [`README.md`](./README.md) (5,088 B)
-- [`REPO_TREE.md`](./REPO_TREE.md) (35,247 B)
-- [`index.html`](./index.html) (66,755 B)
+- [`README.md`](./README.md) (5,074 B)
+- [`REPO_TREE.md`](./REPO_TREE.md) (35,675 B)
+- [`index.html`](./index.html) (68,098 B)
 
 ### `ai_os_linux`
 
@@ -82,7 +84,7 @@
 - [`ai_os_linux/aios_kvm.py`](./ai_os_linux/aios_kvm.py) (9,583 B)
 - [`ai_os_linux/aios_lab.py`](./ai_os_linux/aios_lab.py) (23,786 B)
 - [`ai_os_linux/aios_mack_interior.py`](./ai_os_linux/aios_mack_interior.py) (3,892 B)
-- [`ai_os_linux/aios_mcp.py`](./ai_os_linux/aios_mcp.py) (71,692 B)
+- [`ai_os_linux/aios_mcp.py`](./ai_os_linux/aios_mcp.py) (76,561 B)
 - [`ai_os_linux/aios_mcp_lib.py`](./ai_os_linux/aios_mcp_lib.py) (9,588 B)
 - [`ai_os_linux/aios_memory.py`](./ai_os_linux/aios_memory.py) (19,513 B)
 - [`ai_os_linux/aios_mind.py`](./ai_os_linux/aios_mind.py) (3,900 B)
@@ -305,7 +307,7 @@
 
 - [`cloud_stack_mcps/README.md`](./cloud_stack_mcps/README.md) (1,928 B)
 - [`cloud_stack_mcps/ai-overhaul/overhaul_mcp.py`](./cloud_stack_mcps/ai-overhaul/overhaul_mcp.py) (4,266 B)
-- [`cloud_stack_mcps/ai-overhaul/overhaul_mcp_lib.py`](./cloud_stack_mcps/ai-overhaul/overhaul_mcp_lib.py) (1,675 B)
+- [`cloud_stack_mcps/ai-overhaul/overhaul_mcp_lib.py`](./cloud_stack_mcps/ai-overhaul/overhaul_mcp_lib.py) (1,678 B)
 - [`cloud_stack_mcps/cloud-stack.code-workspace`](./cloud_stack_mcps/cloud-stack.code-workspace) (256 B)
 - [`cloud_stack_mcps/cloud_chat.py`](./cloud_stack_mcps/cloud_chat.py) (4,199 B)
 - [`cloud_stack_mcps/cloud_stack.json`](./cloud_stack_mcps/cloud_stack.json) (1,691 B)
@@ -327,10 +329,10 @@
 ### `control`
 
 - [`control/build_poormans_github.py`](./control/build_poormans_github.py) (16,595 B)
-- [`control/cachyos_mcp_ctl.py`](./control/cachyos_mcp_ctl.py) (14,417 B)
+- [`control/cachyos_mcp_ctl.py`](./control/cachyos_mcp_ctl.py) (14,260 B)
 - [`control/mcp_config.example.json`](./control/mcp_config.example.json) (139 B)
 - [`control/poormans_github_server.py`](./control/poormans_github_server.py) (16,232 B)
-- [`control/sync_from_cachyos.py`](./control/sync_from_cachyos.py) (16,537 B)
+- [`control/sync_from_cachyos.py`](./control/sync_from_cachyos.py) (16,511 B)
 
 ### `host_bin`
 
@@ -342,12 +344,12 @@
 - [`host_bin/aios-gpu-mode`](./host_bin/aios-gpu-mode) (6,657 B)
 - [`host_bin/aios-refresh`](./host_bin/aios-refresh) (268 B)
 - [`host_bin/aios-session-boot`](./host_bin/aios-session-boot) (5,998 B)
-- [`host_bin/symlinks.json`](./host_bin/symlinks.json) (105 B)
+- [`host_bin/symlinks.json`](./host_bin/symlinks.json) (111 B)
 
 ### `manifests`
 
-- [`manifests/host-manifest.json`](./manifests/host-manifest.json) (1,468 B)
-- [`manifests/mcp-tools-inventory.json`](./manifests/mcp-tools-inventory.json) (44,094 B)
+- [`manifests/host-manifest.json`](./manifests/host-manifest.json) (1,472 B)
+- [`manifests/mcp-tools-inventory.json`](./manifests/mcp-tools-inventory.json) (44,109 B)
 - [`manifests/pacman-explicit.txt`](./manifests/pacman-explicit.txt) (7,508 B)
 - [`manifests/requirements-comfy.txt`](./manifests/requirements-comfy.txt) (824 B)
 - [`manifests/requirements-compute.txt`](./manifests/requirements-compute.txt) (1,410 B)
@@ -355,59 +357,56 @@
 - [`manifests/requirements-stash-ai-server.txt`](./manifests/requirements-stash-ai-server.txt) (747 B)
 - [`manifests/requirements-stash-scrapers.txt`](./manifests/requirements-stash-scrapers.txt) (782 B)
 - [`manifests/requirements-system-python.txt`](./manifests/requirements-system-python.txt) (2,632 B)
-- [`manifests/requirements-web-console.txt`](./manifests/requirements-web-console.txt) (201 B)
-- [`manifests/tailscale-serve.txt`](./manifests/tailscale-serve.txt) (505 B)
+- [`manifests/requirements-web-console.txt`](./manifests/requirements-web-console.txt) (143 B)
+- [`manifests/tailscale-serve.txt`](./manifests/tailscale-serve.txt) (594 B)
 
 ### `systemd`
 
-- [`systemd/system/aios-activity-watch.service`](./systemd/system/aios-activity-watch.service) (670 B)
+- [`systemd/system/aios-activity-watch.service`](./systemd/system/aios-activity-watch.service) (674 B)
 - [`systemd/system/aios-backup.service`](./systemd/system/aios-backup.service) (215 B)
 - [`systemd/system/aios-backup.timer`](./systemd/system/aios-backup.timer) (181 B)
-- [`systemd/system/aios-bridge.service`](./systemd/system/aios-bridge.service) (370 B)
-- [`systemd/system/aios-briefing.service`](./systemd/system/aios-briefing.service) (446 B)
+- [`systemd/system/aios-bridge.service`](./systemd/system/aios-bridge.service) (381 B)
+- [`systemd/system/aios-briefing.service`](./systemd/system/aios-briefing.service) (456 B)
 - [`systemd/system/aios-briefing.timer`](./systemd/system/aios-briefing.timer) (200 B)
 - [`systemd/system/aios-cloud-chat.service`](./systemd/system/aios-cloud-chat.service) (579 B)
-- [`systemd/system/aios-cockpit.service`](./systemd/system/aios-cockpit.service) (765 B)
-- [`systemd/system/aios-console-ttyd.service`](./systemd/system/aios-console-ttyd.service) (579 B)
-- [`systemd/system/aios-digest.service`](./systemd/system/aios-digest.service) (278 B)
+- [`systemd/system/aios-cockpit.service`](./systemd/system/aios-cockpit.service) (731 B)
+- [`systemd/system/aios-console-ttyd.service`](./systemd/system/aios-console-ttyd.service) (589 B)
+- [`systemd/system/aios-digest.service`](./systemd/system/aios-digest.service) (284 B)
 - [`systemd/system/aios-digest.timer`](./systemd/system/aios-digest.timer) (175 B)
-- [`systemd/system/aios-g4b-probe.service`](./systemd/system/aios-g4b-probe.service) (774 B)
-- [`systemd/system/aios-grok-personal.service`](./systemd/system/aios-grok-personal.service) (494 B)
-- [`systemd/system/aios-hmi.service`](./systemd/system/aios-hmi.service) (482 B)
+- [`systemd/system/aios-grok-personal.service`](./systemd/system/aios-grok-personal.service) (509 B)
+- [`systemd/system/aios-hmi.service`](./systemd/system/aios-hmi.service) (477 B)
 - [`systemd/system/aios-knowledge-refresh.service`](./systemd/system/aios-knowledge-refresh.service) (181 B)
 - [`systemd/system/aios-knowledge-refresh.timer`](./systemd/system/aios-knowledge-refresh.timer) (259 B)
-- [`systemd/system/aios-llama-gpu.service`](./systemd/system/aios-llama-gpu.service) (883 B)
+- [`systemd/system/aios-llama-gpu.service`](./systemd/system/aios-llama-gpu.service) (896 B)
 - [`systemd/system/aios-llama-gpu.service.d/10-vfio-guard.conf`](./systemd/system/aios-llama-gpu.service.d/10-vfio-guard.conf) (316 B)
-- [`systemd/system/aios-llama.service`](./systemd/system/aios-llama.service) (771 B)
-- [`systemd/system/aios-mcp.service`](./systemd/system/aios-mcp.service) (463 B)
-- [`systemd/system/aios-ops-agent.service`](./systemd/system/aios-ops-agent.service) (428 B)
-- [`systemd/system/aios-overhaul-mcp.service`](./systemd/system/aios-overhaul-mcp.service) (474 B)
-- [`systemd/system/aios-poormans-github.service`](./systemd/system/aios-poormans-github.service) (519 B)
-- [`systemd/system/aios-router.service`](./systemd/system/aios-router.service) (441 B)
-- [`systemd/system/aios-stash-ai-model-server.service`](./systemd/system/aios-stash-ai-model-server.service) (762 B)
-- [`systemd/system/aios-stash-ai-postgres.service`](./systemd/system/aios-stash-ai-postgres.service) (828 B)
-- [`systemd/system/aios-stash-ai-server.service`](./systemd/system/aios-stash-ai-server.service) (741 B)
-- [`systemd/system/aios-stash-ai-server.service.wants/aios-stash-ai-model-server.service`](./systemd/system/aios-stash-ai-server.service.wants/aios-stash-ai-model-server.service) (762 B)
-- [`systemd/system/aios-stash-chrome.service`](./systemd/system/aios-stash-chrome.service) (1,035 B)
-- [`systemd/system/aios-stash-mcp.service`](./systemd/system/aios-stash-mcp.service) (429 B)
-- [`systemd/system/aios-stash.service`](./systemd/system/aios-stash.service) (767 B)
-- [`systemd/system/aios-stash.service.wants/aios-stash-chrome.service`](./systemd/system/aios-stash.service.wants/aios-stash-chrome.service) (1,035 B)
-- [`systemd/system/aios-telemetry.service`](./systemd/system/aios-telemetry.service) (281 B)
+- [`systemd/system/aios-llama.service`](./systemd/system/aios-llama.service) (784 B)
+- [`systemd/system/aios-mcp.service`](./systemd/system/aios-mcp.service) (540 B)
+- [`systemd/system/aios-ops-agent.service`](./systemd/system/aios-ops-agent.service) (423 B)
+- [`systemd/system/aios-poormans-github.service`](./systemd/system/aios-poormans-github.service) (499 B)
+- [`systemd/system/aios-router.service`](./systemd/system/aios-router.service) (433 B)
+- [`systemd/system/aios-stash-ai-model-server.service`](./systemd/system/aios-stash-ai-model-server.service) (758 B)
+- [`systemd/system/aios-stash-ai-postgres.service`](./systemd/system/aios-stash-ai-postgres.service) (812 B)
+- [`systemd/system/aios-stash-ai-server.service`](./systemd/system/aios-stash-ai-server.service) (733 B)
+- [`systemd/system/aios-stash-ai-server.service.wants/aios-stash-ai-model-server.service`](./systemd/system/aios-stash-ai-server.service.wants/aios-stash-ai-model-server.service) (758 B)
+- [`systemd/system/aios-stash-ai.target`](./systemd/system/aios-stash-ai.target) (288 B)
+- [`systemd/system/aios-stash-chrome.service`](./systemd/system/aios-stash-chrome.service) (1,030 B)
+- [`systemd/system/aios-stash.service`](./systemd/system/aios-stash.service) (764 B)
+- [`systemd/system/aios-stash.service.wants/aios-stash-chrome.service`](./systemd/system/aios-stash.service.wants/aios-stash-chrome.service) (1,030 B)
+- [`systemd/system/aios-telemetry.service`](./systemd/system/aios-telemetry.service) (287 B)
 - [`systemd/system/aios-telemetry.timer`](./systemd/system/aios-telemetry.timer) (209 B)
-- [`systemd/system/aios-vault-verify.service`](./systemd/system/aios-vault-verify.service) (310 B)
+- [`systemd/system/aios-vault-verify.service`](./systemd/system/aios-vault-verify.service) (317 B)
 - [`systemd/system/aios-vault-verify.timer`](./systemd/system/aios-vault-verify.timer) (188 B)
-- [`systemd/system/aios-vault.service`](./systemd/system/aios-vault.service) (498 B)
+- [`systemd/system/aios-vault.service`](./systemd/system/aios-vault.service) (511 B)
 - [`systemd/system/aios-vault.timer`](./systemd/system/aios-vault.timer) (185 B)
-- [`systemd/system/aios-vm-aios-browser.service`](./systemd/system/aios-vm-aios-browser.service) (424 B)
-- [`systemd/system/aios-vm-nix-dev.service`](./systemd/system/aios-vm-nix-dev.service) (432 B)
-- [`systemd/system/aios-vm-rdp-proxy.service`](./systemd/system/aios-vm-rdp-proxy.service) (684 B)
-- [`systemd/system/aios-watchdog.service`](./systemd/system/aios-watchdog.service) (339 B)
+- [`systemd/system/aios-vm-aios-browser.service`](./systemd/system/aios-vm-aios-browser.service) (434 B)
+- [`systemd/system/aios-vm-nix-dev.service`](./systemd/system/aios-vm-nix-dev.service) (442 B)
+- [`systemd/system/aios-vm-rdp-proxy.service`](./systemd/system/aios-vm-rdp-proxy.service) (694 B)
+- [`systemd/system/aios-watchdog.service`](./systemd/system/aios-watchdog.service) (346 B)
 - [`systemd/system/aios-watchdog.timer`](./systemd/system/aios-watchdog.timer) (178 B)
-- [`systemd/system/aios-workspace-sync.service`](./systemd/system/aios-workspace-sync.service) (489 B)
+- [`systemd/system/aios-workspace-sync.service`](./systemd/system/aios-workspace-sync.service) (502 B)
 - [`systemd/system/aios-workspace-sync.timer`](./systemd/system/aios-workspace-sync.timer) (231 B)
 - [`systemd/system/aios.slice`](./systemd/system/aios.slice) (189 B)
-- [`systemd/system/antigravity-sbxprobe.service`](./systemd/system/antigravity-sbxprobe.service) (571 B)
-- [`systemd/system/antigravity-web-console.service`](./systemd/system/antigravity-web-console.service) (1,581 B)
+- [`systemd/system/antigravity-web-console.service`](./systemd/system/antigravity-web-console.service) (1,376 B)
 - [`systemd/system/antigravity-web-console.service.d/10-agent-ergonomics.conf`](./systemd/system/antigravity-web-console.service.d/10-agent-ergonomics.conf) (544 B)
 - [`systemd/system/antigravity-web-console.service.d/10-rounds.conf`](./systemd/system/antigravity-web-console.service.d/10-rounds.conf) (116 B)
 - [`systemd/user/arkan/antigravity-cli-daemon.service`](./systemd/user/arkan/antigravity-cli-daemon.service) (341 B)
