@@ -1,8 +1,8 @@
 # CACHYOS_MCP_SERVER — Repository Map (Poor Man's GitHub)
 
-- **Branch:** `main` (`af2b541`)
+- **Branch:** `main` (`c865cfc`)
 - **Tracked Files:** 364 (6.54 MB)
-- **Updated:** 2026-12-09 03:45 UTC
+- **Updated:** 2026-12-09 03:48 UTC
 - **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail2c7e84.ts.net`)
 - **Primary MCP Endpoint:** `http://cachyos:8109/mcp`
 
@@ -10,6 +10,8 @@
 
 | Commit | Date | Author | Message |
 |---|---|---|---|
+| `c865cfc` | 2026-12-08 | arkan | Expose unified 45-tool MCP on Tailscale HTTPS /mcp (+ :8446) and persist in aios_tailscale_serve.sh |
+| `e2e90cd` | 2026-12-08 | arkan | Refresh Poor Man's GitHub static browser after aicockpit consolidation |
 | `af2b541` | 2026-12-08 | arkan | Consolidate CachyOS onto single aicockpit user (/srv/aicockpit), unify 45-tool MCP v2.0.0, add HTTPS :8446 |
 | `a612326` | 2026-12-08 | arkan | Refresh Poor Man's GitHub static index and REPO_TREE.md |
 | `fa1397b` | 2026-12-08 | arkan | Capture aios-poormans-github.service, Tailscale :8445, stdin JSON support, and updated docs |
@@ -21,7 +23,7 @@
 | Directory | Files | Size |
 |---|---|---|
 | `(root)` | 4 | 106.9 KB |
-| `ai_os_linux` | 218 | 5259.7 KB |
+| `ai_os_linux` | 218 | 5260.4 KB |
 | `antigravity_web_console` | 41 | 1052.8 KB |
 | `cloud_stack_mcps` | 20 | 32.8 KB |
 | `control` | 5 | 62.2 KB |
@@ -34,9 +36,9 @@
 ### `(root)`
 
 - [`.gitignore`](./.gitignore) (580 B)
-- [`README.md`](./README.md) (5,074 B)
-- [`REPO_TREE.md`](./REPO_TREE.md) (35,675 B)
-- [`index.html`](./index.html) (68,098 B)
+- [`README.md`](./README.md) (5,072 B)
+- [`REPO_TREE.md`](./REPO_TREE.md) (35,611 B)
+- [`index.html`](./index.html) (68,202 B)
 
 ### `ai_os_linux`
 
@@ -99,7 +101,7 @@
 - [`ai_os_linux/aios_run.py`](./ai_os_linux/aios_run.py) (5,251 B)
 - [`ai_os_linux/aios_services.py`](./ai_os_linux/aios_services.py) (7,654 B)
 - [`ai_os_linux/aios_session_boot.py`](./ai_os_linux/aios_session_boot.py) (6,210 B)
-- [`ai_os_linux/aios_tailscale_serve.sh`](./ai_os_linux/aios_tailscale_serve.sh) (2,977 B)
+- [`ai_os_linux/aios_tailscale_serve.sh`](./ai_os_linux/aios_tailscale_serve.sh) (3,790 B)
 - [`ai_os_linux/aios_telemetry.py`](./ai_os_linux/aios_telemetry.py) (11,995 B)
 - [`ai_os_linux/aios_vault.py`](./ai_os_linux/aios_vault.py) (15,912 B)
 - [`ai_os_linux/aios_vision.py`](./ai_os_linux/aios_vision.py) (28,383 B)
@@ -330,7 +332,7 @@
 
 - [`control/build_poormans_github.py`](./control/build_poormans_github.py) (16,595 B)
 - [`control/cachyos_mcp_ctl.py`](./control/cachyos_mcp_ctl.py) (14,260 B)
-- [`control/mcp_config.example.json`](./control/mcp_config.example.json) (139 B)
+- [`control/mcp_config.example.json`](./control/mcp_config.example.json) (107 B)
 - [`control/poormans_github_server.py`](./control/poormans_github_server.py) (16,232 B)
 - [`control/sync_from_cachyos.py`](./control/sync_from_cachyos.py) (16,511 B)
 
@@ -358,7 +360,7 @@
 - [`manifests/requirements-stash-scrapers.txt`](./manifests/requirements-stash-scrapers.txt) (782 B)
 - [`manifests/requirements-system-python.txt`](./manifests/requirements-system-python.txt) (2,632 B)
 - [`manifests/requirements-web-console.txt`](./manifests/requirements-web-console.txt) (143 B)
-- [`manifests/tailscale-serve.txt`](./manifests/tailscale-serve.txt) (594 B)
+- [`manifests/tailscale-serve.txt`](./manifests/tailscale-serve.txt) (663 B)
 
 ### `systemd`
 
