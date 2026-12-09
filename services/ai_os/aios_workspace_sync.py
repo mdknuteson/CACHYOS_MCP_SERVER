@@ -80,13 +80,18 @@ def run_sync(cfg: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
         if src.is_file():
             dst = archive / rel
             if not dry_run:
+                if dst.is_symlink():
+                    dst.unlink()
                 shutil.copy2(src, dst)
             copied_root.append(rel)
 
     if cfg.get("memory_db_copy") and not dry_run:
         mem = live / "aios_memory.db"
         if mem.is_file():
-            shutil.copy2(mem, mirror / "aios_memory.db")
+            dst_mem = mirror / "aios_memory.db"
+            if dst_mem.is_symlink():
+                dst_mem.unlink()
+            shutil.copy2(mem.resolve(), dst_mem)
 
     stamp = {
         "synced_at": utc_now(),
