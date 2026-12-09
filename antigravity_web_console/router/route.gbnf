@@ -1,0 +1,35 @@
+root ::= ws "{" ws
+  "\"class\"" ws ":" ws class-enum ws "," ws
+  "\"lane\"" ws ":" ws lane-enum ws "," ws
+  "\"route\"" ws ":" ws model-array ws "," ws
+  "\"secondary\"" ws ":" ws model-array ws "," ws
+  "\"strictness\"" ws ":" ws strictness-enum ws "," ws
+  "\"nsfw\"" ws ":" ws boolean ws "," ws
+  "\"needs_human\"" ws ":" ws boolean ws "," ws
+  "\"packet\"" ws ":" ws string ws
+"}" ws
+
+class-enum ::= "\"hw.unlock\""
+  | "\"hw.compat\""
+  | "\"tuning.design\""
+  | "\"hw.identify\""
+  | "\"hw.manual\""
+  | "\"piano.score\""
+  | "\"prefs.extract\""
+  | "\"prefs.schema\""
+  | "\"tuning.execute\""
+  | "\"code.write\""
+
+lane-enum ::= "\"reflex\"" | "\"consult\"" | "\"deliberate\""
+
+strictness-enum ::= "\"none\"" | "\"medium\"" | "\"high\""
+
+model-enum ::= "\"local\"" | "\"venice\"" | "\"grok\"" | "\"cursor\"" | "\"gemini\""
+
+model-array ::= "[" ws (model-enum (ws "," ws model-enum)*)? ws "]"
+
+boolean ::= "true" | "false"
+
+string ::= "\"" ([^"\\\x00-\x1f] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4}))* "\""
+
+ws ::= [ \t\n\r]*

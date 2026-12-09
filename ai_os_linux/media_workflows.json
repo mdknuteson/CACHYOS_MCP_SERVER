@@ -1,0 +1,126 @@
+{
+  "venice_qwen_edit": {
+    "backend": "venice",
+    "kind": "image",
+    "mode": "multi-edit",
+    "model": "qwen-edit-uncensored",
+    "description": "Qwen Edit Uncensored — NSFW self-portrait & reference edit (default)",
+    "defaults": { "aspect_ratio": "auto" }
+  },
+  "venice_lustify": {
+    "backend": "venice",
+    "kind": "image",
+    "model": "lustify-v8",
+    "description": "Lustify v8 — flagship uncensored NSFW text-to-image (default)",
+    "defaults": { "width": 1024, "height": 1024, "steps": 28 }
+  },
+  "venice_qwen3_edit": {
+    "backend": "venice",
+    "kind": "image",
+    "mode": "multi-edit",
+    "model": "qwen-image-3-pro-edit",
+    "description": "Qwen Image 3 Pro Edit — high-detail uncensored reference edit",
+    "defaults": { "aspect_ratio": "auto" }
+  },
+  "venice_seedream_edit": {
+    "backend": "venice",
+    "kind": "image",
+    "mode": "multi-edit",
+    "model": "seedream-v5-5-edit",
+    "description": "Seedream v5.5 Edit — uncensored reference edit",
+    "defaults": { "aspect_ratio": "auto" }
+  },
+  "venice_lustify_v7": {
+    "backend": "venice",
+    "kind": "image",
+    "model": "lustify-v7",
+    "description": "Lustify v7 — uncensored NSFW photoreal still",
+    "defaults": { "width": 1024, "height": 1024, "steps": 28 }
+  },
+  "venice_seedream": {
+    "backend": "venice",
+    "kind": "image",
+    "model": "seedream-v5-5",
+    "description": "Seedream v5.5 — uncensored photoreal still",
+    "defaults": { "width": 1024, "height": 1024, "steps": 25 }
+  },
+  "venice_grok_imagine": {
+    "backend": "venice",
+    "kind": "image",
+    "model": "grok-imagine-image-2-0",
+    "description": "Grok Imagine 2.0 (auto-falls back to Lustify v8 if Venice blurs)",
+    "defaults": { "width": 1024, "height": 1024, "steps": 25 }
+  },
+  "venice_txt2vid": {
+    "backend": "venice",
+    "kind": "video",
+    "model": "wan-3-0-text-to-video",
+    "description": "Wan 3.0 Uncensored — text-to-video (720p)",
+    "defaults": { "width": 1280, "height": 720, "frames": 120, "fps": 24, "duration": "5s", "resolution": "720p", "aspect_ratio": "16:9" }
+  },
+  "venice_i2v": {
+    "backend": "venice",
+    "kind": "video",
+    "model": "wan-3-0-image-to-video",
+    "description": "Wan 3.0 Uncensored — image-to-video (uses self-portrait / ref)",
+    "defaults": { "width": 1280, "height": 720, "frames": 120, "fps": 24, "duration": "5s", "resolution": "720p", "aspect_ratio": "16:9" }
+  },
+  "venice_r2v": {
+    "backend": "venice",
+    "kind": "video",
+    "model": "wan-3-0-reference-to-video",
+    "description": "Wan 3.0 Uncensored — reference-to-video",
+    "defaults": { "width": 1280, "height": 720, "frames": 120, "fps": 24, "duration": "5s", "resolution": "720p", "aspect_ratio": "16:9" }
+  },
+  "sdxl_txt2img": {
+    "backend": "comfy",
+    "kind": "image",
+    "file": "/home/mknuteson/AI_OS/media_workflows/sdxl_txt2img.json",
+    "description": "Pinned ComfyUI SDXL graph (disabled — GTX 960 VRAM limit)",
+    "defaults": { "width": 1024, "height": 1024, "steps": 28 },
+    "node_map": {
+      "prompt": ["6", "text"],
+      "negative": ["7", "text"],
+      "seed": ["3", "seed"],
+      "steps": ["3", "steps"],
+      "width": ["5", "width"],
+      "height": ["5", "height"]
+    }
+  },
+  "video_i2v": {
+    "backend": "comfy",
+    "kind": "video",
+    "file": "/home/mknuteson/AI_OS/media_workflows/video_i2v.json",
+    "description": "Pinned ComfyUI video graph (disabled — GTX 960 VRAM limit)",
+    "defaults": { "width": 768, "height": 512, "steps": 24, "frames": 49, "fps": 16 },
+    "node_map": {
+      "prompt": ["6", "text"],
+      "negative": ["7", "text"],
+      "seed": ["3", "seed"],
+      "steps": ["3", "steps"],
+      "width": ["5", "width"],
+      "height": ["5", "height"],
+      "frames": ["5", "length"]
+    }
+  },
+  "diffus_txt2img": {
+    "backend": "diffus",
+    "kind": "image",
+    "model": "default",
+    "description": "diffus.me still (disabled — no API key)",
+    "defaults": { "width": 1024, "height": 1024, "steps": 25 }
+  },
+  "diffus_txt2vid": {
+    "backend": "diffus",
+    "kind": "video",
+    "model": "default",
+    "description": "diffus.me video (disabled — no API key)",
+    "defaults": { "width": 1280, "height": 720, "frames": 120, "fps": 24 }
+  },
+  "fixture_still": {
+    "backend": "fixture",
+    "kind": "image",
+    "description": "Dry-run deterministic stub still (zero cost, no GPU)",
+    "defaults": { "width": 256, "height": 256, "steps": 1 }
+  }
+}

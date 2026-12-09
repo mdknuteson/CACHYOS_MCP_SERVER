@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // REA REVERSE ENGINEERING CONSOLE</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #080c14; color: #e2e8f0; }
+  .rea-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+  .rea-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 14px; background: rgba(11, 17, 29, 0.96);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.24); flex-wrap: wrap;
+  }
+  .rea-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rea-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.05em; color: #00ff9f; }
+  .sbtn {
+    background: rgba(24, 34, 54, 0.9); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px; line-height: 1.2;
+  }
+  .sbtn:hover { border-color: #38bdf8; color: #fff; }
+  .sbtn.active { background: rgba(0, 255, 159, 0.16); border-color: #00ff9f; color: #00ff9f; }
+  .sbtn.primary { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; }
+  .sbtn.neon { background: rgba(0, 255, 159, 0.15); border-color: rgba(0, 255, 159, 0.5); color: #00ff9f; }
+  .status-strip {
+    display: flex; align-items: center; gap: 8px; padding: 6px 14px;
+    background: rgba(8, 12, 20, 0.96); border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.74rem; color: #94a3b8; overflow-x: auto; white-space: nowrap;
+  }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #64748b; }
+  .dot.ok { background: #00ff9f; box-shadow: 0 0 6px rgba(0, 255, 159, 0.6); }
+  .dot.err { background: #f43f5e; }
+  .rea-grid {
+    display: grid; grid-template-columns: 380px 1fr; gap: 12px; padding: 12px 14px;
+    flex: 1; min-height: 0; align-items: start;
+  }
+  @media (max-width: 980px) { .rea-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: rgba(13, 20, 34, 0.94); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel h2 {
+    margin: 0; font-size: 0.84rem; letter-spacing: 0.05em; text-transform: uppercase;
+    color: #38bdf8; display: flex; justify-content: space-between; align-items: center;
+  }
+  .field label { display: block; font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; }
+  .panel input, .panel select, .panel textarea {
+    width: 100%; box-sizing: border-box; background: #080c14; color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 8px; padding: 7px 9px; font-size: 0.8rem;
+  }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-btn {
+    text-align: left; padding: 7px 8px; border-radius: 8px; background: rgba(24, 34, 54, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2); color: #e2e8f0; cursor: pointer; font-size: 0.74rem; font-weight: 600;
+  }
+  .preset-btn:hover { border-color: #00ff9f; color: #00ff9f; }
+  .preset-btn small { display: block; color: #94a3b8; font-weight: 400; font-size: 0.68rem; margin-top: 2px; }
+  .browser-list {
+    max-height: 220px; overflow-y: auto; border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 8px; background: #080c14; padding: 4px;
+  }
+  .b-entry {
+    display: flex; justify-content: space-between; gap: 8px; padding: 5px 7px; border-radius: 6px;
+    cursor: pointer; font-size: 0.76rem; font-family: ui-monospace, monospace;
+  }
+  .b-entry:hover { background: rgba(56, 189, 248, 0.14); }
+  .b-entry.dir { color: #38bdf8; }
+  .out-box {
+    background: #060911; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px;
+    padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem;
+    line-height: 1.45; white-space: pre-wrap; word-break: break-word; min-height: 360px; max-height: 62vh; overflow: auto;
+  }
+  .ai-box {
+    display: none; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(0, 255, 159, 0.35);
+    border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap;
+  }
+  .ai-box.show { display: block; }
+  .hist-item {
+    padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.6); cursor: pointer; font-size: 0.73rem;
+  }
+  .hist-item:hover { border-color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="rea-shell">
+  <header class="rea-topbar">
+    <div class="rea-group">
+      <span class="rea-title">SUBSYSTEM // REA REVERSE ENGINEERING</span>
+      <button class="sbtn primary" onclick="refreshStatus(true)">REFRESH DOCTOR</button>
+    </div>
+  </header>
+
+  <div class="status-strip" id="status-strip">
+    <span class="chip" id="ch-ver"><span class="dot"></span>REA loading…</span>
+    <span class="chip" id="ch-ghidra"><span class="dot"></span>Ghidra</span>
+    <span class="chip" id="ch-tools">CLI / MCP catalog</span>
+    <span class="chip" id="ch-providers">Providers</span>
+  </div>
+
+  <main class="rea-grid">
+    <!-- LEFT: TARGET + PRESETS + FILE BROWSER + HISTORY -->
+    <section class="panel">
+      <h2><span>Target &amp; Command</span><button class="sbtn" onclick="toggleBrowser()">📁 Browse</button></h2>
+      <div class="field">
+        <label>Target binary, APK, firmware, or JS app path (optional for doctor/capabilities)</label>
+        <input id="rea-target" placeholder="/usr/local/bin/aios-ctl or /mnt/nvme-fast/..." />
+      </div>
+
+      <div id="browser-wrap" style="display:none;flex-direction:column;gap:6px">
+        <div class="rea-group">
+          <button class="sbtn" onclick="browse('')">Roots</button>
+          <button class="sbtn" onclick="browse('/home/mknuteson/AI_OS')">AI_OS</button>
+          <button class="sbtn" onclick="browse('/mnt/nvme-fast/scratch/cloud-stack')">cloud-stack</button>
+          <button class="sbtn" onclick="browse('/home/arkan/Downloads')">Downloads</button>
+        </div>
+        <div id="browser-cur" style="font-size:0.72rem;color:#94a3b8;font-family:monospace"></div>
+        <div id="browser-list" class="browser-list"></div>
+      </div>
+
+      <div class="field">
+        <label>Quick Analysis Presets</label>
+        <div id="preset-grid" class="preset-grid"></div>
+      </div>
+
+      <div class="field">
+        <label>Any REA CLI Command (207 commands)</label>
+        <div style="display:flex;gap:6px">
+          <input id="rea-cmd" list="rea-cmd-list" value="inspect-artifact" placeholder="command name" />
+          <datalist id="rea-cmd-list"></datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label>Extra flags (e.g. --json, --detail summary)</label>
+        <input id="rea-args" value="--json" placeholder="--json" />
+      </div>
+      <div class="rea-group">
+        <button class="sbtn neon" id="rea-run-btn" onclick="runRea()">▶ Run REA</button>
+        <button class="sbtn" onclick="runPresetCmd('doctor', '', '--json')">Doctor</button>
+        <button class="sbtn" onclick="runPresetCmd('capabilities', '', '--json')">Capabilities</button>
+      </div>
+
+      <h2 style="margin-top:6px"><span>Recent Runs</span><button class="sbtn" onclick="loadHistory()">↻</button></h2>
+      <div id="rea-history" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto"></div>
+    </section>
+
+    <!-- RIGHT: OUTPUT + AI EXPLAINER -->
+    <section class="panel">
+      <h2>
+        <span id="out-title">Analysis Output</span>
+        <span class="rea-group">
+          <button class="sbtn" onclick="copyOutput()">Copy</button>
+          <button class="sbtn" onclick="downloadOutput()">Download</button>
+          <button class="sbtn neon" id="ai-explain-btn" onclick="explainWithAI()">🧠 Ask AI to Explain</button>
+        </span>
+      </h2>
+      <div id="out-meta" style="font-size:0.74rem;color:#94a3b8">Pick a target &amp; preset on the left, or run Doctor / Capabilities.</div>
+      <div id="ai-box" class="ai-box"></div>
+      <pre id="out-box" class="out-box">Ready. REA v6.10.1 + Ghidra 12.2 wired into AI_OS Cockpit.</pre>
+    </section>
+  </main>
+</div>
+
+<script>
+let lastOutputText = '';
+let lastMeta = null;
+
+function setChip(id, ok, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<span class="dot ${ok ? 'ok' : 'err'}"></span>${text}`;
+}
+
+async function refreshStatus(force = false) {
+  try {
+    const r = await fetch('/api/rea/status' + (force ? '?refresh=1' : ''), { cache: 'no-store' });
+    const d = await r.json();
+    setChip('ch-ver', d.installed, d.installed ? `REA v${d.version || '?'}` : 'REA missing');
+    const gh = (d.providers || []).find(p => p.id === 'ghidra');
+    setChip('ch-ghidra', !!(gh && gh.available), gh && gh.available ? `Ghidra ${gh.version || ''}` : 'Ghidra unavailable');
+    document.getElementById('ch-tools').textContent = `${d.cli_commands || 0} CLI cmds · ${d.mcp_tools || 0} MCP tools`;
+    const avail = (d.providers || []).filter(p => p.available).map(p => p.id).join(', ') || 'none';
+    document.getElementById('ch-providers').textContent = `Active providers: ${avail}`;
+  } catch (e) {
+    setChip('ch-ver', false, 'REA status error');
+  }
+}
+
+async function loadCommands() {
+  try {
+    const d = await (await fetch('/api/rea/commands')).json();
+    const grid = document.getElementById('preset-grid');
+    grid.textContent = '';
+    (d.presets || []).forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'preset-btn';
+      b.innerHTML = `${p.label}<small>${p.command}</small>`;
+      b.title = p.desc || p.command;
+      b.onclick = () => {
+        document.getElementById('rea-cmd').value = p.command;
+        document.getElementById('rea-args').value = (p.default_args || []).join(' ');
+        if (!p.needs_target || document.getElementById('rea-target').value.trim()) {
+          runRea(p.needs_target);
+        } else {
+          document.getElementById('out-meta').textContent = `Select a target path first for "${p.command}", or click Browse.`;
+          document.getElementById('rea-target').focus();
+        }
+      };
+      grid.appendChild(b);
+    });
+    const dl = document.getElementById('rea-cmd-list');
+    dl.textContent = '';
+    (d.commands || []).forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.label = c.description;
+      dl.appendChild(opt);
+    });
+  } catch (e) {}
+}
+
+function runPresetCmd(cmd, target, args) {
+  document.getElementById('rea-cmd').value = cmd;
+  document.getElementById('rea-args').value = args || '';
+  if (target !== undefined) document.getElementById('rea-target').value = target;
+  runRea(false);
+}
+
+async function runRea(requireTarget = false) {
+  const cmd = document.getElementById('rea-cmd').value.trim();
+  const target = document.getElementById('rea-target').value.trim();
+  const args = document.getElementById('rea-args').value.trim();
+  if (!cmd) return;
+  if (requireTarget && !target) {
+    document.getElementById('out-meta').textContent = 'Target path required for this command.';
+    return;
+  }
+  const btn = document.getElementById('rea-run-btn');
+  btn.disabled = true;
+  document.getElementById('ai-box').classList.remove('show');
+  document.getElementById('out-title').textContent = `Running: rea ${cmd}…`;
+  document.getElementById('out-meta').textContent = `Executing ${cmd} ${target ? target + ' ' : ''}${args} …`;
+  document.getElementById('out-box').textContent = 'Analyzing… (Ghidra-backed commands can take 10-60s)';
+  try {
+    const r = await fetch('/api/rea/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command: cmd, target, args }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    lastMeta = d;
+    const pretty = d.json !== null && d.json !== undefined
+      ? JSON.stringify(d.json, null, 2)
+      : ((d.stdout || '') + (d.stderr ? `\n--- STDERR ---\n${d.stderr}` : '')).trim() || '(no output)';
+    lastOutputText = pretty;
+    document.getElementById('out-title').textContent = `rea ${d.command} ${d.ok ? '✓' : '✕ (exit ' + d.exit_code + ')'}`;
+    document.getElementById('out-meta').textContent = `argv: ${(d.argv || []).join(' ')} · ${(d.duration_ms / 1000).toFixed(2)}s · exit=${d.exit_code}`;
+    document.getElementById('out-box').textContent = pretty;
+    loadHistory();
+  } catch (e) {
+    document.getElementById('out-title').textContent = 'REA Error';
+    document.getElementById('out-meta').textContent = '⚠ ' + (e.message || e);
+    document.getElementById('out-box').textContent = String(e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleBrowser() {
+  const w = document.getElementById('browser-wrap');
+  const open = w.style.display !== 'flex';
+  w.style.display = open ? 'flex' : 'none';
+  if (open && !document.getElementById('browser-list').children.length) browse('');
+}
+
+async function browse(path) {
+  const list = document.getElementById('browser-list');
+  const cur = document.getElementById('browser-cur');
+  list.textContent = 'Loading…';
+  try {
+    const r = await fetch('/api/rea/browse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'browse failed');
+    cur.textContent = d.path || 'Allowed Roots';
+    list.textContent = '';
+    if (d.parent !== undefined && d.path) {
+      const up = document.createElement('div');
+      up.className = 'b-entry dir';
+      up.textContent = '⬆ ..';
+      up.onclick = () => browse(d.parent);
+      list.appendChild(up);
+    }
+    (d.entries || []).forEach(e => {
+      const row = document.createElement('div');
+      row.className = 'b-entry' + (e.is_dir ? ' dir' : '');
+      const sz = e.is_dir ? 'DIR' : (e.size > 1048576 ? (e.size / 1048576).toFixed(1) + 'M' : e.size > 1024 ? Math.round(e.size / 1024) + 'K' : e.size + 'B');
+      row.innerHTML = `<span>${e.is_dir ? '📁 ' : '📄 '}${e.name}</span><span style="color:#64748b">${sz}</span>`;
+      row.onclick = () => {
+        if (e.is_dir) {
+          document.getElementById('rea-target').value = e.path;
+          browse(e.path);
+        } else {
+          document.getElementById('rea-target').value = e.path;
+        }
+      };
+      list.appendChild(row);
+    });
+  } catch (e) {
+    list.textContent = '⚠ ' + (e.message || e);
+  }
+}
+
+async function loadHistory() {
+  try {
+    const d = await (await fetch('/api/rea/history?limit=20')).json();
+    const el = document.getElementById('rea-history');
+    el.textContent = '';
+    (d.history || []).forEach(h => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.innerHTML = `<div style="color:${h.ok ? '#00ff9f' : '#f87171'};font-weight:700">${h.command} <span style="color:#64748b;font-weight:400">${(h.ts || '').slice(5, 16)} · ${((h.duration_ms || 0)/1000).toFixed(1)}s</span></div><div style="color:#94a3b8;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.target || '(no target)'}</div>`;
+      div.onclick = () => {
+        document.getElementById('rea-cmd').value = h.command || '';
+        document.getElementById('rea-target').value = h.target || '';
+        document.getElementById('out-title').textContent = `History: rea ${h.command}`;
+        document.getElementById('out-meta').textContent = `${h.ts} · argv: ${(h.argv || []).join(' ')}`;
+        document.getElementById('out-box').textContent = h.preview || '(no preview)';
+        lastOutputText = h.preview || '';
+      };
+      el.appendChild(div);
+    });
+  } catch (e) {}
+}
+
+function copyOutput() {
+  if (lastOutputText && navigator.clipboard) navigator.clipboard.writeText(lastOutputText);
+}
+
+function downloadOutput() {
+  if (!lastOutputText) return;
+  const blob = new Blob([lastOutputText], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rea-${(lastMeta && lastMeta.command) || 'output'}.json`;
+  a.click();
+}
+
+async function explainWithAI() {
+  if (!lastOutputText) return;
+  const btn = document.getElementById('ai-explain-btn');
+  const box = document.getElementById('ai-box');
+  btn.disabled = true;
+  box.classList.add('show');
+  box.textContent = 'Sending REA analysis to AI router…';
+  try {
+    const prompt = `Summarize this REA reverse-engineering output concisely (key findings, security posture, notable exports/dependencies, and recommended next REA commands):\n\nCommand: ${(lastMeta && (lastMeta.argv || []).join(' ')) || 'rea'}\n\n${lastOutputText.slice(0, 9000)}`;
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, model: 'auto', max_tokens: 900 }),
+    });
+    const d = await r.json();
+    box.textContent = d.ok ? `[${d.model || 'AI'}]\n\n${d.text}` : `⚠ ${d.error || 'AI explanation failed'}`;
+  } catch (e) {
+    box.textContent = '⚠ ' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+refreshStatus(false);
+loadCommands();
+loadHistory();
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

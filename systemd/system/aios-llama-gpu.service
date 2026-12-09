@@ -1,0 +1,27 @@
+[Unit]
+Description=AI_OS GPU llama.cpp Server (127.0.0.1:8081, qwen2.5-1.5b-q4 fast path, CUDA 11.8)
+After=network-online.target local-fs.target
+RequiresMountsFor=/mnt/nvme-fast
+
+[Service]
+Type=simple
+User=gemini
+Group=ai-collab
+Slice=aios.slice
+MemoryLow=4G
+MemorySwapMax=0
+Environment=CUDA_VISIBLE_DEVICES=0
+Environment=LD_LIBRARY_PATH=/mnt/nvme-fast/venvs/compute/opt/llama-cpp/cuda-59b7165
+ExecStart=/mnt/nvme-fast/venvs/compute/opt/llama-cpp/cuda-59b7165/llama-server --model /mnt/nvme-fast/models/test/qwen2.5-1.5b-q4.gguf --alias gpu-small --host 127.0.0.1 --port 8081 --threads 8 --ctx-size 8192 --parallel 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --no-warmup
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=180
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/mnt/nvme-fast
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

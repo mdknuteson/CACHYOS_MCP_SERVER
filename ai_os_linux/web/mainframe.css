@@ -1,0 +1,623 @@
+/* ============================================================================
+   AI_OS // AMBER HULL (v5.1) — MAINFRAME CHROME, BOOT TERMINAL & SUB-PAGE UNIFIER
+   ============================================================================ */
+
+/* CRT Scanlines & Edge Vignette Overlay (toggleable via body.mf-crt-off) */
+#mf-crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.20) 0px,
+      rgba(0, 0, 0, 0.20) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+  mix-blend-mode: multiply;
+}
+body.mf-crt-off #mf-crt-overlay { display: none; }
+
+/* Persistent Top Mainframe Command Deck */
+#mf-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: #060503;
+  border-bottom: 2px solid #ffb000;
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  color: #ffca55;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.mf-sys-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 12px;
+  background: rgba(255, 176, 0, 0.08);
+  border-bottom: 1px solid rgba(255, 176, 0, 0.26);
+  flex-wrap: wrap;
+}
+
+.mf-id-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.mf-corp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #080705;
+  background: #ffb000;
+  padding: 2px 8px;
+  text-decoration: none !important;
+  text-shadow: none;
+}
+.mf-corp-badge:hover {
+  background: #ffe6a8;
+  color: #080705;
+}
+
+.mf-node-meta {
+  font-size: 0.70rem;
+  letter-spacing: 0.09em;
+  color: #c8952e;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mf-node-meta b { color: #ffe6a8; }
+
+.mf-telemetry-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mf-chip {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 176, 0, 0.34);
+  background: #0b0805;
+  color: #ffca55;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mf-chip.ok { border-color: rgba(216, 232, 88, 0.55); color: #d8e858; }
+.mf-chip.warn { border-color: #ffb000; color: #ffe6a8; background: rgba(255, 176, 0, 0.14); }
+.mf-chip.crit { border-color: #ff3b1f; color: #ff8c7a; background: rgba(255, 59, 31, 0.15); }
+
+.mf-ctrl-btn {
+  font-family: inherit;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 176, 0, 0.48);
+  background: #120d06;
+  color: #ffb000;
+  cursor: pointer;
+  text-transform: uppercase;
+  border-radius: 0 !important;
+}
+.mf-ctrl-btn:hover {
+  background: #ffb000;
+  color: #080705;
+}
+
+/* Function-Key Subsystem Deck (Row 2) */
+.mf-nav-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #080705;
+}
+.mf-nav-rail::-webkit-scrollbar { display: none; }
+
+.mf-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b58425;
+  text-decoration: none !important;
+  border-right: 1px solid rgba(255, 176, 0, 0.20);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+.mf-nav-item .mf-fkey {
+  font-size: 0.63rem;
+  color: #7c5816;
+  font-weight: 800;
+}
+.mf-nav-item:hover {
+  background: rgba(255, 176, 0, 0.14);
+  color: #ffe6a8;
+}
+.mf-nav-item:hover .mf-fkey { color: #ffb000; }
+
+.mf-nav-item.active {
+  background: #ffb000;
+  color: #080705;
+  text-shadow: none;
+}
+.mf-nav-item.active .mf-fkey { color: #362400; }
+.mf-nav-item.active svg { stroke: #080705; }
+
+.mf-nav-item.mf-home-root {
+  background: rgba(255, 176, 0, 0.12);
+  color: #ffb000;
+  border-right: 2px solid rgba(255, 176, 0, 0.45);
+  padding: 6px 12px;
+}
+.mf-nav-item.mf-home-root:hover {
+  background: #ffb000;
+  color: #080705;
+}
+.mf-nav-item.mf-home-root:hover svg { stroke: #080705; }
+
+/* Reusable Crisp Geometric SVG Home Icon Button injected into every submenu */
+.mf-home-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(255, 176, 0, 0.62) !important;
+  background: rgba(255, 176, 0, 0.10) !important;
+  color: #ffb000 !important;
+  font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1.1 !important;
+  min-height: 26px !important;
+}
+.mf-home-btn svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  flex-shrink: 0;
+}
+.mf-home-btn:hover {
+  background: #ffb000 !important;
+  color: #080705 !important;
+  border-color: #ffb000 !important;
+  text-shadow: none !important;
+}
+
+/* ============================================================================
+   MAINFRAME BOOT & OPERATOR LOGIN TERMINAL GATE (#mf-boot-gate)
+   ============================================================================ */
+#mf-boot-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: #060503;
+  color: #ffb000;
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+}
+#mf-boot-gate.open { display: flex; }
+
+.mf-terminal-box {
+  width: 100%;
+  max-width: 740px;
+  background: #0b0905;
+  border: 2px solid #ffb000;
+  box-shadow: 0 0 42px rgba(255, 176, 0, 0.16), inset 0 0 28px rgba(255, 176, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.mf-term-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #ffb000;
+  color: #080705;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.mf-term-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mf-ascii-banner {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: #ffb000;
+  white-space: pre;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 176, 0, 0.28);
+  padding-bottom: 10px;
+}
+
+.mf-post-log {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #ffca55;
+  min-height: 112px;
+  white-space: pre-wrap;
+}
+.mf-post-log .mf-ok { color: #d8e858; font-weight: 800; }
+.mf-post-log .mf-warn { color: #ffb000; font-weight: 800; }
+.mf-post-log .mf-err { color: #ff3b1f; font-weight: 800; }
+
+.mf-login-panel {
+  border-top: 1px solid rgba(255, 176, 0, 0.36);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mf-login-status {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffe6a8;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mf-pin-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mf-pin-row input {
+  flex: 1;
+  min-width: 180px;
+  background: #050402;
+  border: 1px solid #ffb000;
+  color: #ffe6a8;
+  font-size: 1rem;
+  letter-spacing: 0.28em;
+  padding: 9px 12px;
+}
+.mf-pin-error {
+  font-size: 0.74rem;
+  color: #ff6b52;
+  min-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mf-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.mf-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 176, 0, 0.36);
+  background: #120d06;
+  color: #ffca55;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.mf-quick-btn:hover {
+  background: #ffb000;
+  color: #080705;
+  border-color: #ffb000;
+}
+
+.mf-term-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  border-top: 1px solid rgba(255, 176, 0, 0.28);
+  background: rgba(255, 176, 0, 0.05);
+  font-size: 0.67rem;
+  color: #a67822;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mf-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+  background: #ffb000;
+  vertical-align: -1px;
+  animation: mfBlink 0.9s steps(2, end) infinite;
+}
+@keyframes mfBlink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+
+/* ============================================================================
+   MAINFRAME QUICK COMMAND PALETTE (Ctrl+K)
+   ============================================================================ */
+#mf-cmd-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background: rgba(5, 4, 3, 0.86);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 20px;
+}
+#mf-cmd-modal.open { display: flex; }
+
+.mf-cmd-box {
+  width: 100%;
+  max-width: 560px;
+  background: #0c0905;
+  border: 2px solid #ffb000;
+  box-shadow: 0 0 32px rgba(255, 176, 0, 0.22);
+  font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+.mf-cmd-head {
+  padding: 6px 11px;
+  background: #ffb000;
+  color: #080705;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+.mf-cmd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 176, 0, 0.28);
+}
+.mf-cmd-input-wrap span { color: #ffb000; font-weight: 900; }
+.mf-cmd-input-wrap input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #ffe6a8;
+  font-size: 0.88rem;
+  padding: 2px 0;
+  box-shadow: none !important;
+}
+.mf-cmd-list {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.mf-cmd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 176, 0, 0.12);
+  background: transparent;
+  color: #ffca55;
+  text-align: left;
+  width: 100%;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.mf-cmd-row:hover, .mf-cmd-row.selected {
+  background: #ffb000;
+  color: #080705;
+}
+.mf-cmd-row small { opacity: 0.72; font-size: 0.68rem; }
+
+/* ============================================================================
+   GLOBAL SUB-PAGE UNIFIER OVERRIDES
+   Harmonizes stash, rea, home, piano, antigravity, console, hmi, eye into one
+   cohesive Weyland-Yutani Amber CRT system without breaking page layouts.
+   ============================================================================ */
+body.mf-active .bar,
+body.mf-active .p-topbar,
+body.mf-active .rea-topbar,
+body.mf-active .stash-topbar,
+body.mf-active .top,
+body.mf-active .con-bar,
+body.mf-active .status-strip {
+  background: #0e0b07 !important;
+  border-color: rgba(255, 176, 0, 0.30) !important;
+  border-radius: 0 !important;
+  color: #ffca55 !important;
+}
+
+body.mf-active .panel,
+body.mf-active .vdock,
+body.mf-active .metric,
+body.mf-active .engine-pill,
+body.mf-active .conv-item,
+body.mf-active .chat-stream,
+body.mf-active .preset-btn,
+body.mf-active .screen-wrap,
+body.mf-active .chip {
+  background-color: #0e0b07 !important;
+  border-color: rgba(255, 176, 0, 0.30) !important;
+  border-radius: 0 !important;
+  color: #ffca55 !important;
+}
+
+body.mf-active .panel h2,
+body.mf-active .stash-title,
+body.mf-active .title,
+body.mf-active .brand {
+  color: #ffb000 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+body.mf-active .sbtn,
+body.mf-active .btn {
+  background: #151009 !important;
+  border: 1px solid rgba(255, 176, 0, 0.34) !important;
+  color: #ffca55 !important;
+  border-radius: 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace !important;
+}
+body.mf-active .sbtn:hover,
+body.mf-active .btn:hover {
+  border-color: #ffb000 !important;
+  background: #22190c !important;
+  color: #ffe6a8 !important;
+}
+body.mf-active .sbtn.active,
+body.mf-active .sbtn.primary,
+body.mf-active .sbtn.cyan,
+body.mf-active .btn.active,
+body.mf-active .btn.neon,
+body.mf-active .btn.blue,
+body.mf-active .btn.amber {
+  background: #ffb000 !important;
+  border-color: #ffb000 !important;
+  color: #080705 !important;
+  text-shadow: none !important;
+}
+body.mf-active .btn.danger,
+body.mf-active .sbtn.danger {
+  background: rgba(255, 59, 31, 0.16) !important;
+  border-color: #ff3b1f !important;
+  color: #ff8c7a !important;
+}
+
+body.mf-active .dot {
+  border-radius: 0 !important;
+  background: #7a5717 !important;
+}
+body.mf-active .dot.ok {
+  background: #d8e858 !important;
+  box-shadow: 0 0 6px rgba(216, 232, 88, 0.7) !important;
+}
+body.mf-active .dot.warn {
+  background: #ffb000 !important;
+  box-shadow: 0 0 6px rgba(255, 176, 0, 0.7) !important;
+}
+body.mf-active .dot.err {
+  background: #ff3b1f !important;
+  box-shadow: 0 0 6px rgba(255, 59, 31, 0.7) !important;
+}
+
+/* Ensure full-height shell pages (stash, console) flex cleanly below #mf-topbar */
+body.mf-fullheight {
+  height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.mf-fullheight .stash-shell {
+  flex: 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Force deep amber CRT ground & typography over any page inline <style> */
+html:has(body.mf-active),
+body.mf-active {
+  background: #080705 !important;
+  color: #ffca55 !important;
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace !important;
+}
+
+body.mf-active .p-title,
+body.mf-active .rea-title,
+body.mf-active .chord-badge,
+body.mf-active .mack-chord {
+  color: #ffb000 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+body.mf-active .panel input,
+body.mf-active .panel select,
+body.mf-active .panel textarea,
+body.mf-active .song-item,
+body.mf-active .hist-item,
+body.mf-active .frame-wrap,
+body.mf-active .toggle-big {
+  background: #060503 !important;
+  border-color: rgba(255, 176, 0, 0.32) !important;
+  border-radius: 0 !important;
+  color: #ffca55 !important;
+}
+body.mf-active .song-item.playing,
+body.mf-active .toggle-big.on {
+  background: rgba(255, 176, 0, 0.16) !important;
+  border-color: #ffb000 !important;
+  color: #ffe6a8 !important;
+  box-shadow: none !important;
+}
+body.mf-active .prog-bar {
+  background: #140f08 !important;
+  border: 1px solid rgba(255, 176, 0, 0.30) !important;
+  border-radius: 0 !important;
+}
+body.mf-active .prog-fill {
+  background: #ffb000 !important;
+}
+body.mf-active .panel input[type="range"] {
+  accent-color: #ffb000 !important;
+}
+

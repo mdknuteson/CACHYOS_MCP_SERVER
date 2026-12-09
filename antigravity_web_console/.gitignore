@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+console.db
+console.db-wal
+console.db-shm
+*.bak
+*.restored
+token
+.g4b_probe
+.sbx_probe
+sbx*.sh
+rea_data/
+router/refusals.log
+router/demotions.json

@@ -1,0 +1,6 @@
+name: AIOS Cockpit Bridge
+description: Tells the AI_OS cockpit (embedding Stash in an iframe) which scene/image is on screen and can hand it the current video frame or image for Venice / Grok vision analysis. Inert when Stash is not embedded.
+version: 0.1.0
+ui:
+  javascript:
+    - aios_cockpit_bridge.js

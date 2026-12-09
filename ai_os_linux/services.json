@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "_doc": "Single source of truth for AI_OS service health. Read by aios_watchdog.py, aios_cockpit.py (/api/services, /api/network), aios_hmi_bridge.py and web/ops.html. 'watch' = watchdog may self-heal it. grace_sec = how long after (re)start a failing probe is tolerated before the watchdog acts.",
+  "defaults": {
+    "grace_sec": 90,
+    "cooldown_sec": 600,
+    "max_restarts_per_hour": 3,
+    "boot_grace_sec": 240
+  },
+  "services": [
+    {
+      "unit": "ollama.service",
+      "label": "Ollama :11434",
+      "group": "llm",
+      "health": "http://127.0.0.1:11434/api/tags",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 90
+    },
+    {
+      "unit": "aios-llama.service",
+      "label": "Llama :8080",
+      "group": "llm",
+      "health": "http://127.0.0.1:8080/health",
+      "watch": true,
+      "hmi": true,
+      "manageable": true,
+      "grace_sec": 480
+    },
+    {
+      "unit": "aios-llama-gpu.service",
+      "label": "Llama GPU :8081",
+      "group": "llm",
+      "health": "http://127.0.0.1:8081/health",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 180
+    },
+    {
+      "unit": "aios-router.service",
+      "label": "Router :8099",
+      "group": "core",
+      "health": "http://127.0.0.1:8099/health",
+      "watch": true,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-bridge.service",
+      "label": "Bridge :8105",
+      "group": "core",
+      "health": "http://127.0.0.1:8105/health",
+      "watch": true,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-cockpit.service",
+      "label": "Cockpit :8100",
+      "group": "core",
+      "health": "http://127.0.0.1:8100/health",
+      "watch": true,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-mcp.service",
+      "label": "MCP :8109",
+      "group": "core",
+      "health": "http://127.0.0.1:8109/health",
+      "watch": true,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-vm-nix-dev.service",
+      "label": "VM nix-dev :8107",
+      "group": "vm",
+      "health": "http://127.0.0.1:8107/health",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 240
+    },
+    {
+      "unit": "aios-vm-aios-browser.service",
+      "label": "VM browser :8108",
+      "group": "vm",
+      "health": "http://127.0.0.1:8108/health",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 240
+    },
+    {
+      "unit": "aios-vm-rdp-proxy.service",
+      "label": "RDP VM Proxy :3389",
+      "group": "access",
+      "health": "http://127.0.0.1:13390/status",
+      "watch": true,
+      "hmi": true,
+      "manageable": true,
+      "grace_sec": 30
+    },
+    {
+      "unit": "aios-console-ttyd.service",
+      "label": "Host Console :7681",
+      "group": "access",
+      "health": "http://127.0.0.1:7681/ops/console/",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 15
+    },
+    {
+      "unit": "aios-ops-agent.service",
+      "label": "Ops Agent :8119",
+      "group": "access",
+      "health": "http://127.0.0.1:8119/health",
+      "watch": true,
+      "manageable": true,
+      "grace_sec": 15
+    },
+    {
+      "unit": "scx_loader.service",
+      "label": "sched_ext loader",
+      "group": "os",
+      "health": null,
+      "watch": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-grok-personal.service",
+      "label": "Personal :8115",
+      "group": "core",
+      "health": "http://127.0.0.1:8115/health",
+      "watch": false,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-cloud-chat.service",
+      "label": "CloudChat :8113",
+      "group": "core",
+      "health": "http://127.0.0.1:8113/health",
+      "watch": false,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-hmi.service",
+      "label": "HMI TCP :5001",
+      "group": "device",
+      "health": "http://127.0.0.1:5002/status",
+      "watch": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash.service",
+      "label": "Stash :9999",
+      "group": "media",
+      "health": "http://127.0.0.1:9999/healthz",
+      "watch": false,
+      "hmi": true,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash-mcp.service",
+      "label": "Stash MCP :8112",
+      "group": "media",
+      "health": "http://127.0.0.1:8112/health",
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "aios-overhaul-mcp.service",
+      "label": "Overhaul MCP :8114",
+      "group": "media",
+      "health": null,
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash-ai-postgres.service",
+      "label": "Stash AI DB :5544",
+      "group": "media",
+      "health": null,
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash-ai-server.service",
+      "label": "Stash AI Overhaul :4153",
+      "group": "media",
+      "health": "http://127.0.0.1:4153/",
+      "health_ok_codes": [
+        200,
+        401,
+        403
+      ],
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash-ai-model-server.service",
+      "label": "Stash model :8000",
+      "group": "media",
+      "health": "http://127.0.0.1:8000/ready",
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "aios-stash-chrome.service",
+      "label": "Stash Chrome CDP :9222",
+      "group": "media",
+      "health": "http://127.0.0.1:9222/json/version",
+      "watch": false,
+      "manageable": true
+    },
+    {
+      "unit": "antigravity-web-console.service",
+      "label": "WebConsole :8110",
+      "group": "ui",
+      "health": "http://127.0.0.1:8110/health",
+      "health_ok_codes": [
+        200,
+        401,
+        403
+      ],
+      "watch": false,
+      "hmi": true,
+      "manageable": false
+    },
+    {
+      "unit": "aios-watchdog.service",
+      "label": "Watchdog",
+      "group": "os",
+      "health": null,
+      "watch": false,
+      "manageable": true,
+      "oneshot": true
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "AI_OS Studio (Tailscale HTTPS \u2014 Voice Mic + Remote)",
+      "port": 10000,
+      "badge": "HTTPS",
+      "scheme": "https",
+      "host": "tailnet",
+      "path": ""
+    },
+    {
+      "name": "AI_OS Companion Studio (LAN PWA)",
+      "port": 8100,
+      "scheme": "http",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "AI_OS Ops Console (Hardware & Security)",
+      "port": 8100,
+      "badge": "/ops",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/ops"
+    },
+    {
+      "name": "Google Home Matter & Wireless MIDI Orchestrator",
+      "port": 8100,
+      "badge": "/home",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/home"
+    },
+    {
+      "name": "Roland KR-177 Piano Bench & Wireless MIDI",
+      "port": 8100,
+      "badge": "/piano",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/piano"
+    },
+    {
+      "name": "Wireless MIDI RTP-MIDI / AppleMIDI (UDP :5004/:5005 + Raw UDP :5006)",
+      "port": 5004,
+      "badge": "MIDI",
+      "scheme": "udp",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "Personal Mind OpenAI Gateway",
+      "port": 8115,
+      "scheme": "http",
+      "host": "lan",
+      "path": "/v1"
+    },
+    {
+      "name": "Multi-AI Router OpenAI Gateway",
+      "port": 8099,
+      "scheme": "http",
+      "host": "lan",
+      "path": "/v1"
+    },
+    {
+      "name": "AI_OS MCP Tool Server",
+      "port": 8109,
+      "scheme": "http",
+      "host": "lan",
+      "path": "/mcp"
+    },
+    {
+      "name": "Mack Cloud Chat",
+      "port": 8113,
+      "scheme": "http",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "Mesh Bridge",
+      "port": 8105,
+      "scheme": "http",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "CrowPanel 7.0 Touch HMI (Tailscale Live Mirror)",
+      "port": 10000,
+      "badge": "HMI",
+      "scheme": "https",
+      "host": "tailnet",
+      "path": "/hmi"
+    },
+    {
+      "name": "CrowPanel 7.0 Touch HMI (LAN + Tailscale TCP :5001)",
+      "port": 5001,
+      "badge": "TCP",
+      "scheme": "tcp",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "AI_OS Eye & Mobile Sensors (Note 4 Tailscale)",
+      "port": 10000,
+      "badge": "EYE",
+      "scheme": "https",
+      "host": "tailnet",
+      "path": "/eye"
+    },
+    {
+      "name": "Stash Cockpit (Embedded Media, Vision & AI Studio)",
+      "port": 8100,
+      "badge": "/stash",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/stash"
+    },
+    {
+      "name": "REA Reverse Engineering Workbench",
+      "port": 8100,
+      "badge": "/rea",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/rea"
+    },
+    {
+      "name": "Interactive Host Console (Loopback PTY)",
+      "port": 8100,
+      "badge": "/console",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/console"
+    },
+    {
+      "name": "Antigravity Web Console & Bulletin Board",
+      "port": 8110,
+      "badge": "8110",
+      "scheme": "http",
+      "host": "lan",
+      "path": "/board"
+    },
+    {
+      "name": "Stash Media Server (Direct LAN + Tailscale)",
+      "port": 9999,
+      "badge": "STASH",
+      "scheme": "http",
+      "host": "lan",
+      "path": ""
+    },
+    {
+      "name": "Stash AI Overhaul Backend",
+      "port": 4153,
+      "badge": "AI",
+      "scheme": "http",
+      "host": "lan",
+      "path": ""
+    }
+  ]
+}

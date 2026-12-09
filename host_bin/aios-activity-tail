@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# aios-activity-tail — rolling viewer for the AI_OS activity log.
+# Usage: aios-activity-tail [TAG]     TAG = FS|PROC|SVC|CTL|NET|SYS|all (default all)
+set -uo pipefail
+LOG=/var/log/aios/activity.log
+TAG=${1:-all}
+[[ -f $LOG ]] || { echo "no log yet at $LOG"; exit 1; }
+if [[ $TAG == all ]]; then
+  exec tail -n 40 -F "$LOG"
+fi
+exec tail -n 40 -F "$LOG" | grep --line-buffered -E "^[0-9-]+ [0-9:]+ ${TAG^^} "

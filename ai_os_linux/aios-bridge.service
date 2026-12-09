@@ -1,0 +1,16 @@
+[Unit]
+Description=AI_OS Authenticated Multi-Node Mesh Bridge (0.0.0.0:8105)
+After=network-online.target ollama.service
+
+[Service]
+Type=simple
+User=gemini
+Group=ai-collab
+Slice=aios.slice
+ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /home/mknuteson/AI_OS/aios_bridge.py --host :: --port 8105
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

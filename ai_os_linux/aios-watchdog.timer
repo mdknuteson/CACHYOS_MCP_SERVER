@@ -1,0 +1,11 @@
+[Unit]
+Description=Run AI_OS self-healing watchdog every 5 minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=10s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

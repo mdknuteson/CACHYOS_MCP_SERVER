@@ -1,0 +1,20 @@
+[Unit]
+Description=Stash AI Server (AI Overhaul backend)
+After=network-online.target aios-stash.service aios-stash-ai-postgres.service
+Requires=aios-stash-ai-postgres.service
+Wants=network-online.target aios-stash.service
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend
+Environment=AI_SERVER_CONFIG_FILE=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend/config.env
+Environment=PYTHONPATH=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend
+ExecStart=/mnt/nvme-fast/scratch/venvs/stash-ai-server/bin/python -m stash_ai_server.entrypoint
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

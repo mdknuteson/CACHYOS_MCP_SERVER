@@ -1,0 +1,30 @@
+[Unit]
+Description=AI_OS rolling activity watcher (FS/PROC/SVC/CTL/NET)
+Documentation=file:/usr/local/bin/aios-activity-watch
+After=local-fs.target
+Wants=local-fs.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+SupplementaryGroups=systemd-journal
+ExecStart=/usr/local/bin/aios-activity-watch
+Restart=always
+RestartSec=5
+RuntimeDirectory=aios-activity
+RuntimeDirectoryMode=0755
+ReadWritePaths=/var/log/aios /run/aios-activity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+Slice=aios.slice
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

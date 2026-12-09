@@ -1,0 +1,14 @@
+[Unit]
+Description=AI_OS Multi-AI Orchestration & Fallback Gateway (127.0.0.1:8099)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/aios/secrets.env
+ExecStart=/usr/bin/bash -lc 'echo "/usr/bin/python3 /home/mknuteson/AI_OS/aios_router.py serve --host 127.0.0.1 --port 8099" | /usr/bin/newgrp ai-collab'
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=default.target

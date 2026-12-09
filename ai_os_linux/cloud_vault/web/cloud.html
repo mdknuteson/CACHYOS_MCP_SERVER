@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MU-TH-UR 6000 // DECK 12 // CLOUD VAULT</title>
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<style>
+  :root {
+    --cv-bg: #070604;
+    --cv-panel: #100d08;
+    --cv-panel-2: #17120b;
+    --cv-border: rgba(255, 176, 0, 0.28);
+    --cv-border-hi: rgba(255, 176, 0, 0.72);
+    --cv-amber: #ffb000;
+    --cv-amber-dim: #b4822a;
+    --cv-text: #f6ddb0;
+    --cv-muted: #9b8256;
+    --cv-ok: #5be37a;
+    --cv-warn: #ffbe3b;
+    --cv-err: #ff5a45;
+    --cv-cyan: #58d5e8;
+  }
+  body {
+    background: var(--cv-bg);
+    color: var(--cv-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    margin: 0;
+    min-height: 100vh;
+  }
+  .cv-wrap {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 14px 16px 48px;
+  }
+  .cv-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--cv-border);
+    background: var(--cv-panel);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .cv-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cv-title h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+    color: var(--cv-amber);
+  }
+  .cv-title small {
+    color: var(--cv-muted);
+    font-size: 0.74rem;
+  }
+  .cv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .cv-chip {
+    font-size: 0.72rem;
+    padding: 4px 9px;
+    border: 1px solid var(--cv-border);
+    background: rgba(255, 176, 0, 0.06);
+    color: var(--cv-text);
+    letter-spacing: 0.04em;
+  }
+  .cv-chip.ok { border-color: rgba(91, 227, 122, 0.6); color: var(--cv-ok); }
+  .cv-chip.warn { border-color: rgba(255, 190, 59, 0.7); color: var(--cv-warn); }
+  .cv-chip.err { border-color: rgba(255, 90, 69, 0.7); color: var(--cv-err); }
+
+  .cv-searchbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .cv-input, .cv-select, .cv-textarea {
+    background: #0b0906;
+    border: 1px solid var(--cv-border);
+    color: var(--cv-text);
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    outline: none;
+  }
+  .cv-input:focus, .cv-select:focus, .cv-textarea:focus {
+    border-color: var(--cv-amber);
+    box-shadow: 0 0 12px rgba(255, 176, 0, 0.16);
+  }
+  .cv-searchbar .cv-input { flex: 1 1 320px; }
+
+  .cv-btn {
+    background: rgba(255, 176, 0, 0.1);
+    color: var(--cv-amber);
+    border: 1px solid var(--cv-border-hi);
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.14s, color 0.14s;
+  }
+  .cv-btn:hover { background: var(--cv-amber); color: #090704; }
+  .cv-btn.ghost { border-color: var(--cv-border); background: transparent; color: var(--cv-text); }
+  .cv-btn.ghost:hover { border-color: var(--cv-amber); color: var(--cv-amber); background: rgba(255, 176, 0, 0.08); }
+  .cv-btn.danger { border-color: rgba(255, 90, 69, 0.7); color: var(--cv-err); background: rgba(255, 90, 69, 0.08); }
+  .cv-btn.danger:hover { background: var(--cv-err); color: #090704; }
+  .cv-btn.ok { border-color: rgba(91, 227, 122, 0.65); color: var(--cv-ok); background: rgba(91, 227, 122, 0.08); }
+  .cv-btn.ok:hover { background: var(--cv-ok); color: #060906; }
+  .cv-btn.sm { padding: 4px 8px; font-size: 0.7rem; }
+
+  .cv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--cv-border);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .cv-tab {
+    background: var(--cv-panel);
+    border: 1px solid var(--cv-border);
+    color: var(--cv-muted);
+    padding: 8px 15px;
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .cv-tab.active {
+    background: rgba(255, 176, 0, 0.16);
+    border-color: var(--cv-amber);
+    color: var(--cv-amber);
+  }
+  .cv-panel { display: none; }
+  .cv-panel.active { display: block; }
+
+  /* Dual-Pane File Commander */
+  .cv-dual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 980px) {
+    .cv-dual { grid-template-columns: 1fr; }
+  }
+  .cv-pane {
+    border: 1px solid var(--cv-border);
+    background: var(--cv-panel);
+    display: flex;
+    flex-direction: column;
+    min-height: 460px;
+  }
+  .cv-pane-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cv-border);
+    background: var(--cv-panel-2);
+  }
+  .cv-crumbs {
+    padding: 6px 12px;
+    font-size: 0.74rem;
+    color: var(--cv-muted);
+    border-bottom: 1px solid rgba(255, 176, 0, 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .cv-crumbs button {
+    background: none;
+    border: none;
+    color: var(--cv-amber);
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .cv-crumbs button:hover { text-decoration: underline; }
+  .cv-file-list {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 540px;
+  }
+  .cv-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 176, 0, 0.1);
+    font-size: 0.78rem;
+  }
+  .cv-row:hover { background: rgba(255, 176, 0, 0.06); }
+  .cv-fname {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    cursor: pointer;
+    color: var(--cv-text);
+  }
+  .cv-fname span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cv-fname.dir { color: var(--cv-amber); font-weight: 600; }
+  .cv-meta { color: var(--cv-muted); font-size: 0.7rem; white-space: nowrap; }
+  .cv-row-acts { display: flex; gap: 4px; }
+
+  /* Unified Photos Grid */
+  .cv-photo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--cv-border);
+    background: var(--cv-panel);
+  }
+  .cv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .cv-card {
+    border: 1px solid var(--cv-border);
+    background: var(--cv-panel);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+  .cv-card:hover { border-color: var(--cv-amber); transform: translateY(-1px); }
+  .cv-thumb-box {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #0c0a07;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cv-thumb-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cv-badges {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .cv-badge {
+    font-size: 0.62rem;
+    padding: 2px 5px;
+    background: rgba(8, 6, 4, 0.85);
+    border: 1px solid var(--cv-border-hi);
+    color: var(--cv-amber);
+    letter-spacing: 0.04em;
+  }
+  .cv-badge.ic { border-color: rgba(88, 213, 232, 0.8); color: var(--cv-cyan); }
+  .cv-badge.dup { border-color: rgba(91, 227, 122, 0.8); color: var(--cv-ok); }
+  .cv-card-foot {
+    padding: 7px 9px;
+    font-size: 0.71rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cv-card-foot b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--cv-text);
+  }
+  .cv-card-foot small { color: var(--cv-muted); font-size: 0.66rem; }
+
+  /* Cards & Forms */
+  .cv-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 920px) {
+    .cv-grid-2 { grid-template-columns: 1fr; }
+  }
+  .cv-box {
+    border: 1px solid var(--cv-border);
+    background: var(--cv-panel);
+    padding: 14px 16px;
+  }
+  .cv-box h2 {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    letter-spacing: 0.09em;
+    color: var(--cv-amber);
+    border-bottom: 1px solid rgba(255, 176, 0, 0.2);
+    padding-bottom: 6px;
+  }
+  .cv-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .cv-field label { font-size: 0.72rem; color: var(--cv-muted); letter-spacing: 0.05em; }
+  .cv-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .cv-bar-wrap { margin-bottom: 10px; }
+  .cv-bar-track {
+    height: 10px;
+    background: #1a140c;
+    border: 1px solid var(--cv-border);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .cv-bar-fill { height: 100%; background: var(--cv-amber); }
+
+  .cv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.74rem;
+  }
+  .cv-table th, .cv-table td {
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(255, 176, 0, 0.14);
+  }
+  .cv-table th { color: var(--cv-amber); font-weight: 600; letter-spacing: 0.05em; }
+
+  /* Modal */
+  .cv-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 4, 2, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 16px;
+  }
+  .cv-modal-backdrop.open { display: flex; }
+  .cv-modal {
+    background: var(--cv-panel);
+    border: 1px solid var(--cv-amber);
+    max-width: 920px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px 18px;
+    box-shadow: 0 0 36px rgba(255, 176, 0, 0.2);
+  }
+  .cv-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--cv-border);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .cv-modal-head h3 { margin: 0; font-size: 0.9rem; color: var(--cv-amber); letter-spacing: 0.08em; }
+  .cv-preview-img {
+    max-width: 100%;
+    max-height: 55vh;
+    display: block;
+    margin: 0 auto 12px;
+    border: 1px solid var(--cv-border);
+  }
+  .cv-pre {
+    background: #080705;
+    border: 1px solid var(--cv-border);
+    padding: 10px 12px;
+    font-size: 0.76rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 50vh;
+    overflow: auto;
+    color: var(--cv-text);
+  }
+  .cv-toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 1500;
+    background: #14100a;
+    border: 1px solid var(--cv-amber);
+    color: var(--cv-text);
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    max-width: 420px;
+    display: none;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.75);
+  }
+  .cv-toast.show { display: block; }
+  .cv-empty { padding: 28px 14px; text-align: center; color: var(--cv-muted); font-size: 0.78rem; }
+</style>
+</head>
+<body>
+<div class="cv-wrap">
+  <header class="cv-header topbar">
+    <div class="cv-title">
+      <h1>DECK 12 // CLOUD VAULT — GOOGLE DRIVE · GOOGLE PHOTOS · ICLOUD</h1>
+      <small id="cv-subtitle">Unified multi-cloud index, cross-cloud commander, HEIC/Live Photo pipeline &amp; AI Cockpit dispatch</small>
+    </div>
+    <div class="cv-chips topbar-actions">
+      <span class="cv-chip" id="chip-gdrive">GDRIVE: --</span>
+      <span class="cv-chip" id="chip-gphotos">GPHOTOS: --</span>
+      <span class="cv-chip" id="chip-icloud">ICLOUD: --</span>
+      <span class="cv-chip" id="chip-index">INDEX: 0</span>
+      <a class="cv-btn sm ghost" href="/google">GOOGLE DECK ↗</a>
+    </div>
+  </header>
+
+  <div class="cv-searchbar">
+    <input class="cv-input" id="cv-global-q" placeholder="Search across Google Drive, Google Photos, iCloud &amp; /mnt/CLOUD (filenames, albums, Vision AI captions, OCR)..." />
+    <button class="cv-btn" id="btn-global-search">SEARCH ALL CLOUDS</button>
+    <button class="cv-btn ghost" id="btn-index-all">↻ INDEX CLOUDS</button>
+    <button class="cv-btn ok" id="btn-pick-gphotos">+ PICK GOOGLE PHOTOS</button>
+  </div>
+
+  <div id="cv-search-results" class="cv-box" style="display:none;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:var(--cv-amber);font-size:0.82rem;" id="cv-search-heading">SEARCH RESULTS</strong>
+      <button class="cv-btn sm ghost" onclick="document.getElementById('cv-search-results').style.display='none'">CLOSE</button>
+    </div>
+    <div id="cv-search-list"></div>
+  </div>
+
+  <div class="cv-tabs" role="tablist">
+    <button class="cv-tab active" data-tab="files">FILES (DUAL-PANE)</button>
+    <button class="cv-tab" data-tab="photos">PHOTOS (UNIFIED TIMELINE)</button>
+    <button class="cv-tab" data-tab="sync">SYNC, JOBS &amp; DEDUPE</button>
+    <button class="cv-tab" data-tab="auth">LINKS &amp; AUTH (GOOGLE + ICLOUD)</button>
+  </div>
+
+  <!-- TAB 1: DUAL-PANE FILES -->
+  <section class="cv-panel active" id="tab-files">
+    <div class="cv-dual">
+      <div class="cv-pane" id="pane-left">
+        <div class="cv-pane-head">
+          <select class="cv-select" id="left-provider">
+            <option value="gdrive">Google Drive</option>
+            <option value="icloud_drive">iCloud Drive</option>
+            <option value="local">Local /mnt/CLOUD</option>
+          </select>
+          <input class="cv-input" id="left-q" placeholder="Filter..." style="flex:1;min-width:110px;" />
+          <button class="cv-btn sm" onclick="loadPane('left')">GO</button>
+          <button class="cv-btn sm ghost" onclick="mkdirPane('left')">+ DIR</button>
+          <label class="cv-btn sm ghost" style="margin:0;">
+            ↑ UP <input type="file" hidden onchange="uploadPane('left', this)" />
+          </label>
+        </div>
+        <div class="cv-crumbs" id="left-crumbs"></div>
+        <div class="cv-file-list" id="left-list"><div class="cv-empty">Loading pane...</div></div>
+      </div>
+
+      <div class="cv-pane" id="pane-right">
+        <div class="cv-pane-head">
+          <select class="cv-select" id="right-provider">
+            <option value="icloud_drive">iCloud Drive</option>
+            <option value="local" selected>Local /mnt/CLOUD</option>
+            <option value="gdrive">Google Drive</option>
+          </select>
+          <input class="cv-input" id="right-q" placeholder="Filter..." style="flex:1;min-width:110px;" />
+          <button class="cv-btn sm" onclick="loadPane('right')">GO</button>
+          <button class="cv-btn sm ghost" onclick="mkdirPane('right')">+ DIR</button>
+          <label class="cv-btn sm ghost" style="margin:0;">
+            ↑ UP <input type="file" hidden onchange="uploadPane('right', this)" />
+          </label>
+        </div>
+        <div class="cv-crumbs" id="right-crumbs"></div>
+        <div class="cv-file-list" id="right-list"><div class="cv-empty">Loading pane...</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: UNIFIED PHOTOS TIMELINE -->
+  <section class="cv-panel" id="tab-photos">
+    <div class="cv-photo-bar">
+      <select class="cv-select" id="photo-provider">
+        <option value="all">ALL PHOTOS (Google + iCloud + Local)</option>
+        <option value="gphotos">Google Photos / Picker</option>
+        <option value="icloud_photos">iCloud Photos</option>
+        <option value="drive_media">Google Drive Media</option>
+        <option value="local">Local /mnt/CLOUD</option>
+      </select>
+      <input class="cv-input" id="photo-q" placeholder="Filter photos by filename, album, camera, or AI caption..." style="flex:1;min-width:180px;" />
+      <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;color:var(--cv-text);">
+        <input type="checkbox" id="photo-dedupe" checked /> Collapse cross-cloud duplicates
+      </label>
+      <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;color:var(--cv-text);">
+        <input type="checkbox" id="photo-live" /> Live cloud fetch
+      </label>
+      <button class="cv-btn sm" onclick="loadPhotos()">REFRESH</button>
+    </div>
+    <div id="photo-notes" style="font-size:0.74rem;color:var(--cv-muted);margin-bottom:8px;"></div>
+    <div class="cv-grid" id="photo-grid"><div class="cv-empty">No photos indexed yet. Click "+ PICK GOOGLE PHOTOS", link iCloud, or hit "↻ INDEX CLOUDS".</div></div>
+  </section>
+
+  <!-- TAB 3: SYNC, JOBS & DEDUPE -->
+  <section class="cv-panel" id="tab-sync">
+    <div class="cv-grid-2" style="margin-bottom:14px;">
+      <div class="cv-box">
+        <h2>STORAGE TIERS &amp; INDEX CONTROLS</h2>
+        <div class="cv-bar-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;">
+            <span>HOT NVME CACHE (/mnt/nvme-fast)</span><span id="st-nvme">--</span>
+          </div>
+          <div class="cv-bar-track"><div class="cv-bar-fill" id="bar-nvme" style="width:0%"></div></div>
+        </div>
+        <div class="cv-bar-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;">
+            <span>BULK ARCHIVE (/mnt/sas3008/CLOUD)</span><span id="st-sas">--</span>
+          </div>
+          <div class="cv-bar-track"><div class="cv-bar-fill" id="bar-sas" style="width:0%"></div></div>
+        </div>
+        <div class="cv-inline" style="margin-top:12px;">
+          <button class="cv-btn sm" onclick="refreshIndex('all')">INDEX ALL</button>
+          <button class="cv-btn sm ghost" onclick="refreshIndex('google')">INDEX GOOGLE</button>
+          <button class="cv-btn sm ghost" onclick="refreshIndex('icloud')">INDEX ICLOUD</button>
+          <button class="cv-btn sm ghost" onclick="refreshIndex('local')">INDEX /mnt/CLOUD</button>
+        </div>
+      </div>
+
+      <div class="cv-box">
+        <h2>CROSS-CLOUD DUPLICATE INSPECTOR</h2>
+        <div id="dup-summary" style="font-size:0.75rem;color:var(--cv-muted);margin-bottom:8px;">Click scan to inspect exact &amp; perceptual (dHash) matches across Google Photos &amp; iCloud.</div>
+        <button class="cv-btn sm" onclick="loadDuplicates()">SCAN DUPLICATES</button>
+        <div id="dup-list" style="margin-top:10px;max-height:220px;overflow:auto;"></div>
+      </div>
+    </div>
+
+    <div class="cv-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="margin:0;border:none;padding:0;">TRANSFER &amp; SYNC JOB QUEUE</h2>
+        <button class="cv-btn sm ghost" onclick="loadJobs()">↻ REFRESH JOBS</button>
+      </div>
+      <table class="cv-table">
+        <thead>
+          <tr><th>ID</th><th>SOURCE</th><th>TARGET</th><th>FILE</th><th>STATE</th><th>SIZE</th><th>INFO</th></tr>
+        </thead>
+        <tbody id="jobs-tbody"><tr><td colspan="7" class="cv-empty">No transfer jobs yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: LINKS & AUTH -->
+  <section class="cv-panel" id="tab-auth">
+    <div class="cv-grid-2">
+      <!-- GOOGLE CARD -->
+      <div class="cv-box">
+        <h2>GOOGLE DRIVE &amp; PHOTOS (OAUTH 2.0 + PKCE)</h2>
+        <div id="g-auth-meta" style="font-size:0.75rem;color:var(--cv-muted);margin-bottom:10px;">Loading Google status...</div>
+        <div class="cv-field">
+          <label>OAUTH REDIRECT URI MODE (FIXES DOMAIN redirect_uri_mismatch)</label>
+          <select class="cv-select" id="g-redirect-mode">
+            <option value="auto">Auto (Loopback for rclone/Desktop client · Domain for custom Web client)</option>
+            <option value="loopback">Loopback (http://127.0.0.1:8100/api/google/oauth/callback — works with rclone client)</option>
+            <option value="domain">Current Domain (add this exact URI to Google Cloud Console Web Client)</option>
+          </select>
+        </div>
+        <div class="cv-inline" style="margin-bottom:10px;">
+          <button class="cv-btn ok" onclick="startGoogleOAuth()">AUTHORIZE GOOGLE</button>
+          <button class="cv-btn ghost" onclick="syncGoogleRclone()">SYNC RCLONE TOKEN</button>
+          <button class="cv-btn danger" onclick="disconnectGoogle()">DISCONNECT</button>
+        </div>
+        <div id="g-oauth-box" style="display:none;border:1px solid var(--cv-amber);background:rgba(255,176,0,0.08);padding:10px 12px;margin-bottom:12px;font-size:0.75rem;">
+          <div style="color:var(--cv-amber);margin-bottom:6px;font-weight:600;">GOOGLE AUTHORIZATION LINK READY</div>
+          <div id="g-oauth-hint" style="color:var(--cv-text);margin-bottom:8px;line-height:1.45;"></div>
+          <div class="cv-inline">
+            <a class="cv-btn ok" id="g-oauth-link" href="#" target="_blank" rel="noopener">OPEN GOOGLE SIGN-IN ↗</a>
+            <button class="cv-btn sm ghost" type="button" onclick="copyGoogleRedirectUri()">COPY REDIRECT URI</button>
+          </div>
+        </div>
+        <div class="cv-field">
+          <label>GOOGLE OAUTH CLIENT_SECRET.JSON (OPTIONAL — AUTO-SEEDS FROM host rclone.conf [gdrive])</label>
+          <textarea class="cv-textarea" id="g-client-json" rows="3" placeholder='Paste Google OAuth client JSON or leave blank to reuse rclone gdrive client...'></textarea>
+        </div>
+        <div class="cv-inline" style="margin-bottom:10px;">
+          <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="g-readonly" /> Read-Only Lock
+          </label>
+          <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;" title="Deprecated by Google March 2025; keep unchecked unless your GCP project specifically enables legacy Library API">
+            <input type="checkbox" id="g-legacy-photos" /> Legacy Photos Library scope
+          </label>
+          <button class="cv-btn sm" onclick="saveGoogleConfig()">SAVE GOOGLE CONFIG</button>
+        </div>
+        <div class="cv-field">
+          <label>MANUAL CALLBACK URL / AUTH CODE (PASTE REDIRECT URL HERE WHEN AUTHORIZING FROM DOMAIN/PHONE)</label>
+          <div class="cv-inline">
+            <input class="cv-input" id="g-manual-code" style="flex:1;" placeholder="Paste full http://127.0.0.1:8100/api/google/oauth/callback?state=...&code=..." />
+            <button class="cv-btn sm" onclick="exchangeGoogleCode()">EXCHANGE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICLOUD CARD -->
+      <div class="cv-box">
+        <h2>APPLE ICLOUD (DRIVE + PHOTOS // DUAL-RAIL)</h2>
+        <div id="ic-auth-meta" style="font-size:0.75rem;color:var(--cv-muted);margin-bottom:10px;">Loading iCloud status...</div>
+
+        <div class="cv-field">
+          <label>APPLE ID (EMAIL)</label>
+          <input class="cv-input" id="ic-apple-id" type="email" placeholder="you@icloud.com" autocomplete="username" />
+        </div>
+        <div class="cv-field">
+          <label>APPLE ID PASSWORD (USED IN-MEMORY ONLY FOR SRP AUTH — NEVER SAVED TO DISK)</label>
+          <input class="cv-input" id="ic-password" type="password" placeholder="••••••••••••" autocomplete="current-password" />
+        </div>
+        <div class="cv-inline" style="margin-bottom:12px;">
+          <button class="cv-btn ok" onclick="startICloudLogin()">SIGN IN TO ICLOUD (RAIL A)</button>
+          <button class="cv-btn danger" onclick="disconnectICloud()">SIGN OUT &amp; WIPE COOKIES</button>
+        </div>
+
+        <div id="ic-2fa-box" style="display:none;border:1px solid var(--cv-warn);background:rgba(255,190,59,0.08);padding:10px 12px;margin-bottom:12px;">
+          <div style="font-size:0.76rem;color:var(--cv-warn);margin-bottom:6px;" id="ic-2fa-notice">Enter the 6-digit Apple 2FA verification code sent to your trusted Apple device:</div>
+          <div class="cv-inline">
+            <input class="cv-input" id="ic-2fa-code" maxlength="6" placeholder="123456" style="width:130px;letter-spacing:0.25em;text-align:center;font-size:1rem;" />
+            <button class="cv-btn ok" onclick="submitICloud2FA()">VERIFY 2FA &amp; TRUST SESSION</button>
+          </div>
+        </div>
+
+        <div class="cv-field">
+          <label>ICLOUD RAIL PREFERENCE</label>
+          <select class="cv-select" id="ic-rail">
+            <option value="auto">Auto (Linux Rail A primary, fallback to macOS Peer Rail B)</option>
+            <option value="linux">Rail A — Direct Linux (pyicloud + rclone iclouddrive)</option>
+            <option value="macos_peer">Rail B — macOS Peer (macbookpro.local:8106 — ADP/E2EE safe, zero 2FA)</option>
+          </select>
+        </div>
+        <div class="cv-field">
+          <label>MACOS PEER BRIDGE URL (RAIL B — OPTIONAL)</label>
+          <input class="cv-input" id="ic-peer-url" placeholder="http://192.168.8.168:8106" />
+        </div>
+        <div class="cv-inline">
+          <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="ic-readonly" /> Read-Only Lock
+          </label>
+          <label style="font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="ic-adp" /> Apple Advanced Data Protection (ADP)
+          </label>
+          <button class="cv-btn sm" onclick="saveICloudConfig()">SAVE ICLOUD CONFIG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- LIGHTBOX / PREVIEW MODAL -->
+<div class="cv-modal-backdrop" id="cv-modal">
+  <div class="cv-modal">
+    <div class="cv-modal-head">
+      <h3 id="modal-title">ITEM PREVIEW</h3>
+      <button class="cv-btn sm ghost" onclick="closeModal()">CLOSE [ESC]</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="cv-toast" id="cv-toast"></div>
+
+<script src="/static/mainframe.js"></script>
+<script>
+const STATE = {
+  left:  { provider: "gdrive", folder_id: "", breadcrumbs: [], entries: [] },
+  right: { provider: "local",  folder_id: "", breadcrumbs: [], entries: [] },
+  icloudChallengeId: "",
+  lastGoogleRedirectUri: "",
+  activeItem: null,
+  pickerPollTimer: null,
+  photos: [],
+};
+
+function switchTab(tabName) {
+  document.querySelectorAll(".cv-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".cv-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+  if (tabName === "photos") loadPhotos();
+  if (tabName === "sync") { loadStatus(false); loadJobs(); }
+  if (tabName === "auth") loadStatus(true);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function fmtBytes(n) {
+  const b = Number(n || 0);
+  if (!b) return "—";
+  const u = ["B","KB","MB","GB","TB"];
+  let i = 0, v = b;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(i ? 1 : 0) + " " + u[i];
+}
+function toast(msg, ms = 3600) {
+  const el = document.getElementById("cv-toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), ms);
+}
+async function api(url, opts = {}) {
+  const cfg = { cache: "no-store", ...opts };
+  if (cfg.body && typeof cfg.body === "object" && !(cfg.body instanceof FormData)) {
+    cfg.headers = { "Content-Type": "application/json", ...(cfg.headers || {}) };
+    cfg.body = JSON.stringify(cfg.body);
+  }
+  const r = await fetch(url, cfg);
+  let data = null;
+  try { data = await r.json(); } catch (_) { data = { ok: false, error: "HTTP " + r.status }; }
+  if (!r.ok) {
+    const err = new Error(data.error || data.message || ("HTTP " + r.status));
+    err.data = data;
+    err.status = r.status;
+    throw err;
+  }
+  return data;
+}
+
+// Tabs
+document.querySelectorAll(".cv-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cv-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".cv-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const id = "tab-" + btn.dataset.tab;
+    document.getElementById(id).classList.add("active");
+    if (btn.dataset.tab === "photos") loadPhotos();
+    if (btn.dataset.tab === "sync") { loadStatus(false); loadJobs(); }
+    if (btn.dataset.tab === "auth") loadStatus(true);
+  });
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function openModal(title, html) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("cv-modal").classList.add("open");
+}
+function closeModal() { document.getElementById("cv-modal").classList.remove("open"); }
+
+// Status
+async function loadStatus(probe = false) {
+  try {
+    const st = await api("/api/cloud/status?probe=" + (probe ? "1" : "0"));
+    const g = st.providers.google || {};
+    const ic = st.providers.icloud || {};
+
+    const cG = document.getElementById("chip-gdrive");
+    cG.textContent = g.connected ? ("GDRIVE: " + (g.email || "LINKED")) : "GDRIVE: UNLINKED";
+    cG.className = "cv-chip " + (g.connected ? "ok" : "warn");
+
+    const cGP = document.getElementById("chip-gphotos");
+    cGP.textContent = "GPHOTOS: " + (g.picked_photos_count || 0) + " PICKED";
+    cGP.className = "cv-chip " + (g.connected ? "ok" : "warn");
+
+    const cIC = document.getElementById("chip-icloud");
+    if (ic.needs_2fa) {
+      cIC.textContent = "ICLOUD: 2FA NEEDED";
+      cIC.className = "cv-chip warn";
+    } else if (ic.connected) {
+      cIC.textContent = "ICLOUD: " + String(ic.active_rail || "ON").toUpperCase() + (ic.ttl_days ? (" (" + ic.ttl_days + "d)") : "");
+      cIC.className = "cv-chip " + (ic.expiring_soon ? "warn" : "ok");
+    } else {
+      cIC.textContent = "ICLOUD: UNLINKED";
+      cIC.className = "cv-chip warn";
+    }
+
+    document.getElementById("chip-index").textContent = "INDEX: " + (st.index.total_items || 0) + " ITEMS";
+
+    // Storage bars
+    const nv = st.storage.nvme_cache || {};
+    const sa = st.storage.sas_cloud || {};
+    document.getElementById("st-nvme").textContent = (nv.free_gb ?? "--") + " GB free / " + (nv.total_gb ?? "--") + " GB";
+    document.getElementById("bar-nvme").style.width = (nv.used_pct || 0) + "%";
+    document.getElementById("st-sas").textContent = (sa.free_gb ?? "--") + " GB free / " + (sa.total_gb ?? "--") + " GB";
+    document.getElementById("bar-sas").style.width = (sa.used_pct || 0) + "%";
+
+    // Auth forms
+    const gMounted = Boolean(g.rclone && (g.rclone.is_mounted || g.rclone.mounted));
+    document.getElementById("g-auth-meta").innerHTML =
+      "Status: <b style='color:" + (g.connected ? "var(--cv-ok)" : "var(--cv-warn)") + "'>" + (g.connected ? "AUTHORIZED" : "NOT AUTHORIZED") + "</b>" +
+      (g.email ? (" · " + esc(g.email)) : "") +
+      (g.client_source ? (" · client: " + esc(g.client_source) + (g.client_id_masked ? (" (" + esc(g.client_id_masked) + ")") : "")) : "") +
+      " · rclone mount: " + (gMounted ? "MOUNTED" : "OFF") +
+      (st.domain_redirect_uri ? ("<br><span style='color:var(--cv-muted);'>Domain callback: <code>" + esc(st.domain_redirect_uri) + "</code></span>") : "");
+    document.getElementById("g-readonly").checked = Boolean(g.readonly);
+
+    document.getElementById("ic-auth-meta").innerHTML =
+      "Status: <b style='color:" + (ic.connected ? "var(--cv-ok)" : "var(--cv-warn)") + "'>" + (ic.connected ? ("CONNECTED (" + esc(ic.active_rail) + ")") : (ic.needs_2fa ? "AWAITING 2FA" : "UNLINKED")) + "</b>" +
+      (ic.apple_id_masked ? (" · " + esc(ic.apple_id_masked)) : "") +
+      " · HEIC: " + (ic.heif_available ? "READY" : "OFF") +
+      " · rclone iclouddrive: " + ((ic.rclone && ic.rclone.iclouddrive_backend) ? "READY" : "OFF") +
+      ((ic.macos_peer && ic.macos_peer.url) ? (" · Peer: " + esc(ic.macos_peer.url) + (ic.macos_peer.reachable ? " (ONLINE)" : " (OFFLINE)")) : "");
+    if (ic.rail_preference) document.getElementById("ic-rail").value = ic.rail_preference;
+    if (ic.macos_peer && ic.macos_peer.url && !document.getElementById("ic-peer-url").value) {
+      document.getElementById("ic-peer-url").value = ic.macos_peer.url;
+    }
+    document.getElementById("ic-readonly").checked = Boolean(ic.readonly);
+    document.getElementById("ic-adp").checked = Boolean(ic.adp_enabled);
+    if (ic.needs_2fa) document.getElementById("ic-2fa-box").style.display = "block";
+  } catch (e) {
+    toast("Status check error: " + e.message);
+  }
+}
+
+// Dual-Pane Commander
+async function loadPane(side, folderOverride = null) {
+  const provEl = document.getElementById(side + "-provider");
+  const qEl = document.getElementById(side + "-q");
+  const listEl = document.getElementById(side + "-list");
+  const st = STATE[side];
+  if (provEl.value !== st.provider) {
+    st.provider = provEl.value;
+    st.folder_id = "";
+  }
+  if (folderOverride !== null) st.folder_id = folderOverride;
+
+  listEl.innerHTML = '<div class="cv-empty">Querying ' + esc(st.provider) + '...</div>';
+  try {
+    const qs = new URLSearchParams({
+      provider: st.provider,
+      folder_id: st.folder_id,
+      q: qEl.value.trim(),
+      limit: "150",
+    });
+    const res = await api("/api/cloud/files?" + qs.toString());
+    st.breadcrumbs = res.breadcrumbs || [];
+    st.entries = res.entries || [];
+    renderPane(side);
+  } catch (e) {
+    const needsAuth = e.status === 401 || (e.data && (e.data.needs_auth || e.data.needs_2fa));
+    listEl.innerHTML = '<div class="cv-empty" style="color:var(--cv-warn);">' + esc(e.message) +
+      (needsAuth ? '<div style="margin-top:10px;"><button class="cv-btn sm ok" onclick="switchTab(\'auth\')">→ CONNECT IN LINKS &amp; AUTH</button></div>' : '') +
+      '</div>';
+  }
+}
+
+function renderPane(side) {
+  const st = STATE[side];
+  const other = side === "left" ? "right" : "left";
+  const crumbsEl = document.getElementById(side + "-crumbs");
+  crumbsEl.innerHTML = (st.breadcrumbs || []).map((c, idx) =>
+    (idx ? " / " : "") + '<button type="button" onclick="openCrumb(\'' + side + '\',' + idx + ')">' + esc(c.name) + "</button>"
+  ).join("");
+
+  const listEl = document.getElementById(side + "-list");
+  if (!st.entries.length) {
+    listEl.innerHTML = '<div class="cv-empty">Folder is empty.</div>';
+    return;
+  }
+  listEl.innerHTML = st.entries.map((e, idx) => {
+    const icon = e.is_dir ? "📁" : (e.is_image ? "🖼️" : (e.is_video ? "🎬" : "📄"));
+    const clickAct = e.is_dir
+      ? `openDir('${side}', ${idx})`
+      : `previewFile('${side}', ${idx})`;
+    return `<div class="cv-row">
+      <div class="cv-fname ${e.is_dir ? "dir" : ""}" onclick="${clickAct}">
+        <span>${icon}</span><span title="${esc(e.name)}">${esc(e.name)}</span>
+      </div>
+      <div class="cv-meta">${e.is_dir ? "DIR" : fmtBytes(e.size)}</div>
+      <div class="cv-row-acts">
+        ${!e.is_dir ? `<button class="cv-btn sm ghost" title="Copy to ${other} pane" onclick="copyToOther('${side}', ${idx})">${side === "left" ? "→" : "←"}</button>` : ""}
+        ${!e.is_dir ? `<a class="cv-btn sm ghost" href="/api/cloud/download?provider=${encodeURIComponent(st.provider)}&id=${encodeURIComponent(e.id || e.path || "")}" title="Download">↓</a>` : ""}
+        ${st.provider !== "local" ? `<button class="cv-btn sm danger" title="Move to trash" onclick="trashItem('${side}', ${idx})">✕</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openCrumb(side, idx) {
+  const c = (STATE[side].breadcrumbs || [])[idx];
+  if (!c) return;
+  loadPane(side, c.id || "");
+}
+
+function openDir(side, idx) {
+  const item = STATE[side].entries[idx];
+  if (!item) return;
+  loadPane(side, item.id || item.path || "");
+}
+
+async function copyToOther(side, idx) {
+  const other = side === "left" ? "right" : "left";
+  const src = STATE[side];
+  const dst = STATE[other];
+  const item = src.entries[idx];
+  if (!item) return;
+  try {
+    const res = await api("/api/cloud/transfer", {
+      method: "POST",
+      body: {
+        source_provider: src.provider,
+        source_id: item.id || item.path || "",
+        target_provider: dst.provider,
+        target_folder: dst.folder_id || "",
+        filename: item.name,
+      },
+    });
+    toast("Queued transfer #" + res.job_id + ": " + item.name + " → " + dst.provider);
+    setTimeout(() => { loadPane(other); loadJobs(); }, 1800);
+  } catch (e) {
+    toast("Transfer failed: " + e.message);
+  }
+}
+
+async function mkdirPane(side) {
+  const st = STATE[side];
+  if (st.provider === "local") { toast("Create directories in /mnt/CLOUD from Console or transfer."); return; }
+  const name = prompt("New folder name in " + st.provider + ":");
+  if (!name || !name.trim()) return;
+  try {
+    if (st.provider === "gdrive") {
+      await api("/api/google/drive/folder", { method: "POST", body: { parent_id: st.folder_id || "root", name: name.trim() } });
+    } else if (st.provider === "icloud_drive") {
+      await api("/api/icloud/drive/folder", { method: "POST", body: { parent_path: st.folder_id || "", name: name.trim() } });
+    }
+    toast("Created folder: " + name.trim());
+    loadPane(side);
+  } catch (e) { toast("mkdir error: " + e.message); }
+}
+
+async function uploadPane(side, input) {
+  const st = STATE[side];
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (st.provider === "local") { toast("Upload to Google Drive or iCloud Drive, then copy to /mnt/CLOUD."); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const b64 = String(reader.result || "");
+      if (st.provider === "gdrive") {
+        await api("/api/google/drive/upload", { method: "POST", body: { parent_id: st.folder_id || "root", filename: file.name, mime_type: file.type, data_b64: b64 } });
+      } else if (st.provider === "icloud_drive") {
+        await api("/api/icloud/drive/upload", { method: "POST", body: { parent_path: st.folder_id || "", filename: file.name, data_b64: b64 } });
+      }
+      toast("Uploaded " + file.name + " to " + st.provider);
+      loadPane(side);
+    } catch (e) { toast("Upload failed: " + e.message); }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function trashItem(side, idx) {
+  const st = STATE[side];
+  const item = st.entries[idx];
+  if (!item || !confirm("Move '" + item.name + "' to trash on " + st.provider + "?")) return;
+  try {
+    if (st.provider === "gdrive") {
+      await api("/api/google/drive/file?file_id=" + encodeURIComponent(item.id), { method: "DELETE" });
+    } else if (st.provider === "icloud_drive") {
+      await api("/api/icloud/drive/file?path=" + encodeURIComponent(item.path || item.id), { method: "DELETE" });
+    }
+    toast("Trashed: " + item.name);
+    loadPane(side);
+  } catch (e) { toast("Trash failed: " + e.message); }
+}
+
+async function previewFile(side, idx) {
+  const st = STATE[side];
+  const item = st.entries[idx];
+  if (!item) return;
+  const dlUrl = "/api/cloud/download?provider=" + encodeURIComponent(st.provider) + "&id=" + encodeURIComponent(item.id || item.path || "") + "&inline=1";
+  if (item.is_image) {
+    STATE.activeItem = {
+      provider: st.provider,
+      item_id: item.id || item.path || "",
+      media_url: "",
+      filename: item.name || "",
+    };
+    openModal(item.name, `
+      <img class="cv-preview-img" src="${dlUrl}" alt="${esc(item.name)}" />
+      <div class="cv-inline">
+        <button class="cv-btn ok" type="button" onclick="dispatchActive('studio')">→ STUDIO REF</button>
+        <button class="cv-btn" type="button" onclick="dispatchActive('vision')">→ VISION TAG</button>
+        <button class="cv-btn ghost" type="button" onclick="dispatchActive('local')">→ PULL TO /mnt/CLOUD</button>
+      </div>
+      <div id="modal-dispatch-out" style="margin-top:10px;font-size:0.76rem;color:var(--cv-text);"></div>
+    `);
+    return;
+  }
+  try {
+    const txt = await api("/api/cloud/read_text?provider=" + encodeURIComponent(st.provider) + "&id=" + encodeURIComponent(item.id || item.path || ""));
+    openModal(item.name + " (" + st.provider + ")", `<pre class="cv-pre">${esc(txt.text)}</pre>`);
+  } catch (e) {
+    openModal(item.name, `<p style="font-size:0.8rem;">${esc(e.message)}</p><a class="cv-btn" href="${dlUrl}">DOWNLOAD FILE</a>`);
+  }
+}
+
+document.getElementById("left-provider").addEventListener("change", () => loadPane("left", ""));
+document.getElementById("right-provider").addEventListener("change", () => loadPane("right", ""));
+
+// Unified Photos
+async function loadPhotos() {
+  const grid = document.getElementById("photo-grid");
+  const notes = document.getElementById("photo-notes");
+  grid.innerHTML = '<div class="cv-empty">Loading unified timeline...</div>';
+  try {
+    const qs = new URLSearchParams({
+      provider: document.getElementById("photo-provider").value,
+      q: document.getElementById("photo-q").value.trim(),
+      dedupe: document.getElementById("photo-dedupe").checked ? "1" : "0",
+      live: document.getElementById("photo-live").checked ? "1" : "0",
+      limit: "90",
+    });
+    const res = await api("/api/cloud/photos?" + qs.toString());
+    STATE.photos = res.photos || [];
+    const ntxt = (res.notes || []).join(" · ");
+    notes.textContent = (res.collapsed_duplicates ? ("Collapsed " + res.collapsed_duplicates + " cross-cloud duplicate(s). ") : "") + ntxt;
+    if (!STATE.photos.length) {
+      grid.innerHTML = '<div class="cv-empty">No photos found. Authorize Google/iCloud, click "+ PICK GOOGLE PHOTOS", or hit "↻ INDEX CLOUDS".</div>';
+      return;
+    }
+    grid.innerHTML = STATE.photos.map((p, i) => {
+      let tsrc = p.thumb_url || "";
+      if (tsrc && tsrc.startsWith("https://")) {
+        tsrc = "/api/google/media/proxy?url=" + encodeURIComponent(tsrc) + (p.provider === "drive_media" ? ("&file_id=" + encodeURIComponent(p.id || "")) : "");
+      }
+      const provs = (p.providers && p.providers.length ? p.providers : [p.provider]).map(pr =>
+        `<span class="cv-badge ${String(pr).includes("icloud") ? "ic" : ""}">${esc(String(pr).toUpperCase().replace("_"," "))}</span>`
+      ).join("");
+      const extra = (p.is_live_photo ? '<span class="cv-badge ic">LIVE</span>' : "") +
+                    (p.is_video ? '<span class="cv-badge">VIDEO</span>' : "") +
+                    ((p.duplicate_count || 1) > 1 ? '<span class="cv-badge dup">SYNCED ×' + p.duplicate_count + '</span>' : "");
+      return `<div class="cv-card" onclick="openPhoto(${i})">
+        <div class="cv-thumb-box">
+          ${tsrc ? `<img loading="lazy" src="${tsrc}" alt="${esc(p.filename)}" />` : '<span style="color:var(--cv-muted);font-size:0.74rem;">NO THUMB</span>'}
+          <div class="cv-badges">${provs}${extra}</div>
+        </div>
+        <div class="cv-card-foot">
+          <b title="${esc(p.filename)}">${esc(p.filename)}</b>
+          <small>${esc((p.creation_time || "").slice(0, 10))} ${p.width ? (p.width + "×" + p.height) : ""}</small>
+        </div>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    grid.innerHTML = '<div class="cv-empty" style="color:var(--cv-warn);">' + esc(e.message) + '</div>';
+  }
+}
+
+function openPhoto(idx) {
+  const p = STATE.photos[idx];
+  if (!p) return;
+  let imgSrc = p.thumb_url || "";
+  if (imgSrc.startsWith("https://")) {
+    imgSrc = "/api/google/media/proxy?url=" + encodeURIComponent(imgSrc) + (p.provider === "drive_media" ? ("&file_id=" + encodeURIComponent(p.id || "")) : "");
+  }
+  const prov = p.provider || "gphotos";
+  STATE.activeItem = {
+    provider: prov,
+    item_id: p.id || "",
+    media_url: p.media_url || "",
+    filename: p.filename || "",
+  };
+  openModal(p.filename + " // " + prov.toUpperCase(), `
+    ${imgSrc ? `<img class="cv-preview-img" src="${imgSrc}" alt="${esc(p.filename)}" />` : ""}
+    <div style="font-size:0.75rem;color:var(--cv-muted);margin-bottom:10px;">
+      Provider(s): <b style="color:var(--cv-text);">${esc((p.providers || [prov]).join(", "))}</b> ·
+      Taken: ${esc(p.creation_time || "—")} ·
+      Dimensions: ${p.width || "?"}×${p.height || "?"} ·
+      Camera: ${esc(p.camera || "—")}
+      ${p.ai_caption ? `<div style="margin-top:8px;color:var(--cv-amber);border-left:2px solid var(--cv-amber);padding-left:8px;">AI CAPTION: ${esc(p.ai_caption)}</div>` : ""}
+    </div>
+    <div class="cv-inline">
+      <button class="cv-btn ok" type="button" onclick="dispatchActive('studio')">→ STUDIO REF</button>
+      <button class="cv-btn" type="button" onclick="dispatchActive('vision')">→ VISION TAG (VENICE)</button>
+      <button class="cv-btn ghost" type="button" onclick="dispatchActive('stash')">→ PULL TO /mnt/CLOUD (STASH)</button>
+    </div>
+    <div id="modal-dispatch-out" style="margin-top:10px;font-size:0.76rem;color:var(--cv-text);"></div>
+  `);
+}
+
+function dispatchActive(action) {
+  const it = STATE.activeItem;
+  if (!it) return;
+  dispatchItem(action, it.provider, it.item_id, it.media_url, it.filename);
+}
+
+async function dispatchItem(action, provider, item_id, media_url, filename) {
+  const out = document.getElementById("modal-dispatch-out");
+  if (out) out.textContent = "Running " + action.toUpperCase() + "...";
+  try {
+    const res = await api("/api/cloud/dispatch", {
+      method: "POST",
+      body: { action, provider, item_id, media_url, filename, engine: "venice", preset: "describe" },
+    });
+    if (action === "vision") {
+      if (out) out.innerHTML = `<b style="color:var(--cv-ok);">VISION INDEXED:</b> ${esc(res.caption || "")}`;
+      toast("Vision caption saved to cloud_index.db");
+    } else if (action === "studio") {
+      if (out) out.innerHTML = `<b style="color:var(--cv-ok);">IMPORTED TO STUDIO REF VAULT:</b> ${esc(res.filename || "")}`;
+      toast("Imported into Companion Studio Reference Vault");
+    } else {
+      if (out) out.innerHTML = `<b style="color:var(--cv-ok);">PULLED TO:</b> ${esc(res.local_path || "")}`;
+      toast("Pulled to " + (res.local_path || "/mnt/CLOUD"));
+    }
+  } catch (e) {
+    if (out) out.innerHTML = `<span style="color:var(--cv-err);">${esc(e.message)}</span>`;
+    toast("Dispatch error: " + e.message);
+  }
+}
+
+// Global FTS5 Search
+async function runGlobalSearch() {
+  const q = document.getElementById("cv-global-q").value.trim();
+  const box = document.getElementById("cv-search-results");
+  const list = document.getElementById("cv-search-list");
+  const head = document.getElementById("cv-search-heading");
+  box.style.display = "block";
+  list.innerHTML = '<div class="cv-empty">Searching FTS5 index...</div>';
+  try {
+    const res = await api("/api/cloud/search?q=" + encodeURIComponent(q) + "&limit=40");
+    head.textContent = "FTS5 RESULTS (" + res.count + ") FOR: " + (q || "ALL");
+    if (!res.results.length) {
+      list.innerHTML = '<div class="cv-empty">No indexed matches. Hit "↻ INDEX CLOUDS" to refresh cloud_index.db.</div>';
+      return;
+    }
+    list.innerHTML = res.results.map(r => `
+      <div class="cv-row">
+        <div>
+          <span class="cv-badge ${String(r.provider).includes("icloud") ? "ic" : ""}">${esc(r.provider.toUpperCase())}</span>
+          <b style="margin-left:6px;">${esc(r.filename)}</b>
+          ${r.ai_caption ? `<div style="font-size:0.7rem;color:var(--cv-muted);margin-top:2px;">${esc(r.ai_caption.slice(0,140))}</div>` : ""}
+        </div>
+        <div class="cv-meta">${fmtBytes(r.size_bytes)}</div>
+        <div class="cv-row-acts">
+          <a class="cv-btn sm ghost" href="/api/cloud/download?provider=${encodeURIComponent(r.provider)}&id=${encodeURIComponent(r.remote_id)}">↓</a>
+        </div>
+      </div>
+    `).join("");
+  } catch (e) {
+    list.innerHTML = '<div class="cv-empty" style="color:var(--cv-err);">' + esc(e.message) + '</div>';
+  }
+}
+document.getElementById("btn-global-search").addEventListener("click", runGlobalSearch);
+document.getElementById("cv-global-q").addEventListener("keydown", e => { if (e.key === "Enter") runGlobalSearch(); });
+
+// Indexing, Jobs & Dedupe
+async function refreshIndex(provider = "all") {
+  toast("Indexing " + provider + " into cloud_index.db...");
+  try {
+    const res = await api("/api/cloud/index/refresh", { method: "POST", body: { provider, limit: 120, cache_thumbs: true } });
+    const summary = Object.entries(res.indexed || {}).map(([k, v]) => k + ":" + v).join(", ");
+    toast("Indexed [" + (summary || "0") + "]");
+    loadStatus(false);
+    if (document.getElementById("tab-photos").classList.contains("active")) loadPhotos();
+  } catch (e) { toast("Index failed: " + e.message); }
+}
+document.getElementById("btn-index-all").addEventListener("click", () => refreshIndex("all"));
+
+async function loadJobs() {
+  try {
+    const res = await api("/api/cloud/jobs?limit=30");
+    const tb = document.getElementById("jobs-tbody");
+    const jobs = res.jobs || [];
+    if (!jobs.length) { tb.innerHTML = '<tr><td colspan="7" class="cv-empty">No transfer jobs yet.</td></tr>'; return; }
+    tb.innerHTML = jobs.map(j => `<tr>
+      <td>#${j.job_id}</td>
+      <td>${esc(j.source_provider)}</td>
+      <td>${esc(j.target_provider)}</td>
+      <td>${esc(j.filename || j.source_id)}</td>
+      <td style="color:${j.state === "done" ? "var(--cv-ok)" : (j.state === "failed" ? "var(--cv-err)" : "var(--cv-warn)")}">${esc(j.state.toUpperCase())}</td>
+      <td>${fmtBytes(j.bytes_total || j.bytes_done)}</td>
+      <td>${esc(j.error_msg || (j.result && j.result.local_path) || "")}</td>
+    </tr>`).join("");
+  } catch (_) {}
+}
+
+async function loadDuplicates() {
+  const el = document.getElementById("dup-list");
+  el.innerHTML = '<div class="cv-empty">Scanning sha256 + perceptual dHash...</div>';
+  try {
+    const res = await api("/api/cloud/duplicates?limit=50");
+    document.getElementById("dup-summary").textContent = res.duplicate_groups + " duplicate group(s) detected across indexed clouds.";
+    if (!res.groups.length) { el.innerHTML = '<div class="cv-empty">Zero duplicates detected.</div>'; return; }
+    el.innerHTML = res.groups.map(g => `<div style="border-bottom:1px solid rgba(255,176,0,0.14);padding:6px 0;font-size:0.73rem;">
+      <b>${esc(g[0].filename)}</b> (${g.length} copies: ${g.map(x => esc(x.provider)).join(", ")})
+    </div>`).join("");
+  } catch (e) { el.innerHTML = '<div class="cv-empty">' + esc(e.message) + '</div>'; }
+}
+
+// Google Photos Picker
+document.getElementById("btn-pick-gphotos").addEventListener("click", async () => {
+  try {
+    const sess = await api("/api/google/photos/picker/start", { method: "POST", body: {} });
+    window.open(sess.picker_uri, "gphotos_picker", "width=980,height=760");
+    toast("Google Photos Picker opened — select photos, then wait for automatic import...");
+    clearInterval(STATE.pickerPollTimer);
+    let tries = 0;
+    STATE.pickerPollTimer = setInterval(async () => {
+      tries++;
+      if (tries > 90) { clearInterval(STATE.pickerPollTimer); return; }
+      try {
+        const poll = await api("/api/google/photos/picker/poll?session_id=" + encodeURIComponent(sess.session_id));
+        if (poll.ready) {
+          clearInterval(STATE.pickerPollTimer);
+          toast("Imported " + (poll.added || 0) + " item(s) from Google Photos! Caching thumbs...");
+          await refreshIndex("gphotos");
+          loadPhotos();
+        }
+      } catch (_) {}
+    }, 3000);
+  } catch (e) { toast("Photos Picker error: " + e.message); }
+});
+
+// Google Auth Actions
+async function startGoogleOAuth() {
+  // Pre-open popup synchronously inside user click so Safari/Chrome over HTTPS domains don't block it
+  let pop = null;
+  try { pop = window.open("about:blank", "google_oauth", "width=620,height=740"); } catch (_) {}
+  try {
+    const res = await api("/api/cloud/google/oauth/start", {
+      method: "POST",
+      body: {
+        readonly: document.getElementById("g-readonly").checked,
+        redirect_mode: document.getElementById("g-redirect-mode").value,
+        legacy_photos_library: document.getElementById("g-legacy-photos").checked,
+      },
+    });
+    STATE.lastGoogleRedirectUri = res.redirect_uri || "";
+    const box = document.getElementById("g-oauth-box");
+    const link = document.getElementById("g-oauth-link");
+    const hint = document.getElementById("g-oauth-hint");
+    link.href = res.auth_url;
+    hint.innerHTML =
+      "Redirect URI: <code>" + esc(res.redirect_uri) + "</code> · Client: <b>" + esc(res.client_source || "custom") + "</b>" +
+      (res.needs_manual_paste
+        ? "<br>You are on a remote domain while using a Loopback client: complete sign-in in the new tab, then copy the final <code>http://127.0.0.1:8100/api/google/oauth/callback?...</code> address bar URL and paste it into <b>Manual Callback URL</b> below."
+        : "<br>If the popup was blocked by your browser, click <b>OPEN GOOGLE SIGN-IN ↗</b> below.");
+    box.style.display = "block";
+    if (pop && !pop.closed) {
+      pop.location.href = res.auth_url;
+      toast("Google OAuth window opened.");
+    } else {
+      toast("Click 'OPEN GOOGLE SIGN-IN ↗' to continue.");
+    }
+  } catch (e) {
+    if (pop && !pop.closed) try { pop.close(); } catch (_) {}
+    toast("Google OAuth error: " + e.message);
+  }
+}
+function copyGoogleRedirectUri() {
+  if (!STATE.lastGoogleRedirectUri) return;
+  navigator.clipboard?.writeText(STATE.lastGoogleRedirectUri).then(
+    () => toast("Copied Redirect URI: " + STATE.lastGoogleRedirectUri),
+    () => toast(STATE.lastGoogleRedirectUri)
+  );
+}
+window.addEventListener("message", ev => {
+  if (ev.data && ev.data.type === "aios-google-oauth") {
+    toast(ev.data.ok ? ("Google authorized: " + (ev.data.email || "")) : ("Google OAuth failed: " + ev.data.detail));
+    loadStatus(true);
+    loadPane("left");
+  }
+});
+async function saveGoogleConfig() {
+  try {
+    await api("/api/google/config", {
+      method: "POST",
+      body: {
+        client_json: document.getElementById("g-client-json").value.trim(),
+        readonly: document.getElementById("g-readonly").checked,
+      },
+    });
+    document.getElementById("g-client-json").value = "";
+    toast("Saved Google config.");
+    loadStatus(false);
+  } catch (e) { toast("Save Google config failed: " + e.message); }
+}
+async function exchangeGoogleCode() {
+  const code = document.getElementById("g-manual-code").value.trim();
+  if (!code) return;
+  try {
+    await api("/api/google/oauth/exchange", { method: "POST", body: { code } });
+    document.getElementById("g-manual-code").value = "";
+    toast("Google OAuth code exchanged!");
+    loadStatus(true);
+  } catch (e) { toast("Exchange failed: " + e.message); }
+}
+async function syncGoogleRclone() {
+  try {
+    const res = await api("/api/google/rclone/sync", { method: "POST", body: { restart: true } });
+    toast(res.synced ? "Synced Google token to rclone-gdrive." : ("rclone sync: " + JSON.stringify(res)));
+    loadStatus(true);
+  } catch (e) { toast("rclone sync failed: " + e.message); }
+}
+async function disconnectGoogle() {
+  if (!confirm("Disconnect Google Drive & Photos from Cockpit?")) return;
+  await api("/api/google/oauth/disconnect", { method: "POST", body: {} });
+  toast("Google disconnected.");
+  loadStatus(false);
+}
+
+// iCloud Auth Actions
+async function startICloudLogin() {
+  const apple_id = document.getElementById("ic-apple-id").value.trim();
+  const password = document.getElementById("ic-password").value;
+  try {
+    const res = await api("/api/icloud/auth/start", { method: "POST", body: { apple_id, password } });
+    document.getElementById("ic-password").value = "";
+    if (res.needs_2fa) {
+      STATE.icloudChallengeId = res.challenge_id || "";
+      document.getElementById("ic-2fa-notice").textContent = res.notice || "Enter the 6-digit Apple verification code:";
+      document.getElementById("ic-2fa-box").style.display = "block";
+      document.getElementById("ic-2fa-code").focus();
+      toast("Apple 2FA code requested — check your iPhone/Mac.");
+    } else {
+      document.getElementById("ic-2fa-box").style.display = "none";
+      toast("iCloud connected!");
+      loadStatus(false);
+    }
+  } catch (e) { toast("iCloud sign-in error: " + e.message); }
+}
+async function submitICloud2FA() {
+  const code = document.getElementById("ic-2fa-code").value.trim();
+  try {
+    const res = await api("/api/icloud/auth/2fa", {
+      method: "POST",
+      body: { code, challenge_id: STATE.icloudChallengeId },
+    });
+    document.getElementById("ic-2fa-code").value = "";
+    document.getElementById("ic-2fa-box").style.display = "none";
+    toast("iCloud 2FA verified! Trusted session active (~" + (res.ttl_days || 55) + " days).");
+    loadStatus(false);
+  } catch (e) { toast("2FA verification failed: " + e.message); }
+}
+async function saveICloudConfig() {
+  try {
+    await api("/api/icloud/config", {
+      method: "POST",
+      body: {
+        apple_id: document.getElementById("ic-apple-id").value.trim() || undefined,
+        rail: document.getElementById("ic-rail").value,
+        macos_peer_url: document.getElementById("ic-peer-url").value.trim(),
+        readonly: document.getElementById("ic-readonly").checked,
+        adp_enabled: document.getElementById("ic-adp").checked,
+      },
+    });
+    toast("Saved iCloud configuration.");
+    loadStatus(true);
+  } catch (e) { toast("Save iCloud config failed: " + e.message); }
+}
+async function disconnectICloud() {
+  if (!confirm("Sign out of iCloud and wipe trusted cookies?")) return;
+  await api("/api/icloud/auth/disconnect", { method: "POST", body: {} });
+  document.getElementById("ic-2fa-box").style.display = "none";
+  toast("iCloud disconnected & cookies cleared.");
+  loadStatus(false);
+}
+
+// Re-load automatically right after MU-TH-UR PIN unlock
+window.addEventListener("aios-auth-unlocked", () => {
+  loadStatus(false);
+  loadPane("left");
+  loadPane("right");
+});
+
+// Initial boot
+loadStatus(false);
+loadPane("left");
+loadPane("right");
+</script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // STASH MEDIA, MCP &amp; VISION DECK</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #080c14; }
+  .stash-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+  .stash-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; background: rgba(11, 17, 29, 0.96);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22); flex-wrap: wrap; flex-shrink: 0;
+  }
+  .stash-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stash-title {
+    font-size: 0.85rem; font-weight: 800; letter-spacing: 0.05em; color: #38bdf8;
+    display: inline-flex; align-items: center; gap: 6px; margin-right: 4px;
+  }
+  .sbtn {
+    background: rgba(24, 34, 54, 0.9); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px; padding: 4px 9px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px; line-height: 1.2;
+  }
+  .sbtn:hover { border-color: #38bdf8; color: #fff; }
+  .sbtn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+  .sbtn.primary { background: rgba(0, 255, 159, 0.14); border-color: rgba(0, 255, 159, 0.45); color: #00ff9f; }
+  .sbtn.cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; }
+  .status-strip {
+    display: flex; align-items: center; gap: 8px; padding: 4px 12px;
+    background: rgba(8, 12, 20, 0.96); border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.72rem; color: #94a3b8; overflow-x: auto; white-space: nowrap; flex-shrink: 0;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; background: #64748b; }
+  .dot.ok { background: #00ff9f; box-shadow: 0 0 6px rgba(0, 255, 159, 0.6); }
+  .dot.err { background: #f43f5e; }
+  .chip { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+  .frame-wrap { flex: 1; position: relative; min-height: 0; background: #080c14; }
+  #stash-frame { width: 100%; height: 100%; border: 0; display: block; background: #080c14; }
+  .https-notice {
+    display: none; padding: 10px 14px; background: rgba(245, 158, 11, 0.14);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.78rem;
+    align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .https-notice.show { display: flex; }
+
+  .main-row { flex: 1; display: flex; min-height: 0; }
+  .main-row .frame-wrap { flex: 1; min-width: 0; }
+  .vdock {
+    display: none; flex-direction: column; width: 410px; max-width: 48vw; flex-shrink: 0;
+    background: rgba(11, 17, 29, 0.98); border-left: 1px solid rgba(56, 189, 248, 0.28);
+    font-size: 0.78rem; color: #cbd5e1; overflow: hidden;
+  }
+  .vdock.open { display: flex; }
+  .vd-head {
+    padding: 7px 10px; border-bottom: 1px solid rgba(148,163,184,0.16);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .dock-tabs { display: flex; gap: 5px; }
+  .dock-pane { display: none; padding: 8px 10px; overflow-y: auto; flex: 1; flex-direction: column; gap: 8px; }
+  .dock-pane.active { display: flex; }
+  .vd-ctx { padding: 6px 8px; border-radius: 8px; background: rgba(30,41,59,0.7); border: 1px solid rgba(148,163,184,0.16); word-break: break-word; }
+  .vd-ctx.off { color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+  .vd-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .vd-row label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; font-size: 0.74rem; }
+  .vdock select, .vdock textarea, .vdock input[type=number], .vdock input[type=text] {
+    background: #080c14; color: #e2e8f0; border: 1px solid rgba(148,163,184,0.28); border-radius: 8px; padding: 5px 7px; font: inherit; width: 100%; box-sizing: border-box;
+  }
+  .vdock textarea { min-height: 54px; resize: vertical; }
+  .vd-card {
+    border: 1px solid rgba(56,189,248,0.28); border-radius: 10px; background: rgba(15,23,42,0.88);
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .vd-card h3 { margin: 0; font-size: 0.76rem; color: #00ff9f; letter-spacing: 0.04em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .vd-res { border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; background: rgba(15,23,42,0.85); }
+  .vd-res .hd { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; border-bottom: 1px solid rgba(148,163,184,0.14); font-weight: 700; color: #00ff9f; }
+  .vd-res.err .hd { color: #f87171; }
+  .vd-res .tx { padding: 7px 8px; white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow-y: auto; line-height: 1.38; }
+  .vd-res .ft { padding: 4px 8px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid rgba(148,163,184,0.12); }
+  .vd-hist { color: #94a3b8; font-size: 0.72rem; }
+  .vd-hist div { padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,0.14); cursor: pointer; }
+  .mcp-item {
+    border: 1px solid rgba(148,163,184,0.2); border-radius: 8px; padding: 7px 8px;
+    background: rgba(15,23,42,0.82); display: flex; flex-direction: column; gap: 4px;
+  }
+  .mcp-item .t { font-weight: 700; color: #e2e8f0; font-size: 0.78rem; }
+  .mcp-item .m { font-size: 0.7rem; color: #94a3b8; }
+  .mcp-out {
+    background: #060911; border: 1px solid rgba(148,163,184,0.2); border-radius: 8px;
+    padding: 7px; font-family: ui-monospace, monospace; font-size: 0.71rem;
+    white-space: pre-wrap; max-height: 200px; overflow: auto;
+  }
+  @media (max-width: 760px) { .vdock.open { position: fixed; right: 0; top: 0; bottom: 0; width: 92vw; max-width: none; z-index: 20; } }
+</style>
+</head>
+<body>
+<div class="stash-shell">
+  <header class="stash-topbar">
+    <div class="stash-group">
+      <span class="stash-title">STASH // ARCHIVE</span>
+      <button class="sbtn active" data-path="/" onclick="navStash('/', this)">INDEX</button>
+      <button class="sbtn" data-path="/scenes" onclick="navStash('/scenes', this)">SCENES</button>
+      <button class="sbtn" data-path="/images" onclick="navStash('/images', this)">IMAGES</button>
+      <button class="sbtn" data-path="/performers" onclick="navStash('/performers', this)">PERFORMERS</button>
+      <button class="sbtn" data-path="/studios" onclick="navStash('/studios', this)">STUDIOS</button>
+      <button class="sbtn" data-path="/tags" onclick="navStash('/tags', this)">TAGS</button>
+      <button class="sbtn" data-path="/settings?tab=tasks" onclick="navStash('/settings?tab=tasks', this)">TASKS</button>
+      <button class="sbtn" data-path="/settings" onclick="navStash('/settings', this)">SETTINGS</button>
+    </div>
+    <div class="stash-group">
+      <button class="sbtn primary" id="vd-toggle" onclick="openDock('vision')" title="Venice Vision & Stash Metadata (Alt+V)">[VISION]</button>
+      <button class="sbtn cyan" id="mcp-toggle" onclick="openDock('mcp')" title="Stash MCP Search & Tools (Alt+M)">[STASH MCP]</button>
+      <button class="sbtn" onclick="reloadStash()" title="Reload Stash iframe">RELOAD</button>
+      <a id="open-full-link" class="sbtn" href="#" target="_blank" rel="noopener">OPEN FULL ↗</a>
+    </div>
+  </header>
+
+  <div class="status-strip" id="status-strip">
+    <span class="chip" id="st-stash"><span class="dot"></span>Stash :9999</span>
+    <span class="chip" id="st-mcp"><span class="dot"></span>Stash MCP :8112</span>
+    <span class="chip" id="st-omcp"><span class="dot"></span>Overhaul MCP :8114</span>
+    <span class="chip" id="st-ai"><span class="dot"></span>AI Overhaul :4153</span>
+    <span class="chip" id="st-ollama"><span class="dot"></span>Ollama VLM :11434</span>
+    <span class="chip" id="st-model"><span class="dot"></span>Model Server :8000</span>
+    <span class="chip" id="st-cdp"><span class="dot"></span>Chrome CDP :9222</span>
+    <span class="chip" id="st-stats">Loading library stats...</span>
+    <span class="chip" id="st-jobs" style="display:none"></span>
+  </div>
+
+  <div class="https-notice" id="https-notice">
+    <span>Opened over HTTPS — browsers block HTTP iframes on HTTPS pages. Use LAN/Tailscale HTTP for embedded Stash, or use the Stash MCP &amp; Vision docks by ID/upload right here:</span>
+    <span class="stash-group">
+      <a id="direct-lan-link" class="sbtn primary" href="http://192.168.8.222:8100/stash" target="_blank" rel="noopener">Cockpit Stash HTTP ↗</a>
+      <a id="direct-ts-link" class="sbtn" href="http://100.113.23.70:9999" target="_blank" rel="noopener">Stash :9999 ↗</a>
+    </span>
+  </div>
+
+  <div class="main-row">
+    <div class="frame-wrap">
+      <iframe id="stash-frame" title="Stash Media Server" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+    </div>
+
+    <aside class="vdock" id="vdock" aria-label="Stash Vision & MCP Studio">
+      <div class="vd-head">
+        <div class="dock-tabs">
+          <button class="sbtn active" id="tab-vision" onclick="switchDockTab('vision')">👁 Vision &amp; Metadata</button>
+          <button class="sbtn" id="tab-mcp" onclick="switchDockTab('mcp')">🔎 Stash MCP</button>
+        </div>
+        <button class="sbtn" onclick="closeDock()">✕</button>
+      </div>
+
+      <!-- TAB 1: VENICE VISION + STASH METADATA UPDATER -->
+      <div class="dock-pane active" id="pane-vision">
+        <div class="vd-ctx off" id="vd-ctx">Waiting for the Stash bridge…</div>
+
+        <div class="vd-row" id="vd-engines">
+          <label><input type="checkbox" value="venice" checked /> Venice</label>
+          <label><input type="checkbox" value="grok" /> Grok</label>
+          <label><input type="checkbox" value="grok-deep" /> Grok deep</label>
+        </div>
+
+        <select id="vd-preset"></select>
+        <textarea id="vd-prompt" placeholder="Optional custom prompt (overrides preset when filled)"></textarea>
+
+        <div class="vd-row">
+          <button class="sbtn primary" id="vd-meta-go" onclick="runVeniceMetadata()">⚡ Venice Analyze &amp; Draft Metadata</button>
+        </div>
+        <div class="vd-row">
+          <button class="sbtn cyan" id="vd-go" onclick="runVision('frame')">Analyze what I'm viewing</button>
+          <button class="sbtn" id="vd-go-srv" onclick="runVision('server')" title="Server-side frame via ffmpeg / Stash image file">Server frame</button>
+          <label class="sbtn" style="cursor:pointer" title="Upload any image file for Venice analysis">
+            📤 Upload<input type="file" id="vd-upload" accept="image/*" style="display:none" onchange="runUploadVision(event)" />
+          </label>
+        </div>
+
+        <div class="vd-row" style="font-size:0.72rem;color:#94a3b8">By ID:
+          <input type="number" id="vd-id" placeholder="id" style="width:74px" />
+          <button class="sbtn" onclick="runVision('scene-id')">Scene</button>
+          <button class="sbtn" onclick="runVision('image-id')">Image</button>
+        </div>
+
+        <div id="vd-status" class="vd-hist"></div>
+
+        <!-- STASH METADATA EDITOR (WRITEBACK TO STASH GRAPHQL) -->
+        <div class="vd-card" id="meta-editor">
+          <h3>
+            <span>💾 Stash Metadata Update</span>
+            <button class="sbtn" onclick="loadCurrentStashItem()">Load Current</button>
+          </h3>
+          <div class="vd-row">
+            <select id="meta-kind" style="width:92px">
+              <option value="image">Image</option>
+              <option value="scene">Scene</option>
+            </select>
+            <input type="number" id="meta-id" placeholder="Stash ID" style="flex:1;min-width:80px" />
+            <input type="number" id="meta-rating" min="0" max="100" placeholder="Rating 0-100" style="width:105px" />
+          </div>
+          <div class="vd-row">
+            <label><input type="checkbox" id="meta-apply-title" checked /> Update Title</label>
+            <input type="text" id="meta-title" placeholder="Title (from Venice or manual)" />
+          </div>
+          <div>
+            <div class="vd-row" style="justify-content:space-between;margin-bottom:3px">
+              <label><input type="checkbox" id="meta-apply-details" checked /> Update Details</label>
+              <select id="meta-details-mode" style="width:105px;padding:2px 6px">
+                <option value="append">Append</option>
+                <option value="replace">Replace</option>
+              </select>
+            </div>
+            <textarea id="meta-details" rows="3" placeholder="Description / details from Venice…"></textarea>
+          </div>
+          <div>
+            <div class="vd-row" style="justify-content:space-between;margin-bottom:3px">
+              <label><input type="checkbox" id="meta-apply-tags" checked /> Update Tags</label>
+              <label><input type="checkbox" id="meta-merge-tags" checked /> Merge</label>
+              <label><input type="checkbox" id="meta-create-tags" checked /> Create missing</label>
+            </div>
+            <input type="text" id="meta-tags" placeholder="tag1, tag2, tag3…" />
+          </div>
+          <div class="vd-row">
+            <button class="sbtn primary" id="meta-save-btn" onclick="applyStashMetadata()">💾 Apply Metadata to Stash</button>
+            <span id="meta-save-status" style="font-size:0.72rem;color:#94a3b8"></span>
+          </div>
+        </div>
+
+        <div id="vd-results" style="display:flex;flex-direction:column;gap:8px"></div>
+        <details><summary style="cursor:pointer;color:#94a3b8">Vision History</summary><div class="vd-hist" id="vd-hist"></div></details>
+      </div>
+
+      <!-- TAB 2: STASH MCP SEARCH & TOOL CONSOLE -->
+      <div class="dock-pane" id="pane-mcp">
+        <div class="vd-card">
+          <h3><span>🔎 Library Search (Scenes &amp; Images)</span></h3>
+          <div class="vd-row">
+            <select id="mcp-kind" style="width:94px">
+              <option value="scenes">Scenes</option>
+              <option value="images">Images</option>
+            </select>
+            <input type="text" id="mcp-q" placeholder="Search title / query…" style="flex:1" onkeydown="if(event.key==='Enter')searchStash()" />
+          </div>
+          <div class="vd-row">
+            <input type="text" id="mcp-tags" placeholder="Optional tags (comma-separated)" style="flex:1" onkeydown="if(event.key==='Enter')searchStash()" />
+          </div>
+          <div class="vd-row">
+            <button class="sbtn cyan" onclick="searchStash()">Search</button>
+            <button class="sbtn primary" onclick="runTasteRank()">🔥 Taste Rank (MCP)</button>
+          </div>
+        </div>
+
+        <div id="mcp-search-status" class="vd-hist"></div>
+        <div id="mcp-results" style="display:flex;flex-direction:column;gap:6px"></div>
+
+        <div class="vd-card">
+          <h3><span>⚙ Direct Stash MCP Tool (:8112/mcp)</span></h3>
+          <select id="mcp-tool-sel"></select>
+          <textarea id="mcp-tool-args" rows="2" placeholder='{"limit": 10}'>{}</textarea>
+          <div class="vd-row">
+            <button class="sbtn primary" onclick="invokeMcpTool()">▶ Run MCP Tool</button>
+            <button class="sbtn" onclick="loadMcpTools()">↻ Tools</button>
+          </div>
+          <pre id="mcp-tool-out" class="mcp-out">Select a Stash MCP tool above and click Run.</pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const host = window.location.hostname || '192.168.8.222';
+const isHttps = window.location.protocol === 'https:';
+const stashOrigin = isHttps ? 'http://100.113.23.70:9999' : `http://${host}:9999`;
+const urlParams = new URLSearchParams(window.location.search);
+let currentPath = urlParams.get('path') || '/';
+if (!currentPath.startsWith('/')) currentPath = '/' + currentPath;
+
+const frame = document.getElementById('stash-frame');
+const fullLink = document.getElementById('open-full-link');
+fullLink.href = stashOrigin + currentPath;
+
+if (isHttps) {
+  document.getElementById('https-notice').classList.add('show');
+}
+frame.src = stashOrigin + currentPath;
+
+function navStash(path, btn) {
+  currentPath = path;
+  frame.src = stashOrigin + path;
+  fullLink.href = stashOrigin + path;
+  document.querySelectorAll('.stash-topbar button[data-path]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function reloadStash() {
+  try {
+    frame.contentWindow && frame.contentWindow.postMessage({ src: 'aios-cockpit', type: 'reload' }, stashOrigin);
+  } catch (e) {}
+  setTimeout(() => { frame.src = stashOrigin + currentPath; }, 120);
+}
+
+function setPill(id, ok, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<span class="dot ${ok ? 'ok' : 'err'}"></span>${label}`;
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch('/api/stash/status', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    setPill('st-stash', d.stash_ok, 'Stash :9999');
+    setPill('st-mcp', d.stash_mcp_ok, `Stash MCP :8112${(d.stash_mcp_tools && d.stash_mcp_tools.length) ? ' (' + d.stash_mcp_tools.length + ')' : ''}`);
+    setPill('st-omcp', d.overhaul_mcp_ok, 'Overhaul MCP :8114');
+    setPill('st-ai', d.ai_overhaul_ok, 'AI Overhaul :4153');
+    setPill('st-ollama', d.ollama_ok, d.ollama_loaded ? `Ollama (${d.ollama_loaded})` : 'Ollama VLM :11434');
+    setPill('st-model', d.model_server_ok, 'Model Server :8000');
+    setPill('st-cdp', d.chrome_cdp_ok, 'Chrome CDP :9222');
+
+    if (d.stats) {
+      const s = d.stats;
+      document.getElementById('st-stats').textContent =
+        `${s.scene_count ?? 0} scenes · ${s.image_count ?? 0} images · ${s.performer_count ?? 0} performers · ${s.tag_count ?? 0} tags`;
+    }
+    const jobsEl = document.getElementById('st-jobs');
+    if (d.active_job) {
+      const pct = typeof d.active_job.progress === 'number' ? ` (${Math.round(d.active_job.progress * 100)}%)` : '';
+      jobsEl.textContent = `⚡ ${d.active_job.description}${pct}`;
+      jobsEl.style.display = 'inline-flex';
+    } else {
+      jobsEl.style.display = 'none';
+    }
+  } catch (e) {}
+}
+
+/* ==================== DOCK TABS ==================== */
+const vdock = document.getElementById('vdock');
+let activeDockTab = 'vision';
+
+function openDock(tab) {
+  if (vdock.classList.contains('open') && activeDockTab === tab) {
+    closeDock();
+    return;
+  }
+  vdock.classList.add('open');
+  switchDockTab(tab);
+}
+
+function closeDock() {
+  vdock.classList.remove('open');
+  document.getElementById('vd-toggle').classList.remove('active');
+  document.getElementById('mcp-toggle').classList.remove('active');
+}
+
+function switchDockTab(tab) {
+  activeDockTab = tab;
+  document.getElementById('pane-vision').classList.toggle('active', tab === 'vision');
+  document.getElementById('pane-mcp').classList.toggle('active', tab === 'mcp');
+  document.getElementById('tab-vision').classList.toggle('active', tab === 'vision');
+  document.getElementById('tab-mcp').classList.toggle('active', tab === 'mcp');
+  document.getElementById('vd-toggle').classList.toggle('active', vdock.classList.contains('open') && tab === 'vision');
+  document.getElementById('mcp-toggle').classList.toggle('active', vdock.classList.contains('open') && tab === 'mcp');
+  if (tab === 'vision') {
+    frame.contentWindow && frame.contentWindow.postMessage({ src: 'aios-cockpit', type: 'hello' }, stashOrigin);
+    loadVisionCatalog();
+    loadVisionHistory();
+  } else if (tab === 'mcp') {
+    loadMcpTools();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && (e.key === 'v' || e.key === 'V')) { e.preventDefault(); openDock('vision'); }
+  if (e.altKey && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); openDock('mcp'); }
+});
+
+/* ==================== VISION & STASH METADATA ==================== */
+let vctx = null, bridgeSeen = false, lastFrame = null, vReq = 0, autoAnalyzePending = urlParams.get('analyze') === '1';
+const pendingFrames = new Map();
+
+window.addEventListener('message', (ev) => {
+  if (ev.origin !== stashOrigin || !ev.data || ev.data.src !== 'aios-stash') return;
+  const d = ev.data;
+  bridgeSeen = true;
+  if (d.type === 'context') {
+    vctx = d;
+    if (d.path) {
+      currentPath = d.path;
+      fullLink.href = stashOrigin + d.path;
+    }
+    renderCtx();
+    if (autoAnalyzePending && d.id && (d.kind === 'scenes' || d.kind === 'images')) {
+      autoAnalyzePending = false;
+      setTimeout(() => runVeniceMetadata(), 500);
+    }
+  } else if (d.type === 'frame' && pendingFrames.has(d.req)) {
+    pendingFrames.get(d.req)(d);
+    pendingFrames.delete(d.req);
+  }
+});
+
+function fmtT(t) { if (t == null) return ''; const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+
+function syncTargetFromCtx(c) {
+  if (!c || !c.id) return;
+  if (c.kind === 'scenes' || c.kind === 'images') {
+    document.getElementById('meta-kind').value = c.kind === 'scenes' ? 'scene' : 'image';
+    document.getElementById('meta-id').value = String(c.id);
+    if (!document.getElementById('vd-id').value) document.getElementById('vd-id').placeholder = '#' + c.id;
+  }
+}
+
+function renderCtx() {
+  const el = document.getElementById('vd-ctx');
+  if (!vctx) { el.className = 'vd-ctx off'; el.textContent = 'Waiting for the Stash bridge…'; return; }
+  const c = vctx;
+  let txt;
+  if (c.has_video) txt = `🎬 Scene #${c.id ?? '?'} @ ${fmtT(c.t)}${c.duration ? ' / ' + fmtT(c.duration) : ''}${c.paused ? ' (paused)' : ''} — ${c.title || ''}`;
+  else if (c.has_image) txt = `🖼 ${c.kind === 'images' ? 'Image #' + c.id : 'Image on screen'} — ${c.title || ''}`;
+  else txt = `${c.kind}${c.id ? ' #' + c.id : ''} — open a scene or image to capture`;
+  el.className = 'vd-ctx';
+  el.textContent = txt;
+  syncTargetFromCtx(c);
+}
+
+// Pre-seed target ID from ?path=/images/123 or ?path=/scenes/456 even before bridge connects
+(function seedFromUrl() {
+  const m = /^\/(scenes|images)\/(\d+)/.exec(currentPath);
+  if (m) {
+    document.getElementById('meta-kind').value = m[1] === 'scenes' ? 'scene' : 'image';
+    document.getElementById('meta-id').value = m[2];
+    document.getElementById('vd-id').value = m[2];
+  }
+  if (urlParams.get('vision') === '1' || urlParams.get('analyze') === '1') openDock('vision');
+  else if (urlParams.get('mcp') === '1') openDock('mcp');
+})();
+
+setTimeout(() => {
+  if (!bridgeSeen) {
+    const el = document.getElementById('vd-ctx');
+    el.className = 'vd-ctx off';
+    el.textContent = 'Stash bridge not connected yet (hard-refresh Ctrl+Shift+R if over HTTP). You can still analyze by ID, Server frame, or Upload image below.';
+    if (autoAnalyzePending && document.getElementById('meta-id').value) {
+      autoAnalyzePending = false;
+      runVeniceMetadata(true);
+    }
+  }
+}, 4500);
+
+async function loadVisionCatalog() {
+  const sel = document.getElementById('vd-preset');
+  if (sel.options.length) return;
+  try {
+    const d = await (await fetch('/api/vision/catalog')).json();
+    (d.presets || []).forEach((p) => sel.add(new Option(p.label, p.id)));
+  } catch (e) {
+    sel.add(new Option('Stash metadata (title, details, tags)', 'stash_metadata'));
+    sel.add(new Option('Describe', 'describe'));
+  }
+}
+
+function requestFrame(timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    const req = 'f' + (++vReq);
+    const t = setTimeout(() => { pendingFrames.delete(req); resolve({ ok: false, error: 'Stash bridge timed out (use Server frame or by ID)' }); }, timeoutMs);
+    pendingFrames.set(req, (d) => { clearTimeout(t); resolve(d); });
+    frame.contentWindow.postMessage({ src: 'aios-cockpit', type: 'capture', req }, stashOrigin);
+  });
+}
+
+function setVStatus(msg) { document.getElementById('vd-status').textContent = msg || ''; }
+
+function populateMetadataEditor(parsed, kind, id) {
+  if (kind) document.getElementById('meta-kind').value = kind === 'scenes' ? 'scene' : kind === 'images' ? 'image' : kind;
+  if (id) document.getElementById('meta-id').value = String(id);
+  if (!parsed) return;
+  if (parsed.title) document.getElementById('meta-title').value = parsed.title;
+  if (parsed.details) document.getElementById('meta-details').value = parsed.details;
+  if (parsed.tags && parsed.tags.length) document.getElementById('meta-tags').value = parsed.tags.join(', ');
+  if (parsed.rating100 != null) document.getElementById('meta-rating').value = String(parsed.rating100);
+  document.getElementById('meta-save-status').textContent = 'Draft ready — review & click Apply.';
+}
+
+async function runVeniceMetadata(forceServer = false) {
+  await loadVisionCatalog();
+  document.getElementById('vd-preset').value = 'stash_metadata';
+  document.querySelectorAll('#vd-engines input').forEach(i => { i.checked = (i.value === 'venice'); });
+  const hasCtx = vctx && vctx.id && (vctx.kind === 'scenes' || vctx.kind === 'images');
+  const manualId = parseInt(document.getElementById('meta-id').value || document.getElementById('vd-id').value || '', 10);
+  if (forceServer && manualId) {
+    const mk = document.getElementById('meta-kind').value;
+    await runVision(mk === 'scene' ? 'scene-id' : 'image-id', manualId);
+  } else if (hasCtx) {
+    await runVision('frame');
+  } else if (manualId) {
+    const mk = document.getElementById('meta-kind').value;
+    await runVision(mk === 'scene' ? 'scene-id' : 'image-id', manualId);
+  } else {
+    await runVision('frame');
+  }
+}
+
+async function runUploadVision(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    lastFrame = String(reader.result || '');
+    await runVisionWithSource({ kind: 'frame', image_b64: lastFrame, title: file.name });
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runVision(mode, overrideId = null) {
+  let source;
+  try {
+    if (mode === 'frame') {
+      setVStatus('Capturing frame from Stash…');
+      const f = await requestFrame();
+      if (f.ok) {
+        lastFrame = f.data_url;
+        source = { kind: 'frame', image_b64: f.data_url, scene_id: f.kind === 'scenes' ? f.id : undefined, image_id: f.kind === 'images' ? f.id : undefined, t: f.t, title: f.title, page: f.path };
+      } else if (vctx && vctx.id && (vctx.kind === 'scenes' || vctx.kind === 'images')) {
+        setVStatus('Using server frame / Stash image…');
+        source = vctx.kind === 'scenes' ? { kind: 'stash_scene', id: vctx.id, t: vctx.t } : { kind: 'stash_image', id: vctx.id };
+        lastFrame = null;
+      } else {
+        throw new Error(f.error || 'capture failed');
+      }
+    } else if (mode === 'server') {
+      if (!vctx || !vctx.id) throw new Error('Open a scene or image in Stash first');
+      source = vctx.has_video || vctx.kind === 'scenes' ? { kind: 'stash_scene', id: vctx.id, t: vctx.t } : { kind: 'stash_image', id: vctx.id };
+      lastFrame = null;
+    } else {
+      const id = overrideId || parseInt(document.getElementById('vd-id').value || document.getElementById('meta-id').value || (vctx && vctx.id) || '', 10);
+      if (!id) throw new Error('Enter a Stash Scene or Image ID');
+      source = mode === 'scene-id' ? { kind: 'stash_scene', id } : { kind: 'stash_image', id };
+      lastFrame = null;
+    }
+    await runVisionWithSource(source);
+  } catch (e) {
+    setVStatus('⚠ ' + (e.message || e));
+  }
+}
+
+async function runVisionWithSource(source) {
+  const engines = [...document.querySelectorAll('#vd-engines input:checked')].map((i) => i.value);
+  if (!engines.length) { setVStatus('Pick at least one engine.'); return; }
+  const preset = document.getElementById('vd-preset').value || 'stash_metadata';
+  const prompt = document.getElementById('vd-prompt').value.trim();
+  if (preset === 'custom' && !prompt) { setVStatus('Custom preset needs a prompt.'); return; }
+  const go = document.getElementById('vd-go');
+  const mgo = document.getElementById('vd-meta-go');
+  go.disabled = true; mgo.disabled = true;
+  try {
+    setVStatus(`Sending to ${engines.join(' + ')}…`);
+    const r = await fetch('/api/vision/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source, engines, preset, prompt }),
+    });
+    const d = await r.json();
+    if (r.status === 401) throw new Error(d.locked_reason || d.error || 'Unauthorized');
+    if (!d.results) throw new Error(d.error || 'vision failed');
+    renderResults(d, preset);
+
+    // Auto-populate the Stash Metadata editor if Venice/Grok returned metadata or tags
+    const src = d.source || {};
+    const targetKind = src.scene_id ? 'scene' : src.image_id ? 'image' : (vctx && vctx.kind === 'scenes' ? 'scene' : vctx && vctx.kind === 'images' ? 'image' : '');
+    const targetId = src.scene_id || src.image_id || (vctx && vctx.id) || '';
+    const firstOk = d.results.find(x => x.ok && x.parsed_metadata);
+    if (firstOk && (preset === 'stash_metadata' || preset === 'tags')) {
+      populateMetadataEditor(firstOk.parsed_metadata, targetKind, targetId);
+    } else if (targetId) {
+      populateMetadataEditor(null, targetKind, targetId);
+    }
+
+    setVStatus(`${src.width || '?'}×${src.height || '?'} · ${d.results.map((x) => `${x.engine} ${x.ok ? (x.latency_ms / 1000).toFixed(1) + 's' : 'failed'}`).join(' · ')}`);
+    loadVisionHistory();
+  } catch (e) {
+    setVStatus('⚠ ' + (e.message || e));
+  } finally {
+    go.disabled = false; mgo.disabled = false;
+  }
+}
+
+async function loadCurrentStashItem() {
+  const kind = document.getElementById('meta-kind').value;
+  const id = parseInt(document.getElementById('meta-id').value || (vctx && vctx.id) || '', 10);
+  const st = document.getElementById('meta-save-status');
+  if (!id) { st.textContent = 'Enter an ID first.'; return; }
+  st.textContent = 'Loading…';
+  try {
+    const r = await fetch(`/api/stash/item?kind=${encodeURIComponent(kind)}&id=${id}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'not found');
+    const it = d.item;
+    document.getElementById('meta-title').value = it.title || '';
+    document.getElementById('meta-details').value = it.details || '';
+    document.getElementById('meta-tags').value = (it.tags || []).map(t => t.name).join(', ');
+    document.getElementById('meta-rating').value = it.rating100 != null ? String(it.rating100) : '';
+    st.textContent = `Loaded ${it.kind} #${it.id} (${(it.tags || []).length} tags)`;
+  } catch (e) {
+    st.textContent = '⚠ ' + (e.message || e);
+  }
+}
+
+async function applyStashMetadata() {
+  const kind = document.getElementById('meta-kind').value;
+  const id = parseInt(document.getElementById('meta-id').value || '', 10);
+  const st = document.getElementById('meta-save-status');
+  const btn = document.getElementById('meta-save-btn');
+  if (!id) { st.textContent = '⚠ Enter target Scene/Image ID.'; return; }
+  const payload = {
+    kind,
+    id,
+    details_mode: document.getElementById('meta-details-mode').value,
+    merge_tags: document.getElementById('meta-merge-tags').checked,
+    create_missing_tags: document.getElementById('meta-create-tags').checked,
+  };
+  if (document.getElementById('meta-apply-title').checked && document.getElementById('meta-title').value.trim()) {
+    payload.title = document.getElementById('meta-title').value.trim();
+  }
+  if (document.getElementById('meta-apply-details').checked && document.getElementById('meta-details').value.trim()) {
+    payload.details = document.getElementById('meta-details').value.trim();
+  }
+  if (document.getElementById('meta-apply-tags').checked && document.getElementById('meta-tags').value.trim()) {
+    payload.tags = document.getElementById('meta-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+  }
+  const ratingVal = document.getElementById('meta-rating').value.trim();
+  if (ratingVal !== '') payload.rating100 = parseInt(ratingVal, 10);
+
+  btn.disabled = true;
+  st.textContent = 'Updating Stash…';
+  try {
+    const r = await fetch('/api/stash/metadata/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'update failed');
+    const createdMsg = (d.tags_created && d.tags_created.length) ? ` · new tags: ${d.tags_created.join(', ')}` : '';
+    st.textContent = `✓ Updated ${d.kind} #${d.id} (${((d.updated && d.updated.tags) || []).length} tags${createdMsg})`;
+    reloadStash();
+  } catch (e) {
+    st.textContent = '⚠ ' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function addBtn(parent, label, fn) {
+  const b = document.createElement('button'); b.className = 'sbtn'; b.textContent = label; b.onclick = fn; parent.appendChild(b); return b;
+}
+
+function renderResults(d, preset) {
+  const box = document.getElementById('vd-results');
+  box.textContent = '';
+  const src = d.source || {};
+  const tKind = src.scene_id ? 'scene' : src.image_id ? 'image' : '';
+  const tId = src.scene_id || src.image_id || '';
+  d.results.forEach((r) => {
+    const card = document.createElement('div'); card.className = 'vd-res' + (r.ok ? '' : ' err');
+    const hd = document.createElement('div'); hd.className = 'hd';
+    const l = document.createElement('span'); l.textContent = r.label || r.engine;
+    const m = document.createElement('span'); m.style.cssText = 'font-weight:400;color:#94a3b8;font-size:0.7rem'; m.textContent = r.ok ? (r.model || '') : 'failed';
+    hd.append(l, m);
+    const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = r.ok ? r.text : (r.error || 'no answer');
+    card.append(hd, tx);
+    if (r.ok) {
+      const ft = document.createElement('div'); ft.className = 'ft';
+      addBtn(ft, 'Copy', () => navigator.clipboard && navigator.clipboard.writeText(r.text));
+      addBtn(ft, '→ Draft Metadata', () => populateMetadataEditor(r.parsed_metadata || { details: r.text }, tKind, tId));
+      if (preset === 'visual_prompt' || preset === 'describe') {
+        addBtn(ft, '→ Studio image', async (ev) => {
+          const btn = ev.target; btn.disabled = true; btn.textContent = 'Queuing…';
+          try {
+            let refs = [];
+            if (lastFrame) {
+              const up = await (await fetch('/api/media/upload_ref', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_b64: lastFrame, filename: 'stash-frame.jpg' }) })).json();
+              if (up.ok && up.path) refs = [up.path];
+            }
+            const g = await (await fetch('/api/media/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: r.text, kind: 'image', refs }) })).json();
+            btn.textContent = g.media_job_id ? 'Queued ✓' : 'Failed';
+          } catch (e) { btn.textContent = 'Failed'; }
+        });
+      }
+      card.append(ft);
+    }
+    box.append(card);
+  });
+}
+
+async function loadVisionHistory() {
+  try {
+    const d = await (await fetch('/api/vision/history?limit=12')).json();
+    const el = document.getElementById('vd-hist'); el.textContent = '';
+    (d.history || []).forEach((h) => {
+      const row = document.createElement('div');
+      const src = h.source || {};
+      const first = (h.results || [])[0] || {};
+      row.textContent = `${(h.ts || '').slice(5, 16)} · ${src.kind}${src.scene_id ? ' #' + src.scene_id : ''}${src.image_id ? ' img#' + src.image_id : ''}${src.t != null ? ' @' + fmtT(src.t) : ''} · ${(h.results || []).map((x) => x.engine).join('+')} — ${(first.text || first.error || '').slice(0, 70)}`;
+      row.onclick = () => renderResults({ source: src, results: (h.results || []).map((x) => ({ ...x, label: x.engine })) }, 'history');
+      el.append(row);
+    });
+  } catch (e) {}
+}
+
+/* ==================== STASH MCP TAB ==================== */
+async function loadMcpTools() {
+  const sel = document.getElementById('mcp-tool-sel');
+  try {
+    const d = await (await fetch('/api/stash/mcp/tools')).json();
+    sel.textContent = '';
+    (d.tools || []).forEach(t => sel.add(new Option(`${t.name} — ${t.description || ''}`, t.name)));
+  } catch (e) {}
+}
+
+async function invokeMcpTool() {
+  const tool = document.getElementById('mcp-tool-sel').value;
+  const out = document.getElementById('mcp-tool-out');
+  if (!tool) return;
+  let args = {};
+  try { args = JSON.parse(document.getElementById('mcp-tool-args').value || '{}'); }
+  catch (e) { out.textContent = 'Invalid JSON arguments: ' + e.message; return; }
+  out.textContent = `Calling ${tool}…`;
+  try {
+    const r = await fetch('/api/stash/mcp/call', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tool, arguments: args }),
+    });
+    const d = await r.json();
+    out.textContent = d.data ? JSON.stringify(d.data, null, 2) : (d.text || d.error || JSON.stringify(d));
+  } catch (e) {
+    out.textContent = '⚠ ' + (e.message || e);
+  }
+}
+
+function renderMcpItems(items, label) {
+  document.getElementById('mcp-search-status').textContent = label;
+  const box = document.getElementById('mcp-results');
+  box.textContent = '';
+  (items || []).forEach(it => {
+    const card = document.createElement('div');
+    card.className = 'mcp-item';
+    const kind = it.kind || 'scene';
+    const path = it.path || (kind === 'image' ? `/images/${it.id}` : `/scenes/${it.id}`);
+    card.innerHTML = `<div class="t">${kind === 'image' ? '🖼' : '🎬'} #${it.id} · ${(it.title || 'Untitled').replace(/</g, '&lt;')}</div>
+      <div class="m">${[it.studio, it.rating100 != null ? `★${it.rating100}` : '', (it.tags || []).slice(0, 6).join(', ')].filter(Boolean).join(' · ')}</div>`;
+    const row = document.createElement('div');
+    row.className = 'vd-row';
+    addBtn(row, 'Open in Stash', () => navStash(path, null));
+    const vb = addBtn(row, '👁 Analyze in Venice', async () => {
+      switchDockTab('vision');
+      document.getElementById('meta-kind').value = kind;
+      document.getElementById('meta-id').value = String(it.id);
+      document.getElementById('vd-id').value = String(it.id);
+      navStash(path, null);
+      await runVeniceMetadata(true);
+    });
+    vb.classList.add('primary');
+    card.appendChild(row);
+    box.appendChild(card);
+  });
+}
+
+async function searchStash() {
+  const kind = document.getElementById('mcp-kind').value;
+  const q = document.getElementById('mcp-q').value.trim();
+  const tags = document.getElementById('mcp-tags').value.trim();
+  document.getElementById('mcp-search-status').textContent = 'Searching Stash…';
+  try {
+    const qs = new URLSearchParams({ kind, q, tags, per_page: '16' });
+    const r = await fetch('/api/stash/search?' + qs.toString());
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'search failed');
+    renderMcpItems(d.items || [], `${d.count ?? 0} ${d.kind} matched (showing ${(d.items || []).length})`);
+  } catch (e) {
+    document.getElementById('mcp-search-status').textContent = '⚠ ' + (e.message || e);
+  }
+}
+
+async function runTasteRank() {
+  document.getElementById('mcp-search-status').textContent = 'Running Stash MCP stash_taste_rank…';
+  try {
+    const r = await fetch('/api/stash/mcp/call', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tool: 'stash_taste_rank', arguments: { limit: 15 } }),
+    });
+    const d = await r.json();
+    const scenes = ((d.data && d.data.scenes) || []).map(s => ({ ...s, kind: 'scene', path: `/scenes/${s.id}` }));
+    renderMcpItems(scenes, `Stash MCP Taste Rank · ${scenes.length} scenes (tags: ${((d.data && d.data.tags) || []).join(', ')})`);
+  } catch (e) {
+    document.getElementById('mcp-search-status').textContent = '⚠ ' + (e.message || e);
+  }
+}
+
+refreshStatus();
+setInterval(refreshStatus, 15000);
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

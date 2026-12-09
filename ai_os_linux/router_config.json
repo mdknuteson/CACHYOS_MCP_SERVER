@@ -1,0 +1,504 @@
+{
+  "default_route": "auto",
+  "timeout_sec": 180,
+  "providers": [
+    {
+      "name": "venice-fast",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "deepseek-v4-1-flash-1017-uncensored",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 10,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "uncensored",
+        "fast",
+        "private",
+        "tools"
+      ]
+    },
+    {
+      "name": "venice-uncensored",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "venice-uncensored-1-2",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 12,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "uncensored",
+        "private",
+        "persona"
+      ]
+    },
+    {
+      "name": "venice-rp",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "venice-uncensored-role-play",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 14,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "uncensored",
+        "private",
+        "roleplay"
+      ]
+    },
+    {
+      "name": "venice-cloud",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "qwen-4-max",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 16,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "deep",
+        "private"
+      ]
+    },
+    {
+      "name": "venice-code",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "deepseek-v4-pro-0813",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 18,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "code",
+        "deep",
+        "private"
+      ]
+    },
+    {
+      "name": "grok-fast",
+      "kind": "openai_compat",
+      "base_url": "https://api.x.ai/v1",
+      "model": "grok-4.20-0309-non-reasoning",
+      "api_key_env": "XAI_API_KEY",
+      "local": false,
+      "priority": 20,
+      "tags": [
+        "cloud",
+        "grok",
+        "xai",
+        "fast"
+      ]
+    },
+    {
+      "name": "grok-cloud",
+      "kind": "openai_compat",
+      "base_url": "https://api.x.ai/v1",
+      "model": "grok-4.6",
+      "api_key_env": "XAI_API_KEY",
+      "local": false,
+      "priority": 22,
+      "tags": [
+        "cloud",
+        "grok",
+        "xai",
+        "deep"
+      ]
+    },
+    {
+      "name": "grok-deep",
+      "kind": "openai_compat",
+      "base_url": "https://api.x.ai/v1",
+      "model": "grok-4.7",
+      "api_key_env": "XAI_API_KEY",
+      "local": false,
+      "priority": 24,
+      "tags": [
+        "cloud",
+        "grok",
+        "xai",
+        "frontier"
+      ]
+    },
+    {
+      "name": "venice-vision",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "qwen-3-8-27b",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 26,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "uncensored",
+        "vision",
+        "private"
+      ]
+    },
+    {
+      "name": "venice-vision-alt",
+      "kind": "openai_compat",
+      "base_url": "https://api.venice.ai/api/v1",
+      "model": "venice-uncensored-1-2",
+      "api_key_env": "VENICE_API_KEY",
+      "local": false,
+      "priority": 27,
+      "extra_payload": {
+        "venice_parameters": {
+          "include_venice_system_prompt": false
+        }
+      },
+      "tags": [
+        "cloud",
+        "venice",
+        "uncensored",
+        "vision",
+        "private"
+      ]
+    },
+    {
+      "name": "grok-vision",
+      "kind": "openai_compat",
+      "base_url": "https://api.x.ai/v1",
+      "model": "grok-4.20-0309-non-reasoning",
+      "api_key_env": "XAI_API_KEY",
+      "local": false,
+      "priority": 28,
+      "tags": [
+        "cloud",
+        "grok",
+        "xai",
+        "vision",
+        "fast"
+      ]
+    },
+    {
+      "name": "grok-vision-deep",
+      "kind": "openai_compat",
+      "base_url": "https://api.x.ai/v1",
+      "model": "grok-4.7",
+      "api_key_env": "XAI_API_KEY",
+      "local": false,
+      "priority": 29,
+      "tags": [
+        "cloud",
+        "grok",
+        "xai",
+        "vision",
+        "frontier"
+      ]
+    },
+    {
+      "name": "local-moe",
+      "kind": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "model": "qwen3:30b-a3b",
+      "api_key_env": "",
+      "local": true,
+      "priority": 30,
+      "extra_payload": {
+        "think": false,
+        "keep_alive": "20m"
+      },
+      "tags": [
+        "local",
+        "offline",
+        "private",
+        "moe"
+      ]
+    },
+    {
+      "name": "local-ollama",
+      "kind": "openai_compat",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "qwen2.5:14b",
+      "api_key_env": "",
+      "local": true,
+      "priority": 32,
+      "tags": [
+        "local",
+        "offline",
+        "private",
+        "dense"
+      ]
+    },
+    {
+      "name": "local-gpu",
+      "kind": "openai_compat",
+      "base_url": "http://127.0.0.1:8081/v1",
+      "model": "gpu-small",
+      "local": true,
+      "priority": 33,
+      "tags": [
+        "local",
+        "gpu",
+        "cuda",
+        "fast",
+        "small",
+        "tools"
+      ]
+    },
+    {
+      "name": "local-llama",
+      "kind": "openai_compat",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "model": "local-default",
+      "api_key_env": "",
+      "local": true,
+      "priority": 34,
+      "extra_payload": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "tags": [
+        "local",
+        "offline",
+        "private"
+      ]
+    },
+    {
+      "name": "gemini-cloud",
+      "kind": "gemini",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "model": "gemini-2.5-flash",
+      "api_key_env": "GEMINI_API_KEY",
+      "local": false,
+      "priority": 40,
+      "tags": [
+        "cloud",
+        "fast",
+        "deep"
+      ]
+    },
+    {
+      "name": "openrouter-cloud",
+      "kind": "openai_compat",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "anthropic/claude-sonnet-4",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "local": false,
+      "priority": 50,
+      "tags": [
+        "cloud",
+        "deep"
+      ]
+    },
+    {
+      "name": "openai-cloud",
+      "kind": "openai_compat",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4.1",
+      "api_key_env": "OPENAI_API_KEY",
+      "local": false,
+      "priority": 55,
+      "tags": [
+        "cloud",
+        "deep"
+      ]
+    },
+    {
+      "name": "anthropic-cloud",
+      "kind": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "model": "claude-sonnet-4-20250514",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "local": false,
+      "priority": 60,
+      "tags": [
+        "cloud",
+        "deep"
+      ]
+    }
+  ],
+  "routes": {
+    "auto": [
+      "venice-fast",
+      "venice-uncensored",
+      "grok-fast",
+      "grok-cloud",
+      "local-llama",
+      "local-gpu",
+      "local-moe",
+      "local-ollama"
+    ],
+    "venice": [
+      "venice-uncensored",
+      "venice-rp",
+      "venice-fast",
+      "venice-cloud",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "venice-rp": [
+      "venice-rp",
+      "venice-uncensored",
+      "venice-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "venice-fast": [
+      "venice-fast",
+      "venice-uncensored",
+      "grok-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "venice-code": [
+      "venice-code",
+      "venice-cloud",
+      "grok-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "venice-cloud": [
+      "venice-cloud",
+      "venice-code",
+      "venice-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "grok": [
+      "grok-cloud",
+      "grok-fast",
+      "venice-uncensored",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "grok-fast": [
+      "grok-fast",
+      "venice-fast",
+      "grok-cloud",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "deep": [
+      "grok-deep",
+      "grok-cloud",
+      "venice-code",
+      "venice-cloud",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "vision-venice": [
+      "venice-vision-alt",
+      "venice-vision"
+    ],
+    "vision-grok": [
+      "grok-vision",
+      "grok-vision-deep"
+    ],
+    "vision-grok-deep": [
+      "grok-vision-deep",
+      "grok-vision"
+    ],
+    "gemini": [
+      "gemini-cloud",
+      "venice-fast",
+      "grok-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "openai": [
+      "openai-cloud",
+      "openrouter-cloud",
+      "venice-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "anthropic": [
+      "anthropic-cloud",
+      "openrouter-cloud",
+      "venice-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "openrouter": [
+      "openrouter-cloud",
+      "venice-fast",
+      "grok-fast",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "local": [
+      "local-llama",
+      "local-gpu",
+      "local-moe",
+      "local-ollama"
+    ],
+    "tiny": [
+      "local-gpu",
+      "local-moe",
+      "local-ollama",
+      "local-llama"
+    ],
+    "cloud-first": [
+      "venice-fast",
+      "venice-uncensored",
+      "grok-fast",
+      "grok-cloud",
+      "gemini-cloud",
+      "local-llama",
+      "local-gpu",
+      "local-moe"
+    ],
+    "gpu": [
+      "local-gpu",
+      "local-moe"
+    ]
+  },
+  "max_rounds": 200,
+  "max_continuations": 12,
+  "round_warn": 4,
+  "turn_max_sec": 1800
+}

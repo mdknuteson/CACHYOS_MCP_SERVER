@@ -1,0 +1,9 @@
+{
+  "version": "v5.1",
+  "codename": "Amber Hull",
+  "tag": "v5.1-amber-hull",
+  "branch": "v5.1-amber-hull",
+  "released_at": "2026-12-02",
+  "companion_repo": "/home/mknuteson/AI_OS",
+  "summary": "Matched Phosphor Amber CRT mainframe UI styling and Cockpit Home return icon on Antigravity Web Console and Bulletin Board."
+}

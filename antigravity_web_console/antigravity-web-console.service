@@ -1,0 +1,48 @@
+[Unit]
+Description=Antigravity Webview Console (AI_OS human/AI integration surface)
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/mnt/nvme-fast
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/home/arkan/antigravity-web-console
+Environment="AGY_WEB_HOST=0.0.0.0"
+Environment="AGY_WEB_PORT=8110"
+Environment="AGY_WEB_WORKSPACE=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX"
+Environment="AGY_WEB_MODEL=gemini-4-neon-high"
+ExecStart=/home/arkan/antigravity-web-console/.venv/bin/python /home/arkan/antigravity-web-console/server.py
+Restart=always
+RestartSec=3
+
+# --- sudo must keep working: setuid-root needs NNP=no and RestrictSUIDSGID=no ---
+NoNewPrivileges=no
+RestrictSUIDSGID=no
+
+# --- resource containment (runaway guard) ---
+MemoryMax=8G
+TasksMax=512
+
+# --- filesystem: NO ProtectSystem / NO ProtectKernelTunables (aios-ctl writes /etc + /proc/sys) ---
+PrivateTmp=yes
+ProtectHome=read-only
+ReadWritePaths=/home/arkan/antigravity-web-console /mnt/nvme-fast/cloud-stack/antigravity-web-console /home/arkan/.config/antigravity-web-console /home/arkan/.gemini /home/arkan/.cursor /home/arkan/.config/aios /home/mknuteson/AI_OS /mnt/nvme-fast/cloud-stack/AI_OS_LINUX
+UMask=0077
+
+# --- kernel surface (safe subset only) ---
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectClock=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

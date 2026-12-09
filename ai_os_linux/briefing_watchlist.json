@@ -1,0 +1,41 @@
+{
+  "default_route": "grok-fast",
+  "fallback_route": "local",
+  "sources": [
+    {
+      "name": "Arch Linux News",
+      "url": "https://archlinux.org/news/",
+      "category": "host-os",
+      "priority": 1,
+      "focus": "Manual intervention alerts and breaking Arch/CachyOS package updates"
+    },
+    {
+      "name": "CachyOS Blog",
+      "url": "https://cachyos.org/blog/",
+      "category": "host-os",
+      "priority": 2,
+      "focus": "CachyOS releases, kernel/sched_ext improvements, and toolchain changes"
+    },
+    {
+      "name": "NixOS Blog",
+      "url": "https://nixos.org/blog/",
+      "category": "custom-os",
+      "priority": 3,
+      "focus": "NixOS 26.05/flake announcements, security notices, and ecosystem updates"
+    },
+    {
+      "name": "DuckDB News",
+      "url": "https://duckdb.org/news/",
+      "category": "local-rag",
+      "priority": 4,
+      "focus": "DuckDB releases, analytical SQL and lakehouse updates"
+    },
+    {
+      "name": "llama.cpp Releases",
+      "url": "https://github.com/ggml-org/llama.cpp/releases",
+      "category": "local-ai",
+      "priority": 5,
+      "focus": "Local CPU/MoE inference engine updates, Qwen3/AVX2/NUMA improvements"
+    }
+  ]
+}

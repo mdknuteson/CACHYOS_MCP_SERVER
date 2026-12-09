@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#080705" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // CROWPANEL 7.0" REMOTE HMI</title>
+<style>
+  body { margin: 0; padding: 0; }
+  .hmi-wrap {
+    max-width: 860px; margin: 0 auto; padding: 12px 14px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .top {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    padding: 9px 12px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px;
+  }
+  .brand { font-weight: 800; color: var(--accent); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .screen-wrap {
+    width: 100%; background: #000; border: 2px solid var(--border-hi);
+    overflow: hidden; position: relative; aspect-ratio: 800 / 480;
+    touch-action: manipulation;
+  }
+  #screen { width: 100%; height: 100%; display: block; cursor: crosshair; user-select: none; -webkit-user-drag: none; }
+  .controls {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    padding: 9px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .send-btn { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 800; }
+  input[type="text"] { flex: 1; min-width: 180px; }
+  input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .meta { font-size: 11px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; width: 100%; justify-content: space-between; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<div class="hmi-wrap">
+  <div class="top">
+    <div class="brand">SUBSYSTEM // CROWPANEL 7.0" REMOTE HMI</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <span id="connPill" class="pill">Connecting...</span>
+      <span id="tsPill" class="pill">Tailscale</span>
+    </div>
+  </div>
+
+  <div class="screen-wrap">
+    <img id="screen" alt="CrowPanel 7.0 Live Mirror (800x480)" src="/api/hmi/frame.jpg" />
+  </div>
+
+  <div class="controls">
+    <button onclick="setPage('pulse')">PULSE</button>
+    <button onclick="setPage('services')">SERVICES</button>
+    <button onclick="setPage('persona')">PERSONA</button>
+    <button onclick="setPage('memory')">MEMORY</button>
+    <button onclick="setPage('eye')">EYE</button>
+    <span style="margin-left:auto;font-size:12px;color:var(--dim);">PWM</span>
+    <input id="blSlider" type="range" min="24" max="255" value="240" onchange="setBrightness(this.value)" />
+  </div>
+
+  <div class="controls">
+    <input id="chatInput" type="text" placeholder="Type from phone/laptop keyboard straight to panel & active persona..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="send-btn" onclick="sendChat()">SEND TO PANEL</button>
+  </div>
+
+  <div class="meta">
+    <span id="metaLeft">Click or tap anywhere on the 800×480 screen to control the physical panel live.</span>
+    <span id="metaRight"></span>
+  </div>
+</div>
+
+<script>
+const img = document.getElementById('screen');
+const connPill = document.getElementById('connPill');
+const tsPill = document.getElementById('tsPill');
+const blSlider = document.getElementById('blSlider');
+const metaRight = document.getElementById('metaRight');
+
+let refreshing = false;
+function refreshFrame() {
+  if (refreshing) return;
+  refreshing = true;
+  const next = new Image();
+  next.onload = () => { img.src = next.src; refreshing = false; };
+  next.onerror = () => { refreshing = false; };
+  next.src = '/api/hmi/frame.jpg?t=' + Date.now();
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch('/api/hmi/status', { cache: 'no-store' });
+    const d = await r.json();
+    if (d.connected) {
+      connPill.className = 'pill ok';
+      connPill.textContent = `ONLINE · ${d.panel_ip} · v${d.protocol_version || 2}`;
+    } else {
+      connPill.className = 'pill err';
+      connPill.textContent = 'PANEL OFFLINE';
+    }
+    if (d.tailscale && d.tailscale.online) {
+      tsPill.className = 'pill ok';
+      tsPill.textContent = `TS ${d.tailscale.ip}`;
+    } else {
+      tsPill.className = 'pill';
+      tsPill.textContent = 'TS';
+    }
+    if (typeof d.brightness === 'number') blSlider.value = d.brightness;
+    metaRight.textContent = `Persona: ${(d.active_persona || '--').toUpperCase()} · RSSI: ${d.rssi_dbm ?? '--'} dBm · Frames: ${d.frames_sent || 0}`;
+  } catch (_) {}
+}
+
+img.addEventListener('click', async (ev) => {
+  const rect = img.getBoundingClientRect();
+  const x = Math.round(((ev.clientX - rect.left) / rect.width) * 800);
+  const y = Math.round(((ev.clientY - rect.top) / rect.height) * 480);
+  await fetch('/api/hmi/touch', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ x, y })
+  });
+  setTimeout(refreshFrame, 120);
+  setTimeout(refreshStatus, 250);
+});
+
+async function setPage(page) {
+  await fetch('/api/hmi/page', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ page })
+  });
+  setTimeout(refreshFrame, 150);
+}
+
+async function setBrightness(level) {
+  await fetch('/api/hmi/brightness', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ level: Number(level) })
+  });
+  setTimeout(refreshFrame, 150);
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  await fetch('/api/hmi/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  setTimeout(refreshFrame, 200);
+}
+
+refreshStatus();
+setInterval(refreshFrame, 1000);
+setInterval(refreshStatus, 3000);
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

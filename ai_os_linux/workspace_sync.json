@@ -1,0 +1,25 @@
+{
+  "live_root": "/mnt/nvme-fast/cloud-stack/AI_OS_LINUX",
+  "archive_root": "/mnt/sas3008/AI_OS",
+  "mirror_rel": "live-mirror",
+  "archive_root_files": ["AGENTS.md", "WORKSPACE.md"],
+  "memory_db_copy": true,
+  "rsync_excludes": [
+    ".git",
+    ".git/**",
+    "**/__pycache__",
+    "**/*.pyc",
+    "os_knowledge.db",
+    "os_knowledge.db-*",
+    "**/node_modules",
+    "**/.venv",
+    "**/secrets.env",
+    "**/vault.key",
+    "archives",
+    "backups",
+    "golden-images",
+    "models",
+    "mack_interior.db",
+    "**/mack_interior.db*"
+  ]
+}

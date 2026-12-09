@@ -1,0 +1,53 @@
+{
+  "repo_path": "/mnt/sas3008/AI_OS/archives/restic-repo",
+  "gomaxprocs": 8,
+  "retention": {
+    "keep_daily": 7,
+    "keep_weekly": 4,
+    "keep_monthly": 6
+  },
+  "cloud_remote": "",
+  "rclone_config": "",
+  "cloud_bwlimit": "10M",
+  "sqlite_dbs": [
+    "/home/mknuteson/AI_OS/aios_memory.db",
+    "/mnt/nvme-fast/scratch/telemetry.db",
+    "/mnt/nvme-fast/scratch/router.db",
+    "/home/arkan/antigravity-web-console/console.db"
+  ],
+  "include_paths": [
+    "/home/mknuteson/AI_OS",
+    "/home/arkan/antigravity-web-console",
+    "/home/arkan/Projects",
+    "/home/arkan/.config/systemd",
+    "/mnt/nvme-fast/scratch/runs",
+    "/etc/ufw",
+    "/etc/sysctl.d",
+    "/etc/systemd/system",
+    "/etc/avahi/services",
+    "/etc/scx_loader",
+    "/etc/docker/daemon.json",
+    "/etc/default/limine",
+    "/etc/limine-snapper-sync.conf",
+    "/etc/fstab"
+  ],
+  "exclude_patterns": [
+    "**/GoogleDrive",
+    "**/.cache",
+    "**/node_modules",
+    "**/__pycache__",
+    "**/*.pyc",
+    "**/.local/share/Trash",
+    "/mnt/nvme-fast/scratch/uv-cache",
+    "/mnt/nvme-fast/scratch/ollama-state",
+    "/mnt/nvme-fast/scratch/restic-cache",
+    "/mnt/nvme-fast/scratch/vault-stage/*.tmp",
+    "/home/mknuteson/AI_OS/os_knowledge.db",
+    "/home/mknuteson/AI_OS/aios_memory.db*",
+    "/home/arkan/antigravity-web-console/console.db*",
+    "**/secrets.env",
+    "**/vault.key",
+    "**/.aios_bridge_token",
+    "**/token"
+  ]
+}

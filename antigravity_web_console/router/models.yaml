@@ -1,0 +1,30 @@
+# Rule: a model with strictness high may not carry a procedural class.
+# Procedural classes: hw.unlock, hw.compat, tuning.design.
+# Read-only classes: hw.identify, hw.manual, piano.score.
+
+models:
+  local:
+    id: local
+    strictness: none
+    lanes: [reflex]
+    classes: [hw.unlock, hw.compat, tuning.design, hw.identify, hw.manual, piano.score, prefs.extract, prefs.schema, tuning.execute, code.write]
+  venice:
+    id: venice
+    strictness: none
+    lanes: [consult, deliberate]
+    classes: [hw.unlock, hw.compat, tuning.design, hw.identify, hw.manual, piano.score, prefs.extract, prefs.schema, tuning.execute, code.write]
+  grok:
+    id: grok
+    strictness: medium
+    lanes: [consult, deliberate]
+    classes: [hw.compat, tuning.design, hw.identify, hw.manual, piano.score, prefs.extract, prefs.schema, tuning.execute, code.write]
+  cursor:
+    id: cursor
+    strictness: medium
+    lanes: [deliberate]
+    classes: [hw.compat, tuning.design, hw.identify, hw.manual, piano.score, prefs.extract, prefs.schema, tuning.execute, code.write]
+  gemini:
+    id: gemini
+    strictness: high
+    lanes: [consult, deliberate]
+    classes: [hw.identify, hw.manual, piano.score]

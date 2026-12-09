@@ -1,0 +1,7 @@
+autonomy:
+  mode: full
+  scope: host
+  approval_prompt: off
+  on_error: retry_then_report
+  max_retries: 3
+  on_blocked: retry

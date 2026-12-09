@@ -1,0 +1,18 @@
+[Unit]
+Description=AI_OS Multi-AI Orchestration & Fallback Gateway (127.0.0.1:8099)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gemini
+Group=ai-collab
+Slice=aios.slice
+EnvironmentFile=-/home/mknuteson/.config/aios/secrets.env
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_router.py serve --host 127.0.0.1 --port 8099
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=AI_OS Collaborator Workload Slice (desktop headroom: 48T / 210G cap)
+Before=slices.target
+
+[Slice]
+CPUQuota=4800%
+MemoryHigh=180G
+MemoryMax=210G
+TasksMax=4096
+IOWeight=50

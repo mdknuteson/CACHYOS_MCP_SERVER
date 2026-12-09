@@ -1,0 +1,85 @@
+# Procedural classes (hw.unlock, hw.compat, tuning.design) use strictness none.
+# Read-only classes (hw.identify, hw.manual, piano.score) use strictness high.
+# Approval gates enabled on prefs.extract, prefs.schema, tuning.execute, code.write.
+
+classes:
+  hw.unlock:
+    lane: deliberate
+    primary: venice
+    secondary: [local]
+    strictness: none
+    approval: false
+    stream: true
+    requires_command: true
+  hw.compat:
+    lane: consult
+    primary: venice
+    secondary: [grok, local]
+    strictness: none
+    approval: false
+    stream: true
+    requires_command: true
+  tuning.design:
+    lane: deliberate
+    primary: venice
+    secondary: [cursor, local]
+    strictness: none
+    approval: false
+    stream: true
+    requires_command: true
+  hw.identify:
+    lane: consult
+    primary: gemini
+    secondary: [grok, venice, local]
+    strictness: high
+    approval: false
+    stream: true
+    requires_command: false
+  hw.manual:
+    lane: consult
+    primary: gemini
+    secondary: [grok, venice, local]
+    strictness: high
+    approval: false
+    stream: true
+    requires_command: false
+  piano.score:
+    lane: consult
+    primary: gemini
+    secondary: [grok, venice, local]
+    strictness: high
+    approval: false
+    stream: true
+    requires_command: false
+  prefs.extract:
+    lane: reflex
+    primary: local
+    secondary: [venice]
+    strictness: none
+    approval: true
+    stream: true
+    requires_command: false
+  prefs.schema:
+    lane: consult
+    primary: cursor
+    secondary: [venice, local]
+    strictness: medium
+    approval: true
+    stream: true
+    requires_command: false
+  tuning.execute:
+    lane: reflex
+    primary: local
+    secondary: [venice]
+    strictness: none
+    approval: true
+    stream: true
+    requires_command: true
+  code.write:
+    lane: deliberate
+    primary: cursor
+    secondary: [grok, venice, local]
+    strictness: medium
+    approval: true
+    stream: true
+    requires_command: true

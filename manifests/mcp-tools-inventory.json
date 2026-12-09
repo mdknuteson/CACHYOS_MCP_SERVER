@@ -1,0 +1,1488 @@
+{
+  "aios_mcp_8109": {
+    "ok": true,
+    "url": "http://127.0.0.1:8109/mcp",
+    "serverInfo": {
+      "name": "aios-mcp",
+      "version": "1.2.0"
+    },
+    "tools": [
+      {
+        "name": "aios_session_boot",
+        "description": "Unified AI_OS session cold-start packet: Mack/persona contract, active goals/decisions/runbooks, masked privilege status, and trimmed live telemetry.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "no_telemetry": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_os_health",
+        "description": "Get live AI_OS workstation health: 9-service watchdog status, disk usage, KVM VMs, Browser VM status, router providers, RAG stats, and latest briefing.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_memory_query",
+        "description": "Search persistent AI_OS memory (decisions, lessons, runbooks, goals, changes, preferences).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "all",
+                "decisions",
+                "lessons",
+                "runbooks",
+                "goals",
+                "changes",
+                "preferences"
+              ],
+              "default": "all"
+            },
+            "query": {
+              "type": "string",
+              "description": "Optional substring filter"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 15
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_memory_remember",
+        "description": "Persist a new decision, lesson, change, runbook, goal, or preference into aios_memory.db.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "preference",
+                "decision",
+                "lesson",
+                "change",
+                "goal",
+                "runbook"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "extra": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "title",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_rag_search",
+        "description": "Semantic + keyword search over the private local AI_OS DuckDB RAG knowledge base (code, memory, and researched web dossiers).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 15,
+              "default": 5
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_rag_ask",
+        "description": "Ask a grounded question answered strictly from the local AI_OS DuckDB RAG index via aios-router.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "local",
+                "auto",
+                "grok-fast",
+                "venice"
+              ],
+              "default": "grok-fast"
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "default": 5
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_browser_fetch",
+        "description": "Fetch and extract readable text/links from a live web page using the isolated aios-browser KVM VM (Chromium + Playwright). Pauses cleanly with a noVNC link if a login/CAPTCHA gate is detected.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "wait_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8000,
+              "default": 800
+            },
+            "max_chars": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 30000,
+              "default": 10000
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_browser_state",
+        "description": "Inspect the currently open browser tab in the isolated aios-browser KVM VM (e.g. after a user completes login or verification in noVNC).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "max_chars": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 30000,
+              "default": 10000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_research_ingest",
+        "description": "Fetch 1..5 URLs (or capture the currently open noVNC tab) in the isolated Browser VM, synthesize a Markdown dossier via aios-router, and incrementally index it into local DuckDB RAG.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "urls": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5
+            },
+            "capture_current": {
+              "type": "boolean",
+              "default": false
+            },
+            "topic": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "local",
+                "auto",
+                "grok-fast",
+                "venice"
+              ],
+              "default": "grok-fast"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_briefing_latest",
+        "description": "Return the latest automated Daily Intelligence Briefing (Arch/CachyOS, NixOS, DuckDB, llama.cpp), or pass refresh=true to generate a fresh briefing immediately.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "refresh": {
+              "type": "boolean",
+              "default": false
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "grok-fast",
+                "local",
+                "auto",
+                "venice"
+              ],
+              "default": "grok-fast"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_mesh_compute",
+        "description": "Inspect the 3-OS throughput-calibrated compute mesh (cachyos-hub, aios-nix, macbookpro) or dispatch a calibrated distributed Monte Carlo cluster benchmark.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "cluster_bench"
+              ],
+              "default": "status"
+            },
+            "total_samples": {
+              "type": "integer",
+              "minimum": 10000000,
+              "maximum": 500000000,
+              "default": 100000000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_history_search",
+        "description": "Hybrid FTS5 + private semantic search over your imported personal Grok archive (315+ threads, 17,214+ turns) and locally continued personal chats.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 8
+            },
+            "project": {
+              "type": "string",
+              "description": "Optional Grok project/workspace name filter"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_thread_read",
+        "description": "Read messages from a specific stored personal Grok conversation by conv_id (defaults to canonical active branch).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "conv_id": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "all_branches": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "conv_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_personal_chat",
+        "description": "Stateful model-agnostic chat with your reconstructed personal Grok mind (persona.md + memories.md + verbatim voice anchors + hybrid history recall) routed to ANY aios-router LLM motor (auto, local, venice, grok, grok-fast, deep, gemini, etc.).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "conv_id": {
+              "type": "string",
+              "description": "Optional conversation ID for multi-turn continuity"
+            },
+            "job_id": {
+              "type": "string",
+              "description": "Optional Personal Mind Job Packet ID for scoped retrieval & scratchpad"
+            },
+            "full_archive": {
+              "type": "boolean",
+              "default": true
+            },
+            "route": {
+              "type": "string",
+              "default": "auto",
+              "description": "aios-router route (auto, local, venice, grok, grok-fast, deep, gemini, cloud-first)"
+            },
+            "project": {
+              "type": "string",
+              "description": "Optional project/workspace context"
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15,
+              "default": 6
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 4096,
+              "default": 1024
+            },
+            "save": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_stones",
+        "description": "List, read, or write/append private local Stones (.md) recordings under /mnt/nvme-fast/scratch/grok_persona/stones/ (0600, ready for rclone sync).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "list",
+                "read",
+                "write"
+              ],
+              "default": "list"
+            },
+            "name": {
+              "type": "string",
+              "description": "Stone filename (e.g., stone-2026-11-25.md)"
+            },
+            "content": {
+              "type": "string",
+              "description": "Markdown content for write action"
+            },
+            "append": {
+              "type": "boolean",
+              "default": false,
+              "description": "Append to existing stone instead of overwriting"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_jobs",
+        "description": "Manage Personal Mind Job Packets, working-memory scratchpads, and iron proposals (never auto-applies).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "list",
+                "new",
+                "show",
+                "set",
+                "close",
+                "scratch_get",
+                "scratch_set",
+                "propose"
+              ],
+              "default": "list"
+            },
+            "job_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "goal": {
+              "type": "string"
+            },
+            "success_test": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "chat",
+                "code",
+                "media",
+                "mixed"
+              ]
+            },
+            "project": {
+              "type": "string"
+            },
+            "motor": {
+              "type": "string"
+            },
+            "media_backend": {
+              "type": "string"
+            },
+            "gloves": {
+              "type": "string",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            "authority": {
+              "type": "string",
+              "enum": [
+                "talk",
+                "media_run",
+                "propose_commands",
+                "propose_diffs"
+              ]
+            },
+            "status": {
+              "type": "string"
+            },
+            "updates": {
+              "type": "object"
+            },
+            "content": {
+              "type": "string"
+            },
+            "append": {
+              "type": "boolean"
+            },
+            "proposal_kind": {
+              "type": "string",
+              "enum": [
+                "diff",
+                "command",
+                "service_restart"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "diff": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_media",
+        "description": "Personal Mind Media Shop router (Venice image/video + allowlisted comfy-cli + diffus.me). Returns artifact paths & thumbs, never giant base64.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "generate",
+                "status",
+                "list",
+                "cancel",
+                "backends"
+              ],
+              "default": "list"
+            },
+            "media_job_id": {
+              "type": "string"
+            },
+            "job_id": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "negative": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ],
+              "default": "image"
+            },
+            "backend": {
+              "type": "string",
+              "default": "auto"
+            },
+            "workflow": {
+              "type": "string"
+            },
+            "gloves": {
+              "type": "string",
+              "enum": [
+                "on",
+                "off"
+              ],
+              "default": "on"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "steps": {
+              "type": "integer"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "frames": {
+              "type": "integer"
+            },
+            "fps": {
+              "type": "integer"
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "use_self_ref": {
+              "type": "boolean",
+              "default": false,
+              "description": "Auto-attach persona self-portrait as reference image"
+            },
+            "sync": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_grok_avatar",
+        "description": "Inspect, set, or clear the persona's self-portrait reference image and visual bio used across all LLM motors and image/video renders.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "show",
+                "set",
+                "clear"
+              ],
+              "default": "show"
+            },
+            "path": {
+              "type": "string",
+              "description": "Absolute local image path for set action"
+            },
+            "visual_bio": {
+              "type": "string",
+              "description": "Textual appearance description for text-only LLM motors"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "venice_image_generate",
+        "description": "Direct Venice NSFW image generation tool (safe_mode=false always; supports grok-imagine-image-2-0, lustify-v8, qwen-edit-uncensored with automatic uncensored fallback and optional self-portrait reference).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "default": "grok-imagine-image-2-0"
+            },
+            "aspect_ratio": {
+              "type": "string",
+              "default": "1:1"
+            },
+            "resolution": {
+              "type": "string",
+              "default": "1K"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "webp",
+                "png",
+                "jpeg"
+              ],
+              "default": "webp"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "use_self_ref": {
+              "type": "boolean",
+              "default": false
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "job_id": {
+              "type": "string",
+              "default": "grok-venice-rolling"
+            },
+            "sync": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_bulletin_list",
+        "description": "List AI Cockpit Bulletin Board (Thought Fairies) items and idle dispatcher status so running agents can asynchronously inspect ideas parked out-of-band.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Filter status: active, open, queued, running, brainstormed, completed, done, integrated, failed, dismissed"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "review",
+                "brainstorm",
+                "auto_exec"
+              ]
+            },
+            "category": {
+              "type": "string"
+            },
+            "q": {
+              "type": "string",
+              "description": "Search substring"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_bulletin_post",
+        "description": "Post a new Thought Fairy idea or follow-up item onto the AI Cockpit Bulletin Board.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "default": "idea"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "review",
+                "brainstorm",
+                "auto_exec"
+              ],
+              "default": "review"
+            },
+            "auto_execute": {
+              "type": "boolean",
+              "default": false
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "high",
+                "normal",
+                "low"
+              ],
+              "default": "normal"
+            },
+            "workspace": {
+              "type": "string"
+            },
+            "integrate_if_fit": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_bulletin_update",
+        "description": "Add a review/triage comment to a Thought Fairy, mark it integrated into current work, queue it for brainstorm/auto-execute, or update status.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "description": "Optional action: mark_integrated, queue_exec, queue_brainstorm, run_now, cancel, reopen, dismiss"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "conv_id": {
+              "type": "string"
+            },
+            "comment": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string",
+              "enum": [
+                "ai",
+                "user",
+                "system"
+              ],
+              "default": "ai"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "note",
+                "triage",
+                "brainstorm",
+                "execution",
+                "integration"
+              ],
+              "default": "note"
+            },
+            "status": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string"
+            },
+            "result_summary": {
+              "type": "string"
+            },
+            "fit_score": {
+              "type": "string"
+            },
+            "fit_note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_wireless_midi",
+        "description": "Control AI_OS Wireless MIDI Bridge (RFC 6295 RTP-MIDI/AppleMIDI UDP :5004/:5005 + Raw UDP :5006 for Pico 2 W / ESP32 + mDNS peer discovery).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "discover",
+                "start",
+                "stop",
+                "connect",
+                "disconnect",
+                "test",
+                "panic"
+              ],
+              "default": "status"
+            },
+            "discover": {
+              "type": "boolean",
+              "default": false
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "rtp",
+                "udp"
+              ],
+              "default": "rtp"
+            },
+            "host": {
+              "type": "string",
+              "description": "Remote host or IP to connect/invite"
+            },
+            "port": {
+              "type": "integer",
+              "description": "UDP port (5004 for RTP-MIDI, 5006 for Raw UDP)"
+            },
+            "name": {
+              "type": "string"
+            },
+            "save": {
+              "type": "boolean",
+              "default": false
+            },
+            "peer_id": {
+              "type": "string",
+              "description": "SSRC hex or ip:port for disconnect"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_home_orchestrator",
+        "description": "Google Home Matter Interface & Smart Home Orchestrator: discover LAN Nest/Cast devices, speaker groups, Matter nodes & Thread Border Routers; control local Cast v2 volume/stop/Kokoro TTS intercom; decode Matter pairing codes; run scenes or natural-language orchestration.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "discover",
+                "cast_status",
+                "cast_volume",
+                "cast_stop",
+                "cast_speak",
+                "matter_decode",
+                "matter_command",
+                "list_scenes",
+                "run_scene",
+                "nl"
+              ],
+              "default": "status"
+            },
+            "force": {
+              "type": "boolean",
+              "default": false
+            },
+            "eureka": {
+              "type": "boolean",
+              "default": false
+            },
+            "target": {
+              "type": "string",
+              "description": "Google Home device/group name (e.g. 'Office Display', 'East Side') or IP[:port]"
+            },
+            "level": {
+              "type": "number",
+              "description": "Volume 0..100 or 0.0..1.0"
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "text": {
+              "type": "string",
+              "description": "Text to speak via local Kokoro TTS"
+            },
+            "voice": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string",
+              "description": "Matter QR ('MT:...') or 11/21-digit manual code"
+            },
+            "node_id": {
+              "type": "string"
+            },
+            "cluster": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "args": {
+              "type": "object"
+            },
+            "scene_id": {
+              "type": "string"
+            },
+            "overrides": {
+              "type": "object"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "Natural language command for orchestrator"
+            },
+            "execute": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_backchannel_state",
+        "description": "Antigravity OS Backchannel: inspect live OS configuration fingerprint (kernel, packages, systemd units, /etc configs, sysctls, UFW, Snapper) and real-time config drift against the latest recorded baseline.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_backchannel_snapshot",
+        "description": "Antigravity OS Backchannel: capture and persist a new OS configuration baseline snapshot and return the exact diff since the previous baseline.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "Why this baseline snapshot is being captured"
+            },
+            "caller": {
+              "type": "string",
+              "default": "antigravity-mcp"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_backchannel_exec",
+        "description": "Antigravity OS Backchannel: execute an audited transactional OS update or config change via `aios-ctl v5` (pkg-install, pkg-remove, pkg-upgrade, unit-install, unit-remove, daemon, ufw-lan, sysctl-tune, mdns-ad, ssh, scx, usb, flash, tool, udev-install, btrfs-maint, snapshot, rollback, refresh, backup, doctor, audit) with automatic before/after config diffing, Snapper pre/post capture, and ledger recording.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Arguments passed to aios-ctl (e.g. ['doctor'], ['pkg-upgrade'], ['sysctl-tune', 'vm.swappiness', '10'])"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Audit reason recorded in backchannel ledger, aios_memory.db, and changes.log"
+            },
+            "caller": {
+              "type": "string",
+              "default": "antigravity-mcp"
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview validated command without executing"
+            },
+            "timeout": {
+              "type": "number",
+              "default": 180
+            }
+          },
+          "required": [
+            "args"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_backchannel_history",
+        "description": "Antigravity OS Backchannel: list recorded OS updates, config diffs, Snapper pre/post IDs, rollback commands, and config baseline snapshots.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_status",
+        "description": "Unified Cloud Vault status across Google Drive, Google Photos, iCloud Drive, iCloud Photos, rclone mounts, macOS peer Rail B, FTS5 index counts, storage gauges, and iCloud 2FA TTL alerts.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "probe": {
+              "type": "boolean",
+              "default": false,
+              "description": "Actively probe upstream APIs and macOS peer"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_search",
+        "description": "Sub-50ms FTS5 search across Google Drive, Google Photos, iCloud Drive, iCloud Photos, and /mnt/CLOUD (filenames, paths, albums, Vision AI captions, and extracted document text).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search keywords"
+            },
+            "provider": {
+              "type": "string",
+              "default": "all",
+              "description": "all | gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+            },
+            "kind": {
+              "type": "string",
+              "default": "all",
+              "description": "all | folder | doc | image | video | live_photo"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 40,
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_list",
+        "description": "List files and folders in Google Drive, iCloud Drive, or local /mnt/CLOUD.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "gdrive",
+                "icloud_drive",
+                "local"
+              ],
+              "default": "gdrive"
+            },
+            "folder_id": {
+              "type": "string",
+              "default": "",
+              "description": "Folder ID (Google Drive) or relative path (iCloud Drive / local)"
+            },
+            "query": {
+              "type": "string",
+              "default": ""
+            },
+            "limit": {
+              "type": "integer",
+              "default": 80,
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_photos",
+        "description": "List unified deduplicated photo/video timeline across Google Photos, iCloud Photos, Google Drive Media, and /mnt/CLOUD.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "default": "all",
+              "description": "all | gphotos | icloud_photos | drive_media | local"
+            },
+            "album": {
+              "type": "string",
+              "default": ""
+            },
+            "query": {
+              "type": "string",
+              "default": ""
+            },
+            "dedupe": {
+              "type": "boolean",
+              "default": true,
+              "description": "Collapse exact & dHash perceptual duplicates across clouds"
+            },
+            "live_fetch": {
+              "type": "boolean",
+              "default": false,
+              "description": "Force live upstream provider fetch in addition to local index"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 60,
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_read_text",
+        "description": "Read and extract plain text, Markdown, JSON, CSV, or PDF text from a Google Drive, iCloud Drive, or /mnt/CLOUD document (also indexes extracted snippet into cloud_index.db).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "gdrive",
+                "icloud_drive",
+                "local"
+              ]
+            },
+            "item_id": {
+              "type": "string",
+              "description": "File ID (Google Drive) or relative path (iCloud Drive / local)"
+            },
+            "max_chars": {
+              "type": "integer",
+              "default": 24000,
+              "minimum": 256,
+              "maximum": 60000
+            }
+          },
+          "required": [
+            "provider",
+            "item_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_pull",
+        "description": "Pull a Google Drive, Google Photos, iCloud Drive, or iCloud Photos item onto local /mnt/sas3008/CLOUD archive and return its local path + sha256/dHash.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos"
+            },
+            "item_id": {
+              "type": "string",
+              "default": ""
+            },
+            "media_url": {
+              "type": "string",
+              "default": ""
+            },
+            "filename": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          "required": [
+            "provider"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_send_to_studio",
+        "description": "Import a Google Drive, Google Photos, or iCloud image (auto-converting HEIC -> JPEG) directly into Companion Studio Reference Vault.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+            },
+            "item_id": {
+              "type": "string",
+              "default": ""
+            },
+            "media_url": {
+              "type": "string",
+              "default": ""
+            },
+            "filename": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          "required": [
+            "provider"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_vision_describe",
+        "description": "Run AI_OS Vision (Venice or Grok) on a cloud photo (auto-converting HEIC -> JPEG) and persist the caption and tags into cloud_index.db FTS5.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "item_id": {
+              "type": "string",
+              "default": ""
+            },
+            "media_url": {
+              "type": "string",
+              "default": ""
+            },
+            "filename": {
+              "type": "string",
+              "default": ""
+            },
+            "engine": {
+              "type": "string",
+              "enum": [
+                "venice",
+                "grok",
+                "grok-deep"
+              ],
+              "default": "venice"
+            },
+            "preset": {
+              "type": "string",
+              "enum": [
+                "describe",
+                "tags",
+                "stash_metadata",
+                "visual_prompt",
+                "quality"
+              ],
+              "default": "describe"
+            }
+          },
+          "required": [
+            "provider"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "aios_cloud_cross_copy",
+        "description": "Copy a file between Google Drive, iCloud Drive, and local /mnt/CLOUD via the tracked background transfer queue (respects per-provider read-only locks; no delete).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source_provider": {
+              "type": "string",
+              "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "target_provider": {
+              "type": "string",
+              "enum": [
+                "gdrive",
+                "icloud_drive",
+                "local"
+              ]
+            },
+            "target_folder": {
+              "type": "string",
+              "default": ""
+            },
+            "filename": {
+              "type": "string",
+              "default": ""
+            },
+            "sync": {
+              "type": "boolean",
+              "default": false,
+              "description": "Wait for completion instead of queuing asynchronously"
+            }
+          },
+          "required": [
+            "source_provider",
+            "source_id",
+            "target_provider"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "stash_mcp_8112": {
+    "ok": true,
+    "url": "http://127.0.0.1:8112/mcp",
+    "serverInfo": {
+      "name": "stash-mcp",
+      "version": "1.0.0"
+    },
+    "tools": [
+      {
+        "name": "stash_health",
+        "description": "Check Stash GraphQL API reachability and version",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "stash_stats",
+        "description": "Library counts (scenes, studios, performers, tags)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "stash_find_scenes",
+        "description": "Search Stash scenes by text and optional tags",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "default": ""
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "per_page": {
+              "type": "integer",
+              "default": 10
+            },
+            "page": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "stash_taste_rank",
+        "description": "Rank scenes using default handoff Eros tags (Hairy, Bear, Leather, Daddy, Beard)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 12
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "overhaul_mcp_8114": {
+    "ok": true,
+    "url": "http://127.0.0.1:8114/mcp",
+    "serverInfo": {
+      "name": "overhaul-mcp",
+      "version": "1.0.0"
+    },
+    "tools": [
+      {
+        "name": "overhaul_mind_boot",
+        "description": "Mack mind boot one-liner + persona",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "overhaul_stack_status",
+        "description": "Cloud-stack paths and sibling MCP health URLs",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "overhaul_aios_health",
+        "description": "AI_OS MCP :8109 health",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "overhaul_console_health",
+        "description": "Antigravity web console :8110 health",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  }
+}

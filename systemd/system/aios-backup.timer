@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily immutable backup of AI_OS mental state and control plane
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

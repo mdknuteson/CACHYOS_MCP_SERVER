@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // GOOGLE DRIVE &amp; PHOTOS</title>
+<style>
+  .gc-shell { max-width: 1620px; margin: 0 auto; padding: 12px 14px 36px; display: flex; flex-direction: column; gap: 12px; }
+  .gc-status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .gc-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .gc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); background: var(--bg-deep); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .gc-dot { width: 8px; height: 8px; display: inline-block; background: var(--dim); }
+  .gc-dot.ok { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .gc-dot.warn { background: var(--accent); }
+  .gc-dot.err { background: #ff4d4d; }
+
+  .gc-quota-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--muted); }
+  .gc-quota-bar { width: 120px; height: 8px; border: 1px solid var(--border); background: var(--bg-deep); overflow: hidden; }
+  .gc-quota-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+
+  .gc-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .gc-tab { border: 1px solid var(--border); background: var(--bg-deep); color: var(--muted); padding: 7px 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+  .gc-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .gc-tab.active { border-color: var(--accent); background: rgba(255,176,0,0.16); color: var(--accent); border-left: 3px solid var(--accent); }
+
+  .gc-pane { display: none; flex-direction: column; gap: 12px; }
+  .gc-pane.active { display: flex; }
+
+  .gc-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .gc-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .gc-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.78rem; }
+  .gc-crumb { border: 1px solid var(--border); background: var(--bg-deep); padding: 3px 8px; cursor: pointer; color: var(--accent); }
+  .gc-crumb:hover { border-color: var(--accent); background: rgba(255,176,0,0.14); }
+  .gc-crumb-sep { color: var(--dim); }
+
+  .gc-auth-banner { border: 1px solid var(--accent); background: rgba(255,176,0,0.08); padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .gc-auth-banner strong { display: block; font-size: 0.88rem; margin-bottom: 4px; letter-spacing: 0.04em; }
+  .gc-auth-banner small { color: var(--muted); font-size: 0.78rem; line-height: 1.45; display: block; }
+
+  .gc-dropzone { border: 1px dashed var(--border-hi); padding: 10px 14px; background: var(--bg-deep); font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .gc-dropzone.dragover { border-color: var(--accent); background: rgba(255,176,0,0.14); color: var(--accent); }
+
+  .gc-table-wrap { overflow-x: auto; border: 1px solid var(--border); background: var(--bg-deep); }
+  table.gc-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  table.gc-table th, table.gc-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.gc-table th { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+  table.gc-table tr:hover td { background: rgba(255,176,0,0.06); }
+  .gc-name-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+  .gc-name-cell:hover { color: var(--accent); }
+  .gc-badge { font-size: 0.66rem; padding: 1px 6px; border: 1px solid var(--border); text-transform: uppercase; color: var(--muted); }
+  .gc-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .gc-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+  .gc-photo-card { border: 1px solid var(--border); background: var(--bg-deep); display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .gc-photo-card:hover { border-color: var(--accent); }
+  .gc-photo-thumb { position: relative; aspect-ratio: 1 / 1; background: #060503; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .gc-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gc-photo-tag { position: absolute; top: 6px; right: 6px; background: rgba(8,7,5,0.85); border: 1px solid var(--border-hi); padding: 1px 6px; font-size: 0.64rem; color: var(--accent); text-transform: uppercase; }
+  .gc-photo-meta { padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; }
+  .gc-photo-name { font-size: 0.74rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc-photo-sub { font-size: 0.66rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+
+  .gc-note { padding: 8px 12px; border: 1px solid var(--border); background: var(--bg-deep); font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* Config & Lightbox Modals */
+  .gc-modal { position: fixed; inset: 0; z-index: 900; background: rgba(5,4,2,0.88); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .gc-modal.open { display: flex; }
+  .gc-modal-box { width: 100%; max-width: 720px; max-height: 90vh; overflow: auto; border: 1px solid var(--accent); background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .gc-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .gc-modal-head h2 { margin: 0; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .gc-field { display: flex; flex-direction: column; gap: 4px; }
+  .gc-field label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .gc-field input, .gc-field textarea, .gc-field select { width: 100%; box-sizing: border-box; }
+  .gc-field textarea { min-height: 92px; font-family: var(--font-mono); font-size: 0.74rem; }
+
+  .gc-lightbox-box { width: 100%; max-width: 1120px; max-height: 94vh; border: 1px solid var(--accent); background: #090704; display: flex; flex-direction: column; overflow: hidden; }
+  .gc-lb-stage { flex: 1; min-height: 300px; max-height: 70vh; background: #040302; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .gc-lb-stage img, .gc-lb-stage video { max-width: 100%; max-height: 70vh; object-fit: contain; }
+  .gc-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(8,7,5,0.82); border: 1px solid var(--accent); color: var(--accent); padding: 10px 14px; font-size: 1rem; cursor: pointer; }
+  .gc-lb-nav.prev { left: 10px; }
+  .gc-lb-nav.next { right: 10px; }
+  .gc-lb-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+  .gc-toast { position: fixed; bottom: 18px; right: 18px; z-index: 999; border: 1px solid var(--accent); background: #120e07; color: var(--accent); padding: 9px 14px; font-size: 0.78rem; max-width: 420px; display: none; box-shadow: 0 0 18px rgba(255,176,0,0.22); }
+  .gc-toast.show { display: block; }
+  .gc-toast.err { border-color: #ff4d4d; color: #ff8080; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <h1 class="brand-title">SUBSYSTEM // GOOGLE DRIVE &amp; GOOGLE PHOTOS</h1>
+      <div class="brand-sub">Deck 11 · OAuth 2.0 PKCE · Drive v3 Browser/Upload/Export · Photos Picker &amp; Library · rclone FUSE Sync · Studio Ref Bridge</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="primary sm" type="button" id="btn-connect" onclick="startGoogleOAuth()">CONNECT GOOGLE OAUTH</button>
+    <button class="sm ghost" type="button" onclick="openConfigModal()">OAUTH CONFIG</button>
+    <button class="sm ghost" type="button" onclick="refreshAll()">↻ REFRESH</button>
+  </div>
+</header>
+
+<main class="gc-shell">
+  <!-- STATUS STRIP -->
+  <section class="card gc-status-bar">
+    <div class="gc-chips">
+      <span class="gc-chip"><span class="gc-dot" id="dot-google"></span><span id="txt-google">CHECKING...</span></span>
+      <span class="gc-chip"><span class="gc-dot" id="dot-client"></span><span id="txt-client">CLIENT: --</span></span>
+      <span class="gc-chip"><span class="gc-dot" id="dot-rclone"></span><span id="txt-rclone">RCLONE MOUNT: --</span></span>
+      <span class="gc-chip" id="chip-scopes" style="display:none">SCOPES: --</span>
+    </div>
+    <div class="gc-quota-wrap" id="quota-wrap" style="display:none">
+      <span id="quota-txt">QUOTA: --</span>
+      <div class="gc-quota-bar"><div class="gc-quota-fill" id="quota-fill"></div></div>
+    </div>
+  </section>
+
+  <!-- AUTH / ACTION BANNER -->
+  <section class="gc-auth-banner" id="auth-banner" style="display:none">
+    <div>
+      <strong id="auth-banner-title">GOOGLE AUTHORIZATION REQUIRED</strong>
+      <small id="auth-banner-msg"></small>
+    </div>
+    <div class="gc-row">
+      <button class="primary sm" type="button" onclick="startGoogleOAuth()">AUTHORIZE GOOGLE NOW ↗</button>
+      <button class="sm ghost" type="button" onclick="openConfigModal()">CONFIGURE / PASTE CODE</button>
+    </div>
+  </section>
+
+  <!-- WORKSPACE TABS -->
+  <div class="gc-tabs">
+    <button class="gc-tab active" data-tab="drive" onclick="switchTab('drive')">GOOGLE DRIVE</button>
+    <button class="gc-tab" data-tab="photos" onclick="switchTab('photos')">GOOGLE PHOTOS</button>
+    <button class="gc-tab" data-tab="sync" onclick="switchTab('sync')">LOCAL SYNC &amp; RCLONE MOUNT</button>
+  </div>
+
+  <!-- TAB 1: GOOGLE DRIVE -->
+  <section class="gc-pane active" id="pane-drive">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="gc-toolbar">
+        <div class="gc-crumbs" id="drive-crumbs">
+          <button class="gc-crumb" type="button" onclick="loadDrive('root')">My Drive</button>
+        </div>
+        <div class="gc-row">
+          <input id="drive-search" type="text" placeholder="Search Google Drive..." style="min-width:210px" onkeydown="if(event.key==='Enter')loadDrive(STATE.driveFolder)" />
+          <select id="drive-kind" onchange="loadDrive(STATE.driveFolder)">
+            <option value="all">ALL TYPES</option>
+            <option value="folders">FOLDERS</option>
+            <option value="images">IMAGES</option>
+            <option value="videos">VIDEOS</option>
+            <option value="docs">DOCS / PDF</option>
+          </select>
+          <button class="sm primary" type="button" onclick="loadDrive(STATE.driveFolder)">SEARCH</button>
+          <button class="sm ghost" type="button" onclick="promptNewFolder()">+ FOLDER</button>
+          <button class="sm ghost" type="button" onclick="document.getElementById('drive-file-in').click()">↑ UPLOAD FILE</button>
+          <button class="sm ghost" type="button" onclick="promptPushLocal()">↑ PUSH HOST PATH</button>
+          <input id="drive-file-in" type="file" multiple style="display:none" onchange="handleFileUpload(this.files)" />
+        </div>
+      </div>
+
+      <div class="gc-dropzone" id="drive-dropzone">
+        <span>DROP FILES HERE TO UPLOAD INTO CURRENT GOOGLE DRIVE FOLDER (UP TO 28 MiB/FILE)</span>
+        <span id="drive-count" style="color:var(--accent)">0 ITEMS</span>
+      </div>
+
+      <div class="gc-table-wrap">
+        <table class="gc-table">
+          <thead>
+            <tr>
+              <th>NAME</th>
+              <th>TYPE</th>
+              <th>SIZE</th>
+              <th>MODIFIED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="drive-tbody">
+            <tr><td colspan="5" style="color:var(--muted)">Loading Google Drive...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="gc-row" style="justify-content:flex-end">
+        <button class="sm ghost" id="drive-more-btn" type="button" style="display:none" onclick="loadDrive(STATE.driveFolder, true)">LOAD MORE ▾</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: GOOGLE PHOTOS -->
+  <section class="gc-pane" id="pane-photos">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="gc-toolbar">
+        <div class="gc-row">
+          <select id="photos-source" onchange="onPhotoSourceChange()">
+            <option value="auto">SOURCE: AUTO (PHOTOS + DRIVE MEDIA)</option>
+            <option value="picker">SOURCE: GOOGLE PHOTOS PICKER</option>
+            <option value="library">SOURCE: PHOTOS LIBRARY API</option>
+            <option value="drive_media">SOURCE: DRIVE IMAGES &amp; VIDEOS</option>
+          </select>
+          <select id="photos-album" onchange="loadPhotos(false)" style="display:none">
+            <option value="">ALL ALBUMS</option>
+          </select>
+          <input id="photos-search" type="text" placeholder="Filter by filename..." style="min-width:180px" onkeydown="if(event.key==='Enter')loadPhotos(false)" />
+          <button class="sm primary" type="button" onclick="loadPhotos(false)">FILTER</button>
+        </div>
+        <div class="gc-row">
+          <button class="sm primary" type="button" id="btn-picker" onclick="startPhotosPicker()">+ PICK FROM GOOGLE PHOTOS ↗</button>
+          <button class="sm ghost" type="button" id="btn-picker-clear" onclick="clearPickedPhotos()" title="Clear cached Photos Picker items">CLEAR PICKED</button>
+        </div>
+      </div>
+
+      <div class="gc-note" id="photos-note" style="display:none">
+        <span id="photos-note-text"></span>
+        <span id="picker-poll-status" style="color:var(--accent)"></span>
+      </div>
+
+      <div class="gc-photo-grid" id="photos-grid">
+        <div class="item">Loading photos...</div>
+      </div>
+
+      <div class="gc-row" style="justify-content:flex-end">
+        <button class="sm ghost" id="photos-more-btn" type="button" style="display:none" onclick="loadPhotos(true)">LOAD MORE ▾</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOCAL SYNC & RCLONE MOUNT -->
+  <section class="gc-pane" id="pane-sync">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="gc-toolbar">
+        <div>
+          <h2 style="margin:0;font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase">HOST RCLONE FUSE MOUNT &amp; LOCAL SYNC CACHE</h2>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:3px" id="sync-meta">--</div>
+        </div>
+        <div class="gc-row">
+          <button class="sm primary" type="button" onclick="syncTokenToRclone()">SYNC OAUTH TOKEN TO RCLONE &amp; HEAL MOUNT</button>
+          <button class="sm ghost" type="button" onclick="loadLocalSync()">↻ REFRESH LOCAL</button>
+        </div>
+      </div>
+
+      <div class="gc-table-wrap">
+        <table class="gc-table">
+          <thead>
+            <tr>
+              <th>FILENAME</th>
+              <th>SIZE</th>
+              <th>MODIFIED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="sync-tbody">
+            <tr><td colspan="4" style="color:var(--muted)">Loading local sync cache...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- OAUTH CONFIG & MANUAL EXCHANGE MODAL -->
+<div class="gc-modal" id="cfg-modal" onclick="if(event.target===this)closeConfigModal()">
+  <div class="gc-modal-box">
+    <div class="gc-modal-head">
+      <h2>GOOGLE OAUTH 2.0 CONFIGURATION</h2>
+      <button class="sm ghost" type="button" onclick="closeConfigModal()">✕ CLOSE</button>
+    </div>
+
+    <div class="gc-note">
+      <span id="cfg-detected-info">Detecting OAuth client...</span>
+      <button class="sm ghost" type="button" onclick="useRcloneClient()">USE HOST RCLONE CLIENT</button>
+    </div>
+
+    <div class="gc-field">
+      <label>Paste Google Cloud OAuth <code>client_secret_*.json</code> (Optional override)</label>
+      <textarea id="cfg-json" placeholder='{"installed":{"client_id":"...","client_secret":"..."}}'></textarea>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="gc-field">
+        <label>Or Client ID</label>
+        <input id="cfg-cid" type="text" placeholder="123456789-xxxx.apps.googleusercontent.com" />
+      </div>
+      <div class="gc-field">
+        <label>Client Secret</label>
+        <input id="cfg-csec" type="password" placeholder="(leave blank to keep existing)" />
+      </div>
+    </div>
+
+    <div class="gc-field">
+      <label>OAuth Redirect URI Mode</label>
+      <select id="cfg-redirect-mode">
+        <option value="auto">AUTO (Origin on localhost/Tailscale, 127.0.0.1:8100 on LAN IP)</option>
+        <option value="loopback">LOOPBACK DESKTOP (http://127.0.0.1:8100/api/google/oauth/callback)</option>
+        <option value="origin">CURRENT ORIGIN (for Web OAuth client with registered Tailscale URI)</option>
+      </select>
+    </div>
+
+    <div class="gc-row">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;cursor:pointer">
+        <input id="cfg-readonly" type="checkbox" /> Read-Only Google Drive Scope
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;cursor:pointer">
+        <input id="cfg-sync-rclone" type="checkbox" checked /> Auto-Sync OAuth Token to Host <code>rclone-gdrive</code>
+      </label>
+    </div>
+
+    <div class="gc-row">
+      <button class="primary sm" type="button" onclick="saveConfig()">SAVE OAUTH CONFIG</button>
+      <button class="sm ghost" type="button" onclick="startGoogleOAuth()">AUTHORIZE GOOGLE ↗</button>
+      <button class="danger sm" type="button" onclick="disconnectGoogle()" style="margin-left:auto">DISCONNECT ACCOUNT</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--border);width:100%" />
+
+    <div class="gc-field">
+      <label>Manual Fallback: Paste Final Redirect URL or Authorization Code (for Phone / LAN Desktop-Client OAuth)</label>
+      <div class="gc-row">
+        <input id="cfg-manual-code" type="text" style="flex:1" placeholder="http://127.0.0.1:8100/api/google/oauth/callback?state=...&code=4/0A..." />
+        <button class="primary sm" type="button" onclick="submitManualCode()">EXCHANGE CODE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO / IMAGE LIGHTBOX MODAL -->
+<div class="gc-modal" id="lb-modal" onclick="if(event.target===this)closeLightbox()">
+  <div class="gc-lightbox-box">
+    <div class="gc-modal-head" style="padding:10px 14px">
+      <h2 id="lb-title">MEDIA PREVIEW</h2>
+      <button class="sm ghost" type="button" onclick="closeLightbox()">✕ CLOSE</button>
+    </div>
+    <div class="gc-lb-stage">
+      <button class="gc-lb-nav prev" type="button" onclick="stepLightbox(-1)">◀</button>
+      <img id="lb-img" alt="Preview" style="display:none" />
+      <video id="lb-vid" controls style="display:none"></video>
+      <button class="gc-lb-nav next" type="button" onclick="stepLightbox(1)">▶</button>
+    </div>
+    <div class="gc-lb-foot">
+      <div style="font-size:0.74rem;color:var(--muted)" id="lb-meta">--</div>
+      <div class="gc-row">
+        <button class="sm primary" type="button" id="lb-studio-btn" onclick="lightboxSendToStudio()">★ SEND TO STUDIO REF</button>
+        <button class="sm ghost" type="button" onclick="lightboxPullLocal()">↓ PULL TO HOST</button>
+        <a id="lb-dl-link" class="sm ghost" href="#" download style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;color:var(--accent)">DOWNLOAD</a>
+        <a id="lb-web-link" class="sm ghost" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;border:1px solid var(--border);padding:5px 10px;color:var(--accent)">OPEN IN GOOGLE ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gc-toast" id="gc-toast"></div>
+
+<script src="/static/mainframe.js"></script>
+<script>
+const STATE = {
+  status: null,
+  activeTab: 'drive',
+  driveFolder: 'root',
+  driveNextToken: '',
+  driveEntries: [],
+  photos: [],
+  photosNextToken: '',
+  photosSource: 'auto',
+  pickerPollTimer: null,
+  lbIndex: -1,
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg, isErr = false) {
+  const el = document.getElementById('gc-toast');
+  el.textContent = msg;
+  el.className = 'gc-toast show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+function fmtBytes(b) {
+  const n = Number(b || 0);
+  if (!n) return '--';
+  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0, v = n;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return (v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)) + ' ' + u[i];
+}
+
+function fmtDate(s) {
+  if (!s) return '--';
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? String(s).slice(0, 16) : d.toLocaleString();
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const txt = await res.text();
+  let data = {};
+  try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = { ok: false, error: txt }; }
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error || ('HTTP ' + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function switchTab(tab) {
+  STATE.activeTab = tab;
+  document.querySelectorAll('.gc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.gc-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
+  if (tab === 'drive' && STATE.status?.connected && !STATE.driveEntries.length) loadDrive(STATE.driveFolder);
+  if (tab === 'photos' && STATE.status?.connected && !STATE.photos.length) loadPhotos(false);
+  if (tab === 'sync') loadLocalSync();
+}
+
+async function refreshStatus() {
+  try {
+    const st = await api('/api/google/status?probe=1');
+    STATE.status = st;
+    renderStatus(st);
+    return st;
+  } catch (e) {
+    toast('Status error: ' + e.message, true);
+    return null;
+  }
+}
+
+function renderStatus(st) {
+  const dotG = document.getElementById('dot-google');
+  const txtG = document.getElementById('txt-google');
+  const dotC = document.getElementById('dot-client');
+  const txtC = document.getElementById('txt-client');
+  const dotR = document.getElementById('dot-rclone');
+  const txtR = document.getElementById('txt-rclone');
+  const chipS = document.getElementById('chip-scopes');
+  const banner = document.getElementById('auth-banner');
+  const btnConn = document.getElementById('btn-connect');
+
+  if (st.connected) {
+    dotG.className = 'gc-dot ok';
+    txtG.textContent = 'GOOGLE: ' + (st.email || 'CONNECTED');
+    btnConn.textContent = 'RE-AUTHORIZE GOOGLE';
+    banner.style.display = 'none';
+  } else {
+    dotG.className = 'gc-dot ' + (st.state === 'error' ? 'err' : 'warn');
+    txtG.textContent = 'GOOGLE: ' + String(st.state || 'DISCONNECTED').toUpperCase();
+    btnConn.textContent = 'CONNECT GOOGLE OAUTH';
+    banner.style.display = 'flex';
+    document.getElementById('auth-banner-title').textContent =
+      st.client_configured ? 'GOOGLE OAUTH READY — ONE-CLICK AUTHORIZATION' : 'CONFIGURE GOOGLE OAUTH CLIENT';
+    document.getElementById('auth-banner-msg').textContent = st.message || '';
+  }
+
+  dotC.className = 'gc-dot ' + (st.client_configured ? 'ok' : 'err');
+  txtC.textContent = st.client_configured
+    ? ('CLIENT: ' + st.client_source + ' (' + st.client_id_masked + ')')
+    : 'CLIENT: UNCONFIGURED';
+
+  const rc = st.rclone || {};
+  dotR.className = 'gc-dot ' + (rc.is_mounted ? 'ok' : (rc.service_state === 'active' ? 'warn' : 'err'));
+  txtR.textContent = 'RCLONE: ' + (rc.is_mounted ? 'MOUNTED' : String(rc.service_state || 'DOWN').toUpperCase());
+
+  if (st.connected) {
+    const flags = [];
+    if (st.drive_scope) flags.push('DRIVE');
+    if (st.photos_picker_scope) flags.push('PICKER');
+    if (st.photos_library_scope) flags.push('PHOTOS-LIB');
+    chipS.style.display = 'inline-flex';
+    chipS.textContent = 'SCOPES: ' + (flags.join(' + ') || 'BASIC');
+  } else {
+    chipS.style.display = 'none';
+  }
+
+  const qw = document.getElementById('quota-wrap');
+  if (st.quota && st.quota.total_bytes > 0) {
+    qw.style.display = 'flex';
+    const pct = Math.min(100, Math.round((st.quota.used_bytes / st.quota.total_bytes) * 100));
+    document.getElementById('quota-txt').textContent =
+      'STORAGE: ' + fmtBytes(st.quota.used_bytes) + ' / ' + fmtBytes(st.quota.total_bytes) + ' (' + pct + '%)';
+    document.getElementById('quota-fill').style.width = pct + '%';
+  } else {
+    qw.style.display = 'none';
+  }
+
+  document.getElementById('cfg-readonly').checked = Boolean(st.readonly);
+  document.getElementById('cfg-sync-rclone').checked = Boolean(st.sync_rclone);
+  document.getElementById('cfg-detected-info').textContent = st.client_configured
+    ? ('Active OAuth Client: ' + st.client_id_masked + ' (source: ' + st.client_source + ')')
+    : 'No Google OAuth Client configured yet.';
+}
+
+async function refreshAll() {
+  const st = await refreshStatus();
+  if (st && st.connected) {
+    if (STATE.activeTab === 'drive') await loadDrive(STATE.driveFolder, false);
+    else if (STATE.activeTab === 'photos') { await loadAlbums(); await loadPhotos(false); }
+    else await loadLocalSync();
+  } else {
+    renderDisconnectedViews();
+    await loadLocalSync();
+  }
+}
+
+function renderDisconnectedViews() {
+  document.getElementById('drive-tbody').innerHTML =
+    '<tr><td colspan="5" style="color:var(--muted)">Authorize Google OAuth above to browse, search, upload, and export Google Drive files.</td></tr>';
+  document.getElementById('photos-grid').innerHTML =
+    '<div class="item">Authorize Google OAuth above to browse Google Photos (Picker &amp; Library) and Google Drive images/videos.</div>';
+}
+
+// ==================== OAUTH ====================
+
+function openConfigModal() {
+  document.getElementById('cfg-modal').classList.add('open');
+}
+function closeConfigModal() {
+  document.getElementById('cfg-modal').classList.remove('open');
+}
+
+async function saveConfig() {
+  const payload = {
+    client_json: document.getElementById('cfg-json').value.trim(),
+    client_id: document.getElementById('cfg-cid').value.trim(),
+    client_secret: document.getElementById('cfg-csec').value.trim(),
+    readonly: document.getElementById('cfg-readonly').checked,
+    sync_rclone: document.getElementById('cfg-sync-rclone').checked,
+  };
+  try {
+    const st = await api('/api/google/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    STATE.status = st;
+    renderStatus(st);
+    document.getElementById('cfg-json').value = '';
+    document.getElementById('cfg-csec').value = '';
+    toast('Google OAuth configuration saved.');
+  } catch (e) {
+    toast('Config failed: ' + e.message, true);
+  }
+}
+
+async function useRcloneClient() {
+  try {
+    const st = await api('/api/google/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ use_rclone_client: true }),
+    });
+    STATE.status = st;
+    renderStatus(st);
+    toast('Switched to host rclone [gdrive] OAuth client.');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function startGoogleOAuth() {
+  const mode = document.getElementById('cfg-redirect-mode').value;
+  let redirect_uri = '';
+  if (mode === 'loopback') redirect_uri = 'http://127.0.0.1:8100/api/google/oauth/callback';
+  else if (mode === 'origin') redirect_uri = window.location.origin + '/api/google/oauth/callback';
+  try {
+    const res = await api('/api/google/oauth/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ redirect_uri }),
+    });
+    const w = window.open(res.auth_url, 'aios_google_oauth', 'width=560,height=720');
+    if (!w) {
+      toast('Popup blocked — opening in current tab.');
+      window.location.href = res.auth_url;
+      return;
+    }
+    toast('Google OAuth opened. Complete sign-in in the popup window.');
+  } catch (e) {
+    toast(e.message, true);
+    if (e.data?.code === 'missing_oauth_client') openConfigModal();
+  }
+}
+
+async function submitManualCode() {
+  const code = document.getElementById('cfg-manual-code').value.trim();
+  if (!code) { toast('Paste the redirect URL or authorization code first.', true); return; }
+  try {
+    const st = await api('/api/google/oauth/exchange', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    STATE.status = st;
+    renderStatus(st);
+    document.getElementById('cfg-manual-code').value = '';
+    closeConfigModal();
+    toast('Google account authorized!');
+    refreshAll();
+  } catch (e) {
+    toast('Exchange failed: ' + e.message, true);
+  }
+}
+
+async function disconnectGoogle() {
+  if (!confirm('Disconnect Google Drive & Photos OAuth tokens from MU-TH-UR 6000?')) return;
+  try {
+    const st = await api('/api/google/oauth/disconnect', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+    STATE.status = st;
+    STATE.driveEntries = [];
+    STATE.photos = [];
+    renderStatus(st);
+    renderDisconnectedViews();
+    closeConfigModal();
+    toast('Google account disconnected.');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'aios-google-oauth') {
+    if (ev.data.ok) {
+      toast('Google Drive & Photos connected (' + (ev.data.email || 'OK') + ')');
+      closeConfigModal();
+      refreshAll();
+    } else {
+      toast('Google OAuth error: ' + (ev.data.detail || 'failed'), true);
+    }
+  }
+});
+
+// ==================== GOOGLE DRIVE ====================
+
+async function loadDrive(folderId = 'root', append = false) {
+  STATE.driveFolder = folderId || 'root';
+  const q = document.getElementById('drive-search').value.trim();
+  const kind = document.getElementById('drive-kind').value;
+  const params = new URLSearchParams({ folder_id: STATE.driveFolder, q, kind, limit: '100' });
+  if (append && STATE.driveNextToken) params.set('page_token', STATE.driveNextToken);
+  if (!append) {
+    document.getElementById('drive-tbody').innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Querying Google Drive...</td></tr>';
+  }
+  try {
+    const res = await api('/api/google/drive/files?' + params.toString());
+    STATE.driveNextToken = res.next_page_token || '';
+    STATE.driveEntries = append ? STATE.driveEntries.concat(res.entries || []) : (res.entries || []);
+    renderBreadcrumbs(res.breadcrumbs || [{ id: 'root', name: 'My Drive' }]);
+    renderDriveTable();
+    document.getElementById('drive-more-btn').style.display = STATE.driveNextToken ? 'inline-block' : 'none';
+  } catch (e) {
+    document.getElementById('drive-tbody').innerHTML =
+      '<tr><td colspan="5" style="color:#ff8080">' + esc(e.message) + '</td></tr>';
+  }
+}
+
+function renderBreadcrumbs(crumbs) {
+  const wrap = document.getElementById('drive-crumbs');
+  wrap.innerHTML = crumbs.map((c, idx) => {
+    const sep = idx ? '<span class="gc-crumb-sep">/</span>' : '';
+    return sep + '<button class="gc-crumb" type="button" onclick="document.getElementById(\'drive-search\').value=\'\';loadDrive(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>';
+  }).join('');
+}
+
+function typeLabel(entry) {
+  if (entry.is_dir) return 'FOLDER';
+  if (entry.mime_type === 'application/vnd.google-apps.document') return 'G-DOC';
+  if (entry.mime_type === 'application/vnd.google-apps.spreadsheet') return 'G-SHEET';
+  if (entry.mime_type === 'application/vnd.google-apps.presentation') return 'G-SLIDES';
+  if (entry.is_image) return 'IMAGE';
+  if (entry.is_video) return 'VIDEO';
+  return (entry.mime_type || 'FILE').split('/').pop().slice(0, 14).toUpperCase();
+}
+
+function renderDriveTable() {
+  const tb = document.getElementById('drive-tbody');
+  document.getElementById('drive-count').textContent = STATE.driveEntries.length + ' ITEMS';
+  if (!STATE.driveEntries.length) {
+    tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Folder is empty or no matches found.</td></tr>';
+    return;
+  }
+  tb.innerHTML = STATE.driveEntries.map((f, i) => {
+    const icon = f.is_dir ? '▸ [DIR]' : (f.is_image ? '◈' : (f.is_video ? '▶' : '·'));
+    const dlUrl = '/api/google/drive/download?file_id=' + encodeURIComponent(f.id) + '&filename=' + encodeURIComponent(f.name);
+    const openAction = f.is_dir
+      ? "loadDrive('" + esc(f.id) + "')"
+      : (f.is_media ? 'openDriveLightbox(' + i + ')' : "window.open('" + esc(f.web_url || dlUrl) + "','_blank','noopener')");
+    return '<tr>' +
+      '<td><div class="gc-name-cell" onclick="' + openAction + '"><span>' + icon + '</span><span>' + esc(f.name) + '</span></div></td>' +
+      '<td><span class="gc-badge">' + esc(typeLabel(f)) + '</span></td>' +
+      '<td>' + (f.is_dir ? '--' : fmtBytes(f.size)) + '</td>' +
+      '<td>' + esc(fmtDate(f.modified_time)) + '</td>' +
+      '<td><div class="gc-actions">' +
+        (f.is_dir
+          ? '<button class="sm ghost" type="button" onclick="loadDrive(\'' + esc(f.id) + '\')">OPEN</button>'
+          : '<a class="sm ghost" href="' + dlUrl + '" style="text-decoration:none;border:1px solid var(--border);padding:3px 7px;font-size:0.7rem;color:var(--accent)">DL</a>' +
+            '<button class="sm ghost" type="button" onclick="pullDriveFile(' + i + ')">PULL</button>' +
+            (f.is_image ? '<button class="sm primary" type="button" onclick="driveToStudio(' + i + ')">★ STUDIO</button>' : '')
+        ) +
+        (f.web_url ? '<a class="sm ghost" href="' + esc(f.web_url) + '" target="_blank" rel="noopener" style="text-decoration:none;border:1px solid var(--border);padding:3px 7px;font-size:0.7rem;color:var(--muted)">↗</a>' : '') +
+        '<button class="sm danger" type="button" onclick="trashDriveFile(\'' + esc(f.id) + '\',\'' + esc(f.name) + '\')">TRASH</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+async function promptNewFolder() {
+  const name = prompt('New Google Drive folder name:');
+  if (!name || !name.trim()) return;
+  try {
+    await api('/api/google/drive/folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parent_id: STATE.driveFolder, name: name.trim() }),
+    });
+    toast('Created folder: ' + name.trim());
+    loadDrive(STATE.driveFolder, false);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function handleFileUpload(fileList) {
+  if (!fileList || !fileList.length) return;
+  for (const file of Array.from(fileList)) {
+    toast('Uploading ' + file.name + '...');
+    try {
+      const b64 = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(String(rd.result || ''));
+        rd.onerror = () => reject(new Error('File read failed'));
+        rd.readAsDataURL(file);
+      });
+      await api('/api/google/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          parent_id: STATE.driveFolder,
+          filename: file.name,
+          mime_type: file.type || '',
+          data_b64: b64,
+        }),
+      });
+      toast('Uploaded to Google Drive: ' + file.name);
+    } catch (e) {
+      toast('Upload failed (' + file.name + '): ' + e.message, true);
+    }
+  }
+  document.getElementById('drive-file-in').value = '';
+  loadDrive(STATE.driveFolder, false);
+}
+
+async function promptPushLocal() {
+  const p = prompt('Enter full local host file path to upload into current Drive folder:', '/mnt/nvme-fast/cloud-stack/google-sync/');
+  if (!p || !p.trim()) return;
+  try {
+    const r = await api('/api/google/drive/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parent_id: STATE.driveFolder, local_path: p.trim() }),
+    });
+    toast('Pushed to Google Drive: ' + r.name);
+    loadDrive(STATE.driveFolder, false);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function pullDriveFile(idx) {
+  const f = STATE.driveEntries[idx];
+  if (!f) return;
+  toast('Pulling ' + f.name + ' to host...');
+  try {
+    const r = await api('/api/google/pull', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: f.id, filename: f.name }),
+    });
+    toast('Saved locally: ' + r.local_path);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function driveToStudio(idx) {
+  const f = STATE.driveEntries[idx];
+  if (!f) return;
+  toast('Importing ' + f.name + ' into Companion Studio Ref Vault...');
+  try {
+    await api('/api/google/to_studio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: f.id, filename: f.name }),
+    });
+    toast('Imported to Companion Studio Ref Vault: ' + f.name);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function trashDriveFile(id, name) {
+  if (!confirm('Move "' + name + '" to Google Drive Trash?')) return;
+  try {
+    await api('/api/google/drive/file?file_id=' + encodeURIComponent(id), { method: 'DELETE' });
+    toast('Moved to Google Drive Trash: ' + name);
+    loadDrive(STATE.driveFolder, false);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+// Drag & Drop
+const dz = document.getElementById('drive-dropzone');
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+dz.addEventListener('drop', e => handleFileUpload(e.dataTransfer.files));
+
+// ==================== GOOGLE PHOTOS ====================
+
+function onPhotoSourceChange() {
+  const src = document.getElementById('photos-source').value;
+  document.getElementById('photos-album').style.display = (src === 'library' || src === 'auto') ? 'inline-block' : 'none';
+  loadPhotos(false);
+}
+
+async function loadAlbums() {
+  const sel = document.getElementById('photos-album');
+  try {
+    const res = await api('/api/google/photos/albums');
+    const albums = res.albums || [];
+    if (albums.length) {
+      sel.innerHTML = '<option value="">ALL ALBUMS (' + albums.length + ')</option>' +
+        albums.map(a => '<option value="' + esc(a.id) + '">' + esc(a.title) + ' (' + a.item_count + ')</option>').join('');
+      sel.style.display = 'inline-block';
+    } else {
+      sel.style.display = 'none';
+    }
+  } catch (_) {
+    sel.style.display = 'none';
+  }
+}
+
+async function loadPhotos(append = false) {
+  const source = document.getElementById('photos-source').value;
+  const album_id = document.getElementById('photos-album').value || '';
+  const q = document.getElementById('photos-search').value.trim();
+  const params = new URLSearchParams({ source, album_id, q, limit: '60' });
+  if (append && STATE.photosNextToken) params.set('page_token', STATE.photosNextToken);
+  if (!append) {
+    document.getElementById('photos-grid').innerHTML = '<div class="item">Loading photos...</div>';
+  }
+  try {
+    const res = await api('/api/google/photos?' + params.toString());
+    STATE.photosNextToken = res.next_page_token || '';
+    STATE.photos = append ? STATE.photos.concat(res.photos || []) : (res.photos || []);
+    STATE.photosSource = res.source || source;
+    const noteEl = document.getElementById('photos-note');
+    if (res.note) {
+      noteEl.style.display = 'flex';
+      document.getElementById('photos-note-text').textContent = res.note;
+    } else {
+      noteEl.style.display = 'none';
+    }
+    renderPhotosGrid();
+    document.getElementById('photos-more-btn').style.display = STATE.photosNextToken ? 'inline-block' : 'none';
+  } catch (e) {
+    document.getElementById('photos-grid').innerHTML = '<div class="item" style="color:#ff8080">' + esc(e.message) + '</div>';
+  }
+}
+
+function photoProxyUrl(p, full = false) {
+  if (p.source === 'drive_media') {
+    if (full) return '/api/google/drive/download?inline=1&file_id=' + encodeURIComponent(p.id) + '&filename=' + encodeURIComponent(p.filename || 'media');
+    if (p.thumb_url) return '/api/google/media/proxy?file_id=' + encodeURIComponent(p.id) + '&url=' + encodeURIComponent(p.thumb_url);
+    return '/api/google/media/proxy?file_id=' + encodeURIComponent(p.id);
+  }
+  const u = full ? (p.media_url || p.thumb_url) : (p.thumb_url || p.media_url);
+  return '/api/google/media/proxy?url=' + encodeURIComponent(u || '');
+}
+
+function renderPhotosGrid() {
+  const grid = document.getElementById('photos-grid');
+  if (!STATE.photos.length) {
+    grid.innerHTML = '<div class="item">No photos found in this view. Click "+ PICK FROM GOOGLE PHOTOS" or switch source to DRIVE MEDIA.</div>';
+    return;
+  }
+  grid.innerHTML = STATE.photos.map((p, idx) => {
+    const src = photoProxyUrl(p, false);
+    const tag = p.is_video ? 'VIDEO' : (p.source === 'photos_picker' ? 'PICKER' : (p.source === 'google_photos' ? 'PHOTOS' : 'DRIVE'));
+    return '<div class="gc-photo-card" onclick="openLightbox(' + idx + ')">' +
+      '<div class="gc-photo-thumb">' +
+        '<img loading="lazy" src="' + src + '" alt="' + esc(p.filename) + '" />' +
+        '<span class="gc-photo-tag">' + tag + '</span>' +
+      '</div>' +
+      '<div class="gc-photo-meta">' +
+        '<div class="gc-photo-name" title="' + esc(p.filename) + '">' + esc(p.filename) + '</div>' +
+        '<div class="gc-photo-sub"><span>' + (p.width && p.height ? (p.width + '×' + p.height) : fmtBytes(p.size)) + '</span><span>' + esc((p.creation_time || '').slice(0, 10)) + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function startPhotosPicker() {
+  try {
+    const sess = await api('/api/google/photos/picker/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+    if (!sess.picker_uri || !sess.session_id) throw new Error('Invalid Picker session response');
+    window.open(sess.picker_uri, 'aios_google_photos_picker', 'width=980,height=760');
+    document.getElementById('photos-note').style.display = 'flex';
+    document.getElementById('picker-poll-status').textContent = 'WAITING FOR GOOGLE PHOTOS SELECTION...';
+    toast('Google Photos Picker opened. Select photos & click Done.');
+    pollPicker(sess.session_id, 0);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function pollPicker(sessionId, attempt) {
+  clearTimeout(STATE.pickerPollTimer);
+  if (attempt > 120) {
+    document.getElementById('picker-poll-status').textContent = 'PICKER TIMED OUT';
+    return;
+  }
+  STATE.pickerPollTimer = setTimeout(async () => {
+    try {
+      const res = await api('/api/google/photos/picker/poll?session_id=' + encodeURIComponent(sessionId));
+      if (res.ready) {
+        document.getElementById('picker-poll-status').textContent = 'IMPORTED ' + (res.added || 0) + ' ITEM(S)';
+        document.getElementById('photos-source').value = 'picker';
+        STATE.photos = res.photos || [];
+        renderPhotosGrid();
+        toast('Imported ' + (res.added || 0) + ' item(s) from Google Photos!');
+      } else {
+        pollPicker(sessionId, attempt + 1);
+      }
+    } catch (e) {
+      document.getElementById('picker-poll-status').textContent = 'POLL ERROR';
+      toast('Picker poll error: ' + e.message, true);
+    }
+  }, 2500);
+}
+
+async function clearPickedPhotos() {
+  if (!confirm('Clear locally cached Google Photos Picker items?')) return;
+  await api('/api/google/photos/picker/clear', { method: 'DELETE' });
+  toast('Cleared picked photos cache.');
+  if (document.getElementById('photos-source').value === 'picker') loadPhotos(false);
+}
+
+// ==================== LIGHTBOX ====================
+
+function openDriveLightbox(entryIdx) {
+  const mediaList = STATE.driveEntries.filter(f => f.is_media).map(f => ({
+    id: f.id, filename: f.name, mime_type: f.mime_type, size: f.size, is_video: f.is_video,
+    creation_time: f.modified_time, thumb_url: f.thumb_url, media_url: '', web_url: f.web_url, source: 'drive_media',
+  }));
+  const target = STATE.driveEntries[entryIdx];
+  const idx = mediaList.findIndex(x => x.id === target.id);
+  STATE.photos = mediaList;
+  openLightbox(Math.max(0, idx));
+}
+
+function openLightbox(idx) {
+  if (!STATE.photos.length) return;
+  STATE.lbIndex = (idx + STATE.photos.length) % STATE.photos.length;
+  const p = STATE.photos[STATE.lbIndex];
+  const img = document.getElementById('lb-img');
+  const vid = document.getElementById('lb-vid');
+  const fullUrl = photoProxyUrl(p, true);
+
+  document.getElementById('lb-title').textContent = (STATE.lbIndex + 1) + '/' + STATE.photos.length + ' · ' + (p.filename || 'MEDIA');
+  const bits = [p.source.toUpperCase()];
+  if (p.width && p.height) bits.push(p.width + '×' + p.height);
+  if (p.camera) bits.push(p.camera);
+  if (p.creation_time) bits.push(fmtDate(p.creation_time));
+  document.getElementById('lb-meta').textContent = bits.join(' · ');
+
+  if (p.is_video) {
+    img.style.display = 'none';
+    vid.style.display = 'block';
+    vid.src = fullUrl;
+  } else {
+    vid.pause();
+    vid.style.display = 'none';
+    img.style.display = 'block';
+    img.src = fullUrl;
+  }
+
+  document.getElementById('lb-studio-btn').style.display = p.is_video ? 'none' : 'inline-block';
+  const dlLink = document.getElementById('lb-dl-link');
+  dlLink.href = p.source === 'drive_media'
+    ? ('/api/google/drive/download?file_id=' + encodeURIComponent(p.id) + '&filename=' + encodeURIComponent(p.filename))
+    : ('/api/google/drive/download?media_url=' + encodeURIComponent(p.media_url || p.thumb_url || '') + '&filename=' + encodeURIComponent(p.filename));
+  const webLink = document.getElementById('lb-web-link');
+  if (p.web_url) { webLink.href = p.web_url; webLink.style.display = 'inline-block'; }
+  else webLink.style.display = 'none';
+
+  document.getElementById('lb-modal').classList.add('open');
+}
+
+function closeLightbox() {
+  const vid = document.getElementById('lb-vid');
+  vid.pause();
+  vid.removeAttribute('src');
+  document.getElementById('lb-modal').classList.remove('open');
+}
+
+function stepLightbox(delta) {
+  if (STATE.lbIndex < 0 || !STATE.photos.length) return;
+  openLightbox(STATE.lbIndex + delta);
+}
+
+async function lightboxPullLocal() {
+  const p = STATE.photos[STATE.lbIndex];
+  if (!p) return;
+  toast('Pulling ' + p.filename + ' to host...');
+  try {
+    const payload = p.source === 'drive_media'
+      ? { file_id: p.id, filename: p.filename }
+      : { media_url: p.media_url || p.thumb_url, filename: p.filename };
+    const r = await api('/api/google/pull', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload),
+    });
+    toast('Saved locally: ' + r.local_path);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function lightboxSendToStudio() {
+  const p = STATE.photos[STATE.lbIndex];
+  if (!p) return;
+  toast('Importing ' + p.filename + ' to Companion Studio Ref Vault...');
+  try {
+    const payload = p.source === 'drive_media'
+      ? { file_id: p.id, filename: p.filename }
+      : { media_url: p.media_url || p.thumb_url, filename: p.filename };
+    await api('/api/google/to_studio', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload),
+    });
+    toast('Imported to Companion Studio Ref Vault: ' + p.filename);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lb-modal').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') stepLightbox(-1);
+  else if (e.key === 'ArrowRight') stepLightbox(1);
+});
+
+// ==================== LOCAL SYNC & RCLONE ====================
+
+async function loadLocalSync() {
+  try {
+    const res = await api('/api/google/local_sync');
+    const rc = res.rclone || {};
+    document.getElementById('sync-meta').textContent =
+      'SYNC CACHE: ' + res.sync_dir + '  ·  RCLONE MOUNT: ' + (rc.mount_dir || '--') + ' [' + (rc.is_mounted ? 'MOUNTED' : (rc.service_state || 'DOWN')) + ']';
+    const tb = document.getElementById('sync-tbody');
+    const files = res.files || [];
+    if (!files.length) {
+      tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">No files pulled to local sync cache yet. Use PULL on any Drive file or Google Photo.</td></tr>';
+      return;
+    }
+    tb.innerHTML = files.map(f => {
+      const url = '/api/google/local_sync/file?name=' + encodeURIComponent(f.name);
+      return '<tr>' +
+        '<td><a href="' + url + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">' + esc(f.name) + '</a></td>' +
+        '<td>' + fmtBytes(f.size) + '</td>' +
+        '<td>' + esc(fmtDate(f.modified_time)) + '</td>' +
+        '<td><a class="sm ghost" href="' + url + '" download style="text-decoration:none;border:1px solid var(--border);padding:3px 8px;font-size:0.7rem;color:var(--accent)">DOWNLOAD</a></td>' +
+      '</tr>';
+    }).join('');
+  } catch (e) {
+    toast('Local sync list failed: ' + e.message, true);
+  }
+}
+
+async function syncTokenToRclone() {
+  try {
+    const r = await api('/api/google/rclone/sync', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ restart: true }),
+    });
+    toast('rclone token synced! Mount state: ' + (r.rclone?.is_mounted ? 'MOUNTED' : r.rclone?.service_state));
+    refreshStatus();
+    loadLocalSync();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+refreshAll();
+</script>
+</body>
+</html>

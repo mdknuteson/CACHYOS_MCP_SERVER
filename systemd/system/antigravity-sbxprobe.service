@@ -1,0 +1,19 @@
+[Unit]
+Description=AI_OS G4 sandbox probe (system unit, hardened)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/home/arkan/antigravity-web-console
+ExecStart=/mnt/sas3008/AI_OS/sbxprobe/probe.sh
+NoNewPrivileges=no
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/arkan/antigravity-web-console /home/arkan/.config/antigravity-web-console /mnt/sas3008/AI_OS /home/mknuteson/AI_OS /run/sudo
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryMax=4G
+TasksMax=512

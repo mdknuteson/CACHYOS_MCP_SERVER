@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh AI_OS SQLite System Knowledge Database
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aios-refresh
+Nice=15
+IOSchedulingClass=idle

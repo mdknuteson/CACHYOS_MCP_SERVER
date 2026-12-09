@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pico 2 W Wireless Bridge</title>
+    <meta name="description" content="Wireless programming and management dashboard for Raspberry Pi Pico 2 W.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(17, 24, 39, 0.6);
+            --card-border: rgba(255, 255, 255, 0.07);
+            --primary: #06b6d4;
+            --primary-glow: rgba(6, 182, 212, 0.15);
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        header {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto 24px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-section h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-section p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 6px 12px;
+            border-radius: 9999px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        button {
+            font-family: var(--font-family);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: #22d3ee;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .btn-danger:hover {
+            background: var(--error);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: 280px 1fr;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .content-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Telemetry Items */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* File Explorer */
+        .explorer-card {
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .explorer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .explorer-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 8px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .file-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .file-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .file-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .file-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .action-icon-btn {
+            background: transparent;
+            border: none;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+        }
+
+        .action-icon-btn.btn-delete-item:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        /* Upload Dropzone */
+        .dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .dropzone-icon {
+            font-size: 32px;
+            color: var(--primary);
+        }
+
+        .dropzone-text h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .dropzone-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .upload-options {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .upload-options label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .upload-options input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .uploading-list {
+            margin-top: 12px;
+        }
+
+        .upload-progress-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .upload-progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        /* Overlay / Modals */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(6, 182, 212, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .toast {
+            background: rgba(17, 24, 39, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-main);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.92); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <h1 id="bridge-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)"><rect width="18" height="12" x="3" y="4" rx="2" ry="2"/><line x1="6" x2="6" y1="20" y2="16"/><line x1="18" x2="18" y1="20" y2="16"/><line x1="12" x2="12" y1="20" y2="16"/></svg>
+                Pico 2 W Bridge
+            </h1>
+            <p>Wireless OTA Programmer & Dashboard</p>
+        </div>
+        <div class="header-actions">
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span id="conn-status">Connected</span>
+            </div>
+            <button class="btn-danger" id="reboot-btn" onclick="confirmReboot()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Reboot Device
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Column: Device Health Stats -->
+        <div class="sidebar">
+            <div class="card">
+                <div class="card-title">Telemetry</div>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span>CPU Temp</span>
+                            <span>°C</span>
+                        </div>
+                        <div class="stat-value" id="val-cpu-temp">--.-</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span>WiFi Strength</span>
+                            <span id="wifi-rssi-label">RSSI</span>
+                        </div>
+                        <div class="stat-value" id="val-rssi">--</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span>Heap RAM</span>
+                            <span id="ram-pct">--%</span>
+                        </div>
+                        <div class="stat-value" id="val-ram">-- / --</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="pb-ram"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span>Flash Disk</span>
+                            <span id="disk-pct">--%</span>
+                        </div>
+                        <div class="stat-value" id="val-disk">-- / --</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="pb-disk"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header">
+                            <span>Uptime</span>
+                            <span>sec</span>
+                        </div>
+                        <div class="stat-value" id="val-uptime">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Files & Uploads -->
+        <div class="content-panel">
+            <div class="card explorer-card">
+                <div class="explorer-header">
+                    <h2 class="explorer-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        Filesystem Explorer
+                    </h2>
+                    <button class="btn-secondary" onclick="refreshExplorer()" title="Reload Directory">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="file-list" id="file-list-container">
+                    <div style="padding: 20px; text-align: center; color: var(--text-muted)">Loading files...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Wireless Deployment</div>
+                
+                <div class="upload-options">
+                    <label for="dest-path">Target Folder Path:</label>
+                    <input type="text" id="dest-path" value="/" placeholder="e.g. / or /lib">
+                </div>
+
+                <div class="dropzone" id="upload-dropzone" onclick="document.getElementById('file-input').click()">
+                    <div class="dropzone-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    </div>
+                    <div class="dropzone-text">
+                        <h3>Drag & Drop Files Here</h3>
+                        <p>Or click to select files from your computer</p>
+                    </div>
+                    <input type="file" id="file-input" style="display: none" multiple onchange="handleFileSelect(event)">
+                </div>
+
+                <div class="uploading-list" id="upload-progress-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fullscreen Overlay for Rebooting -->
+    <div class="overlay" id="overlay-screen">
+        <div class="spinner"></div>
+        <h2 id="overlay-message">Rebooting Device</h2>
+        <p style="color: var(--text-muted)">Please wait <span id="countdown">6</span> seconds for reconnection...</p>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toast-holder"></div>
+
+    <script>
+        // Global State
+        let statsInterval = null;
+
+        // Auto initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchStatus();
+            refreshExplorer();
+            setupDropzone();
+            // Start background sync
+            statsInterval = setInterval(fetchStatus, 4000);
+        });
+
+        function showToast(message, type = 'success') {
+            const holder = document.getElementById('toast-holder');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            holder.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const data = await response.json();
+                
+                // Update UI elements
+                document.getElementById('val-cpu-temp').innerText = data.cpu_temp.toFixed(1);
+                document.getElementById('val-rssi').innerText = data.wifi_rssi + ' dBm';
+                document.getElementById('val-uptime').innerText = data.uptime;
+                
+                // RAM Gauge
+                const usedRam = data.total_ram - data.free_ram;
+                const ramPercent = Math.round((usedRam / data.total_ram) * 100);
+                document.getElementById('ram-pct').innerText = ramPercent + '%';
+                document.getElementById('pb-ram').style.width = ramPercent + '%';
+                document.getElementById('val-ram').innerText = formatBytes(usedRam) + ' / ' + formatBytes(data.total_ram);
+
+                // Disk Gauge
+                const usedDisk = data.total_disk - data.free_disk;
+                const diskPercent = Math.round((usedDisk / data.total_disk) * 100);
+                document.getElementById('disk-pct').innerText = diskPercent + '%';
+                document.getElementById('pb-disk').style.width = diskPercent + '%';
+                document.getElementById('val-disk').innerText = formatBytes(usedDisk) + ' / ' + formatBytes(data.total_disk);
+
+                // Connectivity Indicators
+                document.getElementById('conn-status').innerText = 'Connected';
+                document.querySelector('.status-badge').style.background = 'rgba(16, 185, 129, 0.1)';
+                document.querySelector('.status-badge').style.color = 'var(--success)';
+                document.querySelector('.status-dot').style.backgroundColor = 'var(--success)';
+                document.querySelector('.status-dot').style.boxShadow = '0 0 8px var(--success)';
+            } catch (err) {
+                console.error("Status Sync Error:", err);
+                document.getElementById('conn-status').innerText = 'Offline';
+                document.querySelector('.status-badge').style.background = 'rgba(239, 68, 68, 0.1)';
+                document.querySelector('.status-badge').style.color = 'var(--error)';
+                document.querySelector('.status-dot').style.backgroundColor = 'var(--error)';
+                document.querySelector('.status-dot').style.boxShadow = '0 0 8px var(--error)';
+            }
+        }
+
+        async function refreshExplorer() {
+            const listContainer = document.getElementById('file-list-container');
+            try {
+                const response = await fetch('/api/files');
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const files = await response.json();
+                renderFileList(files);
+            } catch (err) {
+                listContainer.innerHTML = `<div style="padding:20px; text-align:center; color:var(--error)">Failed to load directory: ${err.message}</div>`;
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function renderFileList(files) {
+            const listContainer = document.getElementById('file-list-container');
+            if (files.length === 0) {
+                listContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted)">No files found on device.</div>';
+                return;
+            }
+
+            // Sort files: directories first, then alphabetically
+            files.sort((a, b) => {
+                if (a.is_dir && !b.is_dir) return -1;
+                if (!a.is_dir && b.is_dir) return 1;
+                return a.path.localeCompare(b.path);
+            });
+
+            listContainer.innerHTML = '';
+            files.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+
+                const fileIcon = file.is_dir ? '📁' : '📄';
+                const fileDisplaySize = file.is_dir ? '' : `<span class="file-size">${formatBytes(file.size)}</span>`;
+
+                item.innerHTML = `
+                    <div class="file-meta">
+                        <span class="file-icon">${fileIcon}</span>
+                        <span class="file-name" title="${file.path}">${file.path}</span>
+                        ${fileDisplaySize}
+                    </div>
+                    <div class="file-actions">
+                        <button class="action-icon-btn btn-delete-item" onclick="confirmDelete('${file.path}')" title="Delete">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        async function confirmDelete(path) {
+            if (confirm(`Are you sure you want to delete ${path}?`)) {
+                try {
+                    const response = await fetch(`/api/delete?path=${encodeURIComponent(path)}`, {
+                        method: 'POST'
+                    });
+                    const msg = await response.text();
+                    if (response.ok) {
+                        showToast(msg, 'success');
+                        refreshExplorer();
+                        fetchStatus();
+                    } else {
+                        throw new Error(msg);
+                    }
+                } catch (err) {
+                    showToast(`Delete failed: ${err.message}`, 'error');
+                }
+            }
+        }
+
+        function confirmReboot() {
+            if (confirm("Reboot the Pico 2 W now? The server will temporarily disconnect.")) {
+                triggerReboot();
+            }
+        }
+
+        async function triggerReboot() {
+            const overlay = document.getElementById('overlay-screen');
+            const countdownEl = document.getElementById('countdown');
+            overlay.style.display = 'flex';
+            
+            try {
+                await fetch('/api/reboot', { method: 'POST' });
+            } catch (err) {
+                // If it fails immediately, the device might already be resetting
+            }
+
+            let seconds = 6;
+            countdownEl.innerText = seconds;
+            
+            const timer = setInterval(() => {
+                seconds--;
+                countdownEl.innerText = seconds;
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    window.location.reload();
+                }
+            }, 1000);
+        }
+
+        // Upload Functions
+        function setupDropzone() {
+            const zone = document.getElementById('upload-dropzone');
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                }, false);
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                uploadFiles(files);
+            });
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            uploadFiles(files);
+        }
+
+        function uploadFiles(files) {
+            if (files.length === 0) return;
+            const targetFolder = document.getElementById('dest-path').value.trim();
+            
+            Array.from(files).forEach(file => {
+                // Create relative destination path
+                let path = targetFolder;
+                if (!path.endsWith('/')) path += '/';
+                path += file.name;
+                
+                performUpload(file, path);
+            });
+        }
+
+        async function performUpload(file, destPath) {
+            const listEl = document.getElementById('upload-progress-list');
+            
+            // Create progress row
+            const item = document.createElement('div');
+            item.className = 'upload-progress-item';
+            item.innerHTML = `
+                <div class="upload-progress-header">
+                    <strong>${destPath}</strong>
+                    <span class="pct">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 0%"></div>
+                </div>
+            `;
+            listEl.appendChild(item);
+            const progressBar = item.querySelector('.progress-bar');
+            const pctText = item.querySelector('.pct');
+
+            try {
+                // Read file as ArrayBuffer
+                const buffer = await file.arrayBuffer();
+                
+                // Use fetch to upload the raw binary bytes
+                // Track progress is not directly possible with standard fetch upload body,
+                // but since these are small microcontroller files, we upload them in one request.
+                // We fake a smooth transition for UI purposes.
+                progressBar.style.width = '30%';
+                pctText.innerText = '30%';
+
+                const response = await fetch(`/api/upload?path=${encodeURIComponent(destPath)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/octet-stream'
+                    },
+                    body: buffer
+                });
+                
+                if (response.ok) {
+                    progressBar.style.width = '100%';
+                    progressBar.style.backgroundColor = 'var(--success)';
+                    pctText.innerText = 'Done';
+                    showToast(`Uploaded /${destPath}`, 'success');
+                    setTimeout(() => item.remove(), 2000);
+                    refreshExplorer();
+                    fetchStatus();
+                } else {
+                    const errMsg = await response.text();
+                    throw new Error(errMsg);
+                }
+            } catch (err) {
+                progressBar.style.width = '100%';
+                progressBar.style.background = 'var(--error)';
+                pctText.innerText = 'Failed';
+                pctText.style.color = 'var(--error)';
+                showToast(`Upload failed for ${file.name}: ${err.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

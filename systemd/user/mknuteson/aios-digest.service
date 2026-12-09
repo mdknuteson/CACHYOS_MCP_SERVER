@@ -1,0 +1,9 @@
+[Unit]
+Description=AI_OS Hourly Continuity Timeline Digest
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_digest.py --hours 1
+Nice=18
+IOSchedulingClass=idle

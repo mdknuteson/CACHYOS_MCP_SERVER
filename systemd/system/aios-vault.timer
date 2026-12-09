@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly AI_OS encrypted restic backup and retention prune
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily 07:00 AI_OS Intelligence Briefing Timer
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+RandomizedDelaySec=120
+Persistent=true
+Unit=aios-briefing.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Auto-attach DisplayLink (evdi / modesetting) output on Xorg startup (LightDM & sessions).
+# Mirrors DP-1 (NanoKVM) at 1920x1080 when present; runs standalone if DisplayLink is sole display.
+set -u
+
+command -v xrandr >/dev/null 2>&1 || exit 0
+
+# Link modesetting (evdi) sink to NVIDIA source if both providers exist
+if xrandr --listproviders 2>/dev/null | grep -q 'name:modesetting'; then
+    if xrandr --listproviders 2>/dev/null | grep -q 'name:NVIDIA-0'; then
+        xrandr --setprovideroutputsource modesetting NVIDIA-0 2>/dev/null || true
+    fi
+fi
+
+# Wait briefly (up to 4s) for DisplayLinkManager to publish connected EVDI output
+DL_OUT=""
+for _ in 1 2 3 4 5 6 7 8; do
+    DL_OUT=$(xrandr --query 2>/dev/null | awk '/^(DVI-I-[0-9]+-[0-9]+|DVI-I-[2-9]) connected/{print $1; exit}')
+    [ -n "$DL_OUT" ] && break
+    sleep 0.5
+done
+
+[ -z "$DL_OUT" ] && exit 0
+
+# Detect primary NVIDIA/NanoKVM output (e.g. DP-1) if connected
+NV_OUT=$(xrandr --query 2>/dev/null | awk '/^(DP-[0-9]+|HDMI-[0-9]+) connected/{print $1; exit}')
+
+if [ -n "$NV_OUT" ] && [ "$NV_OUT" != "$DL_OUT" ]; then
+    # Mirror physical DisplayLink monitor with NanoKVM so both show the same 1080p desktop
+    xrandr --output "$NV_OUT" --mode 1920x1080 --rate 60 2>/dev/null || xrandr --output "$NV_OUT" --auto 2>/dev/null || true
+    xrandr --output "$DL_OUT" --mode 1920x1080 --rate 60 --same-as "$NV_OUT" --primary 2>/dev/null \
+        || xrandr --output "$DL_OUT" --auto --same-as "$NV_OUT" --primary 2>/dev/null || true
+else
+    # Standalone DisplayLink (e.g. GTX 960 in VFIO mode)
+    xrandr --output "$DL_OUT" --auto --primary 2>/dev/null || true
+fi
+
+exit 0

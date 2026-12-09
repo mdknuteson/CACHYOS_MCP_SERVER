@@ -1,0 +1,37 @@
+{
+  "media_root": "/mnt/CLOUD",
+  "stash_library_roots": ["/mnt/CLOUD/GDRIVE/Adult"],
+  "project_root": "/mnt/nvme-fast/scratch/cloud-stack",
+  "fast_root_symlink": "/mnt/nvme-fast/cloud-stack",
+  "stash_mcp_port": 8112,
+  "cloud_chat_port": 8113,
+  "stash_graphql": "http://127.0.0.1:9999/graphql",
+  "stash_api_key_env": "STASH_API_KEY",
+  "router_url": "http://127.0.0.1:8099/v1/chat/completions",
+  "ai_os_dir": "/home/mknuteson/AI_OS",
+  "repositories": {
+    "stash_mcp": "/mnt/nvme-fast/scratch/cloud-stack/stash-mcp",
+    "ai_overhaul": "/mnt/nvme-fast/scratch/cloud-stack/ai-overhaul",
+    "stash_upstream": "/mnt/nvme-fast/scratch/cloud-stack/projects/stash",
+    "ai_overhaul_catalog": "/mnt/nvme-fast/scratch/cloud-stack/projects/AIOverhaul_Plugin_Catalog_Official"
+  },
+  "github": {
+    "stash": "https://github.com/stashapp/stash.git",
+    "ai_overhaul_catalog": "https://github.com/skier233/AIOverhaul_Plugin_Catalog_Official.git",
+    "stash_ai_server": "https://github.com/skier233/Stash-AIServer.git",
+    "ai_overhaul_plugin": "https://github.com/skier233/AI_Overhaul_Plugin.git"
+  },
+  "stash_bare_metal": {
+    "binary": "/mnt/nvme-fast/scratch/cloud-stack/stash-runtime/bin/stash",
+    "config": "/mnt/nvme-fast/scratch/cloud-stack/stash-runtime/config/config.yml",
+    "build_script": "/mnt/nvme-fast/scratch/cloud-stack/scripts/build-stash.sh",
+    "source_rev": "53d3368",
+    "systemd": "aios-stash.service"
+  },
+  "stash_ai_server": {
+    "venv": "/mnt/nvme-fast/scratch/venvs/stash-ai-server",
+    "config_env": "/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend/config.env",
+    "port": 4153,
+    "systemd": "aios-stash-ai-server.service"
+  }
+}

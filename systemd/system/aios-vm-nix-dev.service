@@ -1,0 +1,18 @@
+[Unit]
+Description=AI_OS Nix Managed KVM Compute & Evolution VM (nix-dev, NUMA 1, :8107)
+After=network-online.target aios-bridge.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/home/mknuteson/AI_OS
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_lab.py run nix-dev
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

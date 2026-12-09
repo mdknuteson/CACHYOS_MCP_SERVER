@@ -1,0 +1,25 @@
+[Unit]
+Description=AI_OS On-Demand RDP Gateway VM Proxy (wakes aios-rdp on connect, auto-stops on idle)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/home/mknuteson/AI_OS
+Environment=AIOS_RDP_VM=aios-rdp
+Environment=AIOS_RDP_LISTEN_HOST=::
+Environment=AIOS_RDP_LISTEN_PORT=3389
+Environment=AIOS_RDP_GUEST_FWD_PORT=13389
+Environment=AIOS_RDP_GUEST_HEALTH_PORT=13399
+Environment=AIOS_RDP_STATUS_PORT=13390
+Environment=AIOS_RDP_IDLE_SEC=900
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_rdp_proxy.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=35
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+# Local credentials / operator notes (NEVER commit)
+mandate.md
+.env
+*.env
+*secret*
+!*secret*.example
+token
+creds.txt
+settings.toml
+icloud_session.json
+icloud_cookies/
+google_cloud.json
+google_photos_picked.json
+
+# Runtime databases & state
+*.db
+*.db-wal
+*.db-shm
+*.db.tmp
+console.db*
+cloud_index.db*
+state.md
+changes.log
+
+# Python / build / IDE artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pio/
+node_modules/
+android/**/build/
+*.bak*
+*.restored
+.DS_Store
+Thumbs.db
+
+# Generated bundles / large binary blobs
+BUNDLE.md
+*.uf2
+*.qcow2
+*.iso
+*.img
+archive_stale/
+research/
+rea_data/

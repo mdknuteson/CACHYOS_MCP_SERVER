@@ -1,0 +1,17 @@
+[Unit]
+Description=AI overhaul MCP (127.0.0.1:8114)
+After=network-online.target aios-mcp.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack/ai-overhaul
+ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /mnt/nvme-fast/scratch/cloud-stack/ai-overhaul/overhaul_mcp.py --http --host 127.0.0.1 --port 8114
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=multi-user.target

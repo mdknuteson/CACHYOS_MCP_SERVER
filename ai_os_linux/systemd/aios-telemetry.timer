@@ -1,0 +1,12 @@
+[Unit]
+Description=Sample AI_OS vitals every 5 minutes (reduced churn)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Persistent=true
+Unit=aios-telemetry.service
+
+[Install]
+WantedBy=timers.target

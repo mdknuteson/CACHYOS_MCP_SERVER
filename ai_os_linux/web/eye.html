@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="theme-color" content="#080705" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // EYE &amp; MOBILE SENSING NODE (NOTE 4)</title>
+<style>
+  body { margin: 0; padding: 0; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .top { background: var(--surface); border: 1px solid var(--border); padding: 9px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .brand { font-weight: 800; color: var(--accent); font-size: 0.86rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: minmax(280px, 440px) 1fr; gap: 12px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  #eyeImg { width: 100%; background: #000; border: 1px solid var(--border-hi); aspect-ratio: 3 / 4; object-fit: contain; }
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 7px; }
+  .metric { background: var(--bg-deep); border: 1px solid var(--border); border-left: 2px solid var(--accent); padding: 8px 10px; }
+  .metric .k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .metric .v { font-size: 15px; font-weight: 800; color: var(--text-bright); margin-top: 3px; }
+  .metric .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">SUBSYSTEM // EYE &amp; MOBILE SENSING NODE · NOTE 4</div>
+    <div class="row">
+      <span id="statePill" class="pill">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <img id="eyeImg" src="/api/eye/snap.jpg" alt="AI_OS Eye Live View" />
+      <div class="row">
+        <button style="border-color:var(--green);color:var(--green);" onclick="seeNow()">WHAT DO YOU SEE?</button>
+        <button onclick="eyePost('/api/eye/cam', {id: 0})">REAR 16MP</button>
+        <button onclick="eyePost('/api/eye/cam', {id: 1})">FRONT</button>
+        <button onclick="toggleTorch()">TORCH</button>
+        <button onclick="eyePost('/api/eye/vibrate', {ms: 200})">PING VIBRATE</button>
+      </div>
+      <div class="row">
+        <input id="visionPrompt" type="text" placeholder="Optional vision question (e.g. Read the text in front of you)..." onkeydown="if(event.key==='Enter')seeNow()" />
+        <label style="font-size:12px;color:var(--dim);display:flex;align-items:center;gap:4px;"><input id="visionSpeak" type="checkbox" checked /> Speak</label>
+      </div>
+      <div id="visionBox" style="background:var(--bar);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;line-height:1.45;color:var(--text);min-height:46px;">
+        <span style="color:var(--dim);">Tap "WHAT DO YOU SEE?" to analyze the live Note 4 camera frame with AI Vision.</span>
+      </div>
+      <div class="row">
+        <input id="speakBox" type="text" placeholder="Speak out of Note 4 speaker..." onkeydown="if(event.key==='Enter')speakNow()" />
+        <button onclick="speakNow()">SPEAK</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;color:var(--accent);font-size:14px;">LIVE PHYSICAL SENSORS</div>
+      <div class="sgrid" id="sensorGrid"></div>
+      <div style="font-weight:700;color:var(--accent);font-size:13px;margin-top:4px;">WIRELESS OTA & DEVICE</div>
+      <div id="otaLine" style="font-family:var(--mono);font-size:12px;color:var(--dim);"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let torchState = false;
+let busyImg = false;
+const eyeImg = document.getElementById('eyeImg');
+const statePill = document.getElementById('statePill');
+const sensorGrid = document.getElementById('sensorGrid');
+const otaLine = document.getElementById('otaLine');
+
+function refreshEye() {
+  if (busyImg) return;
+  busyImg = true;
+  const im = new Image();
+  im.onload = () => { eyeImg.src = im.src; busyImg = false; };
+  im.onerror = () => { busyImg = false; };
+  im.src = '/api/eye/snap.jpg?t=' + Date.now();
+}
+
+function tile(k, v, s='') {
+  return `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch('/api/eye/status', { cache: 'no-store' });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'offline');
+    const s = d.sensors || {};
+    const b = d.battery || {};
+    const c = d.camera || {};
+    const n = d.network || {};
+    torchState = !!c.torch;
+    statePill.className = 'pill ok';
+    statePill.textContent = `ONLINE · ${d.model} · ${n.wifi_ip || 'USB'} · ${n.rssi_dbm ?? '--'} dBm`;
+    sensorGrid.innerHTML = [
+      tile('Ambient Light', `${s.light_lux ?? '--'} lux`, `Proximity ${s.proximity_cm ?? '--'} cm`),
+      tile('Barometer', `${s.pressure_hpa ?? '--'} hPa`, `Alt ${s.altitude_m ?? '--'} m`),
+      tile('Compass', `${s.compass_deg ?? '--'}°`, `Mag ${(s.mag || []).join(', ')}`),
+      tile('Accelerometer', (s.accel || ['--']).join(', '), 'm/s² (200 Hz IMU)'),
+      tile('Gyroscope', (s.gyro || ['--']).join(', '), 'rad/s (200 Hz IMU)'),
+      tile('Battery / Power', `${b.level_pct ?? '--'}% · ${(b.temp_c != null && !isNaN(b.temp_c)) ? (Number(b.temp_c) * 9 / 5 + 32).toFixed(1) : '--'}°F`, `${b.voltage_mv ?? '--'} mV · ${b.plugged || '--'}`),
+      tile('UV / Grip / Steps', `UV ${s.uv_index ?? '--'}`, `Grip ${s.grip ?? '--'} · Steps ${s.steps ?? '--'}`),
+      tile('Eye Camera', `CAM ${c.active_id} (${c.facing})`, `Frames ${c.frames ?? 0} · Torch ${c.torch ? 'ON' : 'OFF'}`),
+      tile('IR & Audio', d.has_ir ? 'IR READY' : 'NO IR', `TTS ${d.tts_ready ? 'READY' : 'INIT'} · RAM ${d.ram_avail_mb ?? '--'} MB`),
+    ].join('');
+    otaLine.textContent = `OTA: ADB Wi-Fi ${n.wifi_ip || '192.168.8.229'}:${(d.ota||{}).adb_tcp_port || 5555} · HTTP /api/eye/ota.apk · Android ${d.android} (API ${d.sdk})`;
+  } catch (e) {
+    statePill.className = 'pill err';
+    statePill.textContent = 'EYE OFFLINE';
+  }
+}
+
+async function eyePost(url, body) {
+  await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  setTimeout(refreshStatus, 250);
+  setTimeout(refreshEye, 350);
+}
+function toggleTorch() { eyePost('/api/eye/torch', { on: !torchState }); }
+function speakNow() {
+  const box = document.getElementById('speakBox');
+  const text = box.value.trim();
+  if (!text) return;
+  box.value = '';
+  eyePost('/api/eye/speak', { text });
+}
+async function seeNow() {
+  const vbox = document.getElementById('visionBox');
+  const pbox = document.getElementById('visionPrompt');
+  const speak = document.getElementById('visionSpeak').checked;
+  const prompt = pbox.value.trim();
+  vbox.innerHTML = '<span style="color:var(--accent);">Analyzing live Note 4 frame via AI Vision...</span>';
+  try {
+    const r = await fetch('/api/eye/see', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt || undefined, speak }),
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'vision error');
+    const esc = (s) => String(s || '').replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    vbox.innerHTML = `<div>${esc(d.vision)}</div><div style="font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:5px;">${esc(d.model)} · ${d.latency_ms} ms${d.spoken ? ' · spoken aloud' : ''}</div>`;
+  } catch (e) {
+    vbox.innerHTML = `<span style="color:var(--red);">Vision error: ${e.message}</span>`;
+  }
+}
+
+refreshStatus();
+setInterval(refreshEye, 550);
+setInterval(refreshStatus, 2000);
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // ROLAND KR-177 PIANO BENCH &amp; ACCOMPANIST</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #080c14; color: #e2e8f0; }
+  .piano-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+  .p-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 14px; background: rgba(11, 17, 29, 0.96);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); flex-wrap: wrap;
+  }
+  .p-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .p-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.05em; color: #38bdf8; }
+  .sbtn {
+    background: rgba(24, 34, 54, 0.92); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px; line-height: 1.2;
+  }
+  .sbtn:hover { border-color: #38bdf8; color: #fff; }
+  .sbtn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+  .sbtn.neon { background: rgba(0, 255, 159, 0.16); border-color: rgba(0, 255, 159, 0.55); color: #00ff9f; }
+  .sbtn.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fbbf24; }
+  .sbtn.danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.6); color: #fda4af; }
+
+  .status-strip {
+    display: flex; align-items: center; gap: 10px; padding: 6px 14px;
+    background: rgba(8, 12, 20, 0.96); border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.75rem; color: #94a3b8; overflow-x: auto; white-space: nowrap;
+  }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #64748b; }
+  .dot.ok { background: #00ff9f; box-shadow: 0 0 8px rgba(0, 255, 159, 0.65); }
+  .dot.err { background: #f43f5e; }
+  .chord-badge { font-weight: 800; color: #38bdf8; font-size: 0.86rem; }
+  .mack-chord { font-weight: 800; color: #00ff9f; font-size: 0.86rem; }
+
+  /* Piano Roll + 88-Key Keyboard Stage */
+  .stage-wrap {
+    background: #060911; border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    display: flex; flex-direction: column; user-select: none; -webkit-user-select: none;
+  }
+  #roll-canvas { width: 100%; height: 185px; display: block; background: linear-gradient(180deg, #050810 0%, #0b1120 100%); }
+  .kb-wrap {
+    position: relative; width: 100%; height: 118px; overflow-x: auto; overflow-y: hidden;
+    background: #0a0f1c; border-top: 2px solid rgba(56, 189, 248, 0.35);
+  }
+  .kb-inner { position: relative; height: 100%; min-width: 100%; }
+  .wk {
+    position: absolute; top: 0; height: 100%; box-sizing: border-box;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 88%, #cbd5e1 100%);
+    border-right: 1px solid #475569; border-bottom: 3px solid #94a3b8;
+    border-radius: 0 0 4px 4px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 4px; font-size: 9px; color: #64748b; font-weight: 700;
+  }
+  .bk {
+    position: absolute; top: 0; height: 63%; z-index: 3; box-sizing: border-box;
+    background: linear-gradient(180deg, #1e293b 0%, #090d16 90%);
+    border: 1px solid #020617; border-radius: 0 0 4px 4px; cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+  }
+  .wk.u-on { background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%) !important; color: #fff; }
+  .bk.u-on { background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%) !important; }
+  .wk.m-on { background: linear-gradient(180deg, #6ee7b7 0%, #059669 100%) !important; color: #052e16; }
+  .bk.m-on { background: linear-gradient(180deg, #00ff9f 0%, #047857 100%) !important; }
+  .wk.w-on { background: linear-gradient(180deg, #fde68a 0%, #d97706 100%) !important; color: #451a03; box-shadow: inset 0 0 12px #f59e0b; }
+  .bk.w-on { background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%) !important; }
+
+  .ctrl-grid {
+    display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 12px; padding: 12px 14px; flex: 1;
+  }
+  @media (max-width: 1080px) { .ctrl-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: rgba(13, 20, 34, 0.94); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel h2 {
+    margin: 0; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase;
+    color: #38bdf8; display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .panel select, .panel input[type=text], .panel input[type=number], .panel textarea {
+    background: #080c14; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; box-sizing: border-box;
+  }
+  .panel input[type=range] { accent-color: #00ff9f; }
+  .lbl { font-size: 0.72rem; color: #94a3b8; display: flex; justify-content: space-between; width: 100%; }
+  .song-list { display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; }
+  .song-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 9px; border-radius: 9px; background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .song-item.playing { border-color: #00ff9f; background: rgba(0, 255, 159, 0.08); }
+  .song-meta { font-size: 0.7rem; color: #94a3b8; }
+  .prog-bar { width: 100%; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; cursor: pointer; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #00ff9f); }
+  .toggle-big {
+    width: 100%; padding: 10px 12px; border-radius: 10px; font-weight: 800; font-size: 0.86rem;
+    cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(24, 34, 54, 0.9); color: #e2e8f0;
+  }
+  .toggle-big.on { background: rgba(0, 255, 159, 0.18); border-color: #00ff9f; color: #00ff9f; box-shadow: 0 0 14px rgba(0, 255, 159, 0.2); }
+</style>
+</head>
+<body>
+<div class="piano-shell">
+  <header class="p-topbar">
+    <div class="p-group">
+      <span class="p-title">SUBSYSTEM // ROLAND KR-177 PIANO BENCH</span>
+      <button class="sbtn neon" onclick="playTestChord()">TEST CHORD (CMAJ9)</button>
+      <button class="sbtn danger" onclick="panicAll()">PANIC / SILENCE</button>
+      <button class="sbtn" onclick="reconnectMidi()">HOST USB-MIDI</button>
+      <button class="sbtn amber" id="webmidi-btn" onclick="toggleWebMidi()" title="Bridge a USB-MIDI cable plugged directly into this ThinkPad/tablet (requires Chrome/Chromium over HTTPS Tailscale)">THINKPAD WEB MIDI: OFF</button>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <span class="chip" id="ch-dev"><span class="dot"></span>Host USB-MIDI…</span>
+    <span class="chip" id="ch-wmidi"><span class="dot"></span>Wireless MIDI: …</span>
+    <span class="chip" id="ch-remote"><span class="dot"></span>ThinkPad Bridge: standby</span>
+    <span class="chip">You: <span class="chord-badge" id="ch-user-chord">—</span></span>
+    <span class="chip">Mack Backing: <span class="mack-chord" id="ch-mack-chord">—</span></span>
+    <span class="chip" id="ch-score">Wait Mode: —</span>
+    <span class="chip">
+      <span style="color:#38bdf8">■</span> You &nbsp;
+      <span style="color:#00ff9f">■</span> Mack &nbsp;
+      <span style="color:#fbbf24">■</span> Wait Target
+    </span>
+    <span class="chip">View:
+      <select id="kb-range" onchange="buildKeyboard()" style="background:transparent;color:#e2e8f0;border:0;font-size:0.74rem">
+        <option value="21,108">88 Keys (A0–C8)</option>
+        <option value="36,96">61 Keys (C2–C7)</option>
+        <option value="48,84">37 Keys (C3–C6)</option>
+      </select>
+    </span>
+  </div>
+
+  <!-- FALLING NOTES + 88-KEY INTERACTIVE KEYBOARD -->
+  <div class="stage-wrap">
+    <canvas id="roll-canvas"></canvas>
+    <div class="kb-wrap"><div class="kb-inner" id="kb-inner"></div></div>
+  </div>
+
+  <main class="ctrl-grid">
+    <!-- PANEL 1: REPERTOIRE, QUEUE & AI COMPOSER -->
+    <section class="panel">
+      <h2>
+        <span>🎼 Concert Queue &amp; Library</span>
+        <label class="sbtn" style="cursor:pointer">📤 Upload .MID<input type="file" accept=".mid,.midi" style="display:none" onchange="uploadMidi(event)" /></label>
+      </h2>
+
+      <!-- Now Playing + Transport -->
+      <div style="background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div id="np-title" style="font-weight:800;font-size:0.86rem;color:#fff">Nothing queued</div>
+            <div id="np-sub" class="song-meta">Pick a piece below or ask Mack to compose one</div>
+          </div>
+          <div id="np-time" style="font-family:monospace;font-size:0.76rem;color:#38bdf8">0:00 / 0:00</div>
+        </div>
+        <div class="prog-bar" onclick="seekClick(event)"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="row">
+          <button class="sbtn neon" onclick="transport('play')">▶ Play</button>
+          <button class="sbtn" onclick="transport('pause')">⏸ Pause</button>
+          <button class="sbtn" onclick="transport('stop')">⏹ Stop</button>
+          <button class="sbtn" onclick="transport('next')">⏭ Next</button>
+          <button class="sbtn" onclick="setLoopPoint('a')" title="Mark Loop A">Loop A</button>
+          <button class="sbtn" onclick="setLoopPoint('b')" title="Mark Loop B">Loop B</button>
+          <button class="sbtn" onclick="clearLoop()" title="Clear A-B Loop">Clear Loop</button>
+        </div>
+      </div>
+
+      <!-- Queue -->
+      <div>
+        <div class="lbl"><span>Up Next Queue</span><button class="sbtn" style="padding:2px 7px;font-size:0.68rem" onclick="clearQueue()">Clear</button></div>
+        <div id="queue-list" class="song-list" style="max-height:110px;margin-top:4px"></div>
+      </div>
+
+      <!-- Library -->
+      <div>
+        <div class="lbl"><span>Repertoire &amp; Uploaded MIDI</span><button class="sbtn" style="padding:2px 7px;font-size:0.68rem" onclick="loadLibrary()">↻</button></div>
+        <div id="lib-list" class="song-list" style="margin-top:4px"></div>
+      </div>
+
+      <!-- AI Composer -->
+      <div style="border-top:1px solid rgba(148,163,184,0.16);padding-top:8px;display:flex;flex-direction:column;gap:6px">
+        <div class="lbl"><span>✨ Ask Mack to Compose &amp; Play on the Roland</span></div>
+        <div class="row">
+          <input type="text" id="ai-prompt" style="flex:1" placeholder="e.g. Slow smoky whiskey blues in D minor with lush rolled chords…" onkeydown="if(event.key==='Enter')composeAi()" />
+          <input type="number" id="ai-bpm" value="68" min="40" max="150" style="width:62px" title="BPM" />
+          <button class="sbtn neon" id="ai-go" onclick="composeAi()">Compose &amp; Play</button>
+        </div>
+        <div id="ai-status" class="song-meta"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: LEARNING & DUET COACH -->
+    <section class="panel">
+      <h2><span>🎓 Piano Coach &amp; Duet Mode</span></h2>
+      <div class="row">
+        <button class="sbtn active" id="mode-concert" onclick="setSetting({mode:'concert'})">Concert (Mack Both)</button>
+        <button class="sbtn" id="mode-duet_rh" onclick="setSetting({mode:'duet_rh'})">You RH · Mack LH</button>
+        <button class="sbtn" id="mode-duet_lh" onclick="setSetting({mode:'duet_lh'})">You LH · Mack RH</button>
+      </div>
+
+      <button id="wait-toggle" class="toggle-big" onclick="toggleWaitMode()">⏳ WAIT MODE: OFF (Tap to Wait for Your Fingers)</button>
+
+      <div>
+        <div class="lbl"><span>Practice Tempo</span><span id="v-tempo">100%</span></div>
+        <input type="range" id="sl-tempo" min="30" max="140" value="100" style="width:100%" oninput="onTempo(this.value)" />
+      </div>
+
+      <div>
+        <div class="lbl"><span>Mack Piano Volume (Velocity)</span><span id="v-vol">85%</span></div>
+        <input type="range" id="sl-vol" min="25" max="120" value="85" style="width:100%" oninput="onMackVol(this.value)" />
+      </div>
+
+      <div class="row" style="justify-content:space-between">
+        <label style="font-size:0.78rem;display:flex;align-items:center;gap:5px">
+          <input type="checkbox" id="chk-sustain" checked onchange="setSetting({use_sustain:this.checked})" /> Expressive Sustain Pedal (CC 64)
+        </label>
+        <label style="font-size:0.78rem;display:flex;align-items:center;gap:5px">
+          Transpose:
+          <input type="number" id="in-trans" value="0" min="-12" max="12" style="width:56px" onchange="setSetting({transpose:parseInt(this.value||0,10)})" />
+        </label>
+      </div>
+
+      <div>
+        <div class="lbl"><span>Roland KR-177 Solo Voice (Ch 1)</span></div>
+        <select id="sel-solo-voice" style="width:100%;margin-top:4px" onchange="setSetting({solo_program:parseInt(this.value,10)})"></select>
+      </div>
+      <div>
+        <div class="lbl"><span>Roland KR-177 Backing / Duet Voice (Ch 2)</span></div>
+        <select id="sel-accomp-voice" style="width:100%;margin-top:4px" onchange="setSetting({accomp_program:parseInt(this.value,10)})"></select>
+      </div>
+
+      <div style="font-size:0.74rem;color:#94a3b8;line-height:1.45;background:rgba(15,23,42,0.7);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.14)">
+        <strong style="color:#38bdf8">How Duet + Wait Mode works:</strong><br/>
+        Pick <b>Autumn Preludes</b> or <b>Canon &amp; Grace</b>, select <b>You RH · Mack LH</b>, turn <b>Wait Mode ON</b>, and press Play. Mack plays the left hand on your Roland and pauses whenever your right hand has a note due — lighting the exact key in <span style="color:#fbbf24">gold</span> until you press it!
+      </div>
+    </section>
+
+    <!-- PANEL 3: AUTO-CHORD ACCOMPANIST ("FUTZ / JAM MODE") -->
+    <section class="panel">
+      <h2><span>🎸 Auto-Chord Accompanist (Jam Mode)</span></h2>
+
+      <button id="accomp-toggle" class="toggle-big" onclick="toggleAccomp()">🎹 AUTO-CHORDS: OFF (Tap to Jam!)</button>
+
+      <div class="row">
+        <button class="sbtn active" id="amode-smart" onclick="setSetting({accomp_mode:'smart'})">Smart Follow (Anywhere)</button>
+        <button class="sbtn" id="amode-split" onclick="setSetting({accomp_mode:'split'})">Split-Key Trigger (Bass &lt; C4)</button>
+      </div>
+
+      <div>
+        <div class="lbl"><span>Accompaniment Style</span></div>
+        <select id="sel-style" style="width:100%;margin-top:4px" onchange="setSetting({accomp_style:this.value})"></select>
+      </div>
+
+      <div class="row">
+        <div style="flex:1">
+          <div class="lbl"><span>Key / Scale</span></div>
+          <select id="sel-key" style="width:100%;margin-top:4px" onchange="setSetting({accomp_key:this.value})"></select>
+        </div>
+        <div style="flex:1">
+          <div class="lbl"><span>Split Note (Split Mode)</span></div>
+          <select id="sel-split" style="width:100%;margin-top:4px" onchange="setSetting({accomp_split:parseInt(this.value,10)})">
+            <option value="48">C3 (48)</option>
+            <option value="55">G3 (55)</option>
+            <option value="60" selected>C4 Middle C (60)</option>
+            <option value="64">E4 (64)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl"><span>Jam Groove BPM</span><span id="v-abpm">78 BPM</span></div>
+        <input type="range" id="sl-abpm" min="48" max="140" value="78" style="width:100%" oninput="onAccompBpm(this.value)" />
+      </div>
+
+      <div>
+        <div class="lbl"><span>Backing Softness (Sits Under Your Hands)</span><span id="v-avel">62%</span></div>
+        <input type="range" id="sl-avel" min="25" max="100" value="62" style="width:100%" oninput="onAccompVel(this.value)" />
+      </div>
+
+      <div style="font-size:0.74rem;color:#94a3b8;line-height:1.45;background:rgba(15,23,42,0.7);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.14)">
+        <strong style="color:#00ff9f">Futz Mode tips:</strong><br/>
+        • Stop any queued song first, flip <b>AUTO-CHORDS ON</b>, and start noodling on your Roland.<br/>
+        • In <b>Smart Follow</b>, pick a key (like <b>Am</b> or <b>C</b>) and noodle melody notes — Mack glides lush voicings underneath you on Channel 2.<br/>
+        • In <b>Split-Key</b>, tap any bass note below Middle C and Mack locks onto that chord root with your chosen groove while your right hand solos!
+      </div>
+
+      <div style="font-size:0.72rem;color:#94a3b8;line-height:1.4;background:rgba(15,23,42,0.7);padding:8px;border-radius:8px;border:1px solid rgba(0,255,159,0.22)">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <strong style="color:#00ff9f">📡 Wireless MIDI Bridge (RTP-MIDI :5004 / UDP :5006)</strong>
+          <a href="/home" class="sbtn" style="padding:2px 7px;font-size:0.68rem">Manage in Home ↗</a>
+        </div>
+        <div id="wmidi-mini">RTP-MIDI advertising <code>AI_OS Wireless MIDI</code> (<code>_apple-midi._udp</code>) + Raw UDP :5006 (Pico 2 W / ESP32).</div>
+        <div class="row" style="margin-top:6px">
+          <select id="sel-host-midi" style="flex:1" title="Select Host RawMIDI Device (USB Midi or Pico 2 W)"></select>
+          <button class="sbtn" onclick="connectSelectedHostMidi()">Switch Port</button>
+          <button class="sbtn neon" onclick="apiPost('/api/midi/wireless/test')">🎵 Wireless Test</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;color:#94a3b8;line-height:1.4;background:rgba(15,23,42,0.7);padding:8px;border-radius:8px;border:1px solid rgba(56,189,248,0.22)">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <strong style="color:#38bdf8">💻 Manjaro ThinkPad Direct Bridge (Zero Deps)</strong>
+          <button class="sbtn" style="padding:2px 7px;font-size:0.68rem" onclick="copyThinkpadCmd()">Copy 1-Liner</button>
+        </div>
+        <code id="tp-cmd" style="display:block;word-break:break-all;color:#e2e8f0;background:#060911;padding:6px;border-radius:6px">curl -fsSL http://192.168.8.222:8100/api/piano/bridge.py -o ~/thinkpad_midi_bridge.py &amp;&amp; python3 ~/thinkpad_midi_bridge.py --host 192.168.8.222</code>
+        <div style="margin-top:4px">Add <code>--install-service</code> once to auto-start on boot, or use <code>--test</code> to verify your Roland cable!</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const IS_BLACK = n => [1,3,6,8,10].includes(n % 12);
+const NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+let st = null;
+let pieceNotes = [];
+let loadedPieceId = '';
+let playPos = 0;
+let userOn = new Set();
+let mackOn = new Set();
+let waitOn = new Set();
+let keyEls = new Map();
+let keyX = new Map(); // midi note -> {xFrac, wFrac}
+
+function fmtT(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function buildKeyboard() {
+  const [lo, hi] = document.getElementById('kb-range').value.split(',').map(Number);
+  const inner = document.getElementById('kb-inner');
+  inner.textContent = '';
+  keyEls.clear();
+  keyX.clear();
+
+  const whites = [];
+  for (let n = lo; n <= hi; n++) if (!IS_BLACK(n)) whites.push(n);
+  const wPct = 100 / whites.length;
+  const whiteIndex = new Map();
+  whites.forEach((n, idx) => whiteIndex.set(n, idx));
+
+  whites.forEach((n, idx) => {
+    const d = document.createElement('div');
+    d.className = 'wk';
+    d.style.left = (idx * wPct) + '%';
+    d.style.width = wPct + '%';
+    if (n % 12 === 0) d.textContent = 'C' + (Math.floor(n / 12) - 1);
+    bindKeyEvents(d, n);
+    inner.appendChild(d);
+    keyEls.set(n, d);
+    keyX.set(n, { x: idx * wPct / 100, w: wPct / 100 });
+  });
+
+  for (let n = lo; n <= hi; n++) {
+    if (!IS_BLACK(n)) continue;
+    const prevIdx = whiteIndex.get(n - 1);
+    if (prevIdx === undefined) continue;
+    const bw = wPct * 0.64;
+    const left = (prevIdx + 1) * wPct - bw / 2;
+    const d = document.createElement('div');
+    d.className = 'bk';
+    d.style.left = left + '%';
+    d.style.width = bw + '%';
+    bindKeyEvents(d, n);
+    inner.appendChild(d);
+    keyEls.set(n, d);
+    keyX.set(n, { x: left / 100, w: bw / 100 });
+  }
+  paintKeys();
+}
+
+function bindKeyEvents(el, note) {
+  let down = false;
+  const onDown = (e) => {
+    e.preventDefault();
+    if (down) return;
+    down = true;
+    fetch('/api/piano/note', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({note, velocity: 84, on: true}) });
+  };
+  const onUp = (e) => {
+    if (!down) return;
+    down = false;
+    fetch('/api/piano/note', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({note, velocity: 0, on: false}) });
+  };
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointerleave', onUp);
+  el.addEventListener('pointercancel', onUp);
+}
+
+function paintKeys() {
+  keyEls.forEach((el, n) => {
+    el.classList.toggle('u-on', userOn.has(n));
+    el.classList.toggle('m-on', mackOn.has(n));
+    el.classList.toggle('w-on', waitOn.has(n));
+  });
+}
+
+/* ==================== FALLING NOTES CANVAS ==================== */
+const canvas = document.getElementById('roll-canvas');
+const ctx = canvas.getContext('2d');
+
+function renderRoll() {
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+    canvas.width = Math.max(300, Math.round(rect.width));
+    canvas.height = Math.max(120, Math.round(rect.height));
+  }
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle octave gridlines
+  keyX.forEach((pos, n) => {
+    if (n % 12 === 0) {
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.beginPath();
+      ctx.moveTo(pos.x * W, 0);
+      ctx.lineTo(pos.x * W, H);
+      ctx.stroke();
+    }
+  });
+
+  const lookahead = 4.0; // seconds visible above keyboard
+  const trans = (st && st.transpose) || 0;
+  const userHand = st ? (st.mode === 'duet_rh' ? 'rh' : st.mode === 'duet_lh' ? 'lh' : '') : '';
+
+  for (let i = 0; i < pieceNotes.length; i++) {
+    const ev = pieceNotes[i];
+    const dt = ev.t - playPos;
+    if (dt + ev.dur < -0.15) continue;
+    if (dt > lookahead) break;
+    const pitch = ev.note + trans;
+    const k = keyX.get(pitch);
+    if (!k) continue;
+    const yBottom = H - (dt / lookahead) * H;
+    const hPx = Math.max(6, (ev.dur / lookahead) * H);
+    const yTop = yBottom - hPx;
+    const isUser = ev.hand === userHand;
+    ctx.fillStyle = isUser ? 'rgba(251,191,36,0.88)' : (ev.hand === 'lh' ? 'rgba(0,255,159,0.72)' : 'rgba(56,189,248,0.82)');
+    ctx.fillRect(k.x * W + 1, yTop, Math.max(3, k.w * W - 2), hPx);
+  }
+  requestAnimationFrame(renderRoll);
+}
+
+/* ==================== API CALLS ==================== */
+async function apiPost(url, body = {}) {
+  const r = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  return await r.json();
+}
+
+async function playTestChord() { await apiPost('/api/piano/test'); }
+async function panicAll() { await apiPost('/api/piano/panic'); }
+async function reconnectMidi() { const d = await apiPost('/api/piano/connect'); applyStatus(await (await fetch('/api/piano/status')).json()); }
+async function connectSelectedHostMidi() {
+  const dev = document.getElementById('sel-host-midi')?.value || '';
+  await apiPost('/api/piano/connect', { device: dev });
+  applyStatus(await (await fetch('/api/piano/status')).json());
+}
+async function transport(action, seek) { applyStatus(await apiPost('/api/piano/transport', { action, seek })); }
+async function setSetting(obj) { applyStatus(await apiPost('/api/piano/settings', obj)); }
+async function clearQueue() { applyStatus(await apiPost('/api/piano/queue/clear')); }
+async function removeQueue(idx) { applyStatus(await apiPost('/api/piano/queue/remove', { index: idx })); }
+async function queueSong(id, play_now) { applyStatus(await apiPost('/api/piano/queue/add', { id, play_now })); }
+
+function toggleWaitMode() { setSetting({ wait_mode: !(st && st.wait_mode) }); }
+function toggleAccomp() { setSetting({ accomp_enabled: !(st && st.accomp && st.accomp.enabled) }); }
+
+let tmrTempo, tmrVol, tmrAbpm, tmrAvel;
+function onTempo(v) { document.getElementById('v-tempo').textContent = v + '%'; clearTimeout(tmrTempo); tmrTempo = setTimeout(() => setSetting({ tempo_scale: v / 100 }), 120); }
+function onMackVol(v) { document.getElementById('v-vol').textContent = v + '%'; clearTimeout(tmrVol); tmrVol = setTimeout(() => setSetting({ mack_volume: v / 100 }), 120); }
+function onAccompBpm(v) { document.getElementById('v-abpm').textContent = v + ' BPM'; clearTimeout(tmrAbpm); tmrAbpm = setTimeout(() => setSetting({ accomp_bpm: Number(v) }), 120); }
+function onAccompVel(v) { document.getElementById('v-avel').textContent = v + '%'; clearTimeout(tmrAvel); tmrAvel = setTimeout(() => setSetting({ accomp_vel_scale: v / 100 }), 120); }
+
+function setLoopPoint(which) {
+  if (which === 'a') setSetting({ loop_a: playPos });
+  else setSetting({ loop_b: playPos });
+}
+function clearLoop() { setSetting({ loop_a: null, loop_b: null }); }
+
+function seekClick(e) {
+  if (!st || !st.current_piece || !st.current_piece.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  transport('seek', frac * st.current_piece.duration);
+}
+
+async function uploadMidi(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const res = await apiPost('/api/piano/upload', { filename: f.name, data_b64: String(reader.result || '') });
+    if (res.ok) { await loadLibrary(); queueSong(res.piece.id, false); }
+  };
+  reader.readAsDataURL(f);
+}
+
+async function composeAi() {
+  const prompt = document.getElementById('ai-prompt').value.trim();
+  const bpm = Number(document.getElementById('ai-bpm').value || 70);
+  if (!prompt) return;
+  const btn = document.getElementById('ai-go');
+  const msg = document.getElementById('ai-status');
+  btn.disabled = true;
+  msg.textContent = 'Mack is writing an arrangement for your Roland KR-177…';
+  try {
+    const res = await apiPost('/api/piano/compose', { prompt, bpm, bars: 8, play_now: true });
+    if (!res.ok) throw new Error(res.error || 'compose failed');
+    msg.textContent = `✓ Composed "${res.piece.title}" (${res.piece.key}, ${res.piece.bpm} BPM) — playing now!`;
+    await loadLibrary();
+  } catch (e) {
+    msg.textContent = '⚠ ' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function ensurePieceNotes(pid) {
+  if (!pid || pid === loadedPieceId) return;
+  try {
+    const d = await (await fetch('/api/piano/piece?id=' + encodeURIComponent(pid))).json();
+    if (d.ok && d.piece) {
+      pieceNotes = d.piece.notes || [];
+      loadedPieceId = pid;
+    }
+  } catch (e) {}
+}
+
+function populateSelectsOnce(d) {
+  const s1 = document.getElementById('sel-solo-voice');
+  const s2 = document.getElementById('sel-accomp-voice');
+  if (!s1.options.length && d.voices) {
+    d.voices.forEach(v => {
+      s1.add(new Option(`${v.program}: ${v.name}`, v.program));
+      s2.add(new Option(`${v.program}: ${v.name}`, v.program));
+    });
+  }
+  const ss = document.getElementById('sel-style');
+  if (!ss.options.length && d.styles) {
+    d.styles.forEach(x => ss.add(new Option(`${x.label} — ${x.desc}`, x.id)));
+  }
+  const sk = document.getElementById('sel-key');
+  if (!sk.options.length && d.keys) {
+    d.keys.forEach(k => sk.add(new Option(k === 'auto' ? 'Auto-Detect Key' : `Key of ${k}`, k)));
+  }
+}
+
+function applyStatus(d) {
+  if (!d || !d.ok) return;
+  st = d;
+  populateSelectsOnce(d);
+  playPos = d.play_pos || 0;
+
+  document.getElementById('ch-dev').innerHTML = `<span class="dot ${d.connected ? 'ok' : 'err'}"></span>${d.connected ? 'Host USB-MIDI: ' + d.device : 'Host USB-MIDI: unplugged'}`;
+  const wb = d.wireless_bridge || {};
+  document.getElementById('ch-wmidi').innerHTML = `<span class="dot ${wb.running ? 'ok' : 'err'}"></span>Wireless MIDI: ${wb.running ? `ON (${wb.peer_count || 0} peers · :${wb.control_port}/:${wb.udp_port})` : 'OFF'}`;
+  const hmSel = document.getElementById('sel-host-midi');
+  if (hmSel && Array.isArray(d.devices)) {
+    const cur = d.device_path || hmSel.value;
+    hmSel.innerHTML = '';
+    d.devices.forEach(dev => hmSel.add(new Option(dev.name, dev.path)));
+    if (cur) hmSel.value = cur;
+  }
+  const wmMini = document.getElementById('wmidi-mini');
+  if (wmMini && wb) {
+    const names = [...(wb.rtp_peers || []), ...(wb.udp_peers || [])].map(p => p.name).join(', ');
+    wmMini.textContent = wb.running
+      ? `RTP-MIDI :${wb.control_port}/:${wb.data_port} & UDP :${wb.udp_port} · mDNS ${wb.mdns_advertising ? 'ON' : 'OFF'} · Peers: ${names || 'listening (0 connected)'}`
+      : 'Wireless MIDI bridge stopped — open /home to start.';
+  }
+  const rb = d.remote_bridge || {};
+  document.getElementById('ch-remote').innerHTML = `<span class="dot ${rb.online && rb.connected ? 'ok' : 'err'}"></span>${rb.online ? (rb.connected ? `ThinkPad (${rb.host}): ${rb.device}` : `ThinkPad (${rb.host}): no USB-MIDI`) : 'ThinkPad Bridge: standby'}`;
+  document.getElementById('ch-user-chord').textContent = d.last_chord || '—';
+  document.getElementById('ch-mack-chord').textContent = (d.accomp && d.accomp.chord) || '—';
+  if (d.score) document.getElementById('ch-score').textContent = `Wait Hits: ${d.score.hit}/${d.score.expected}`;
+
+  userOn = new Set(d.user_notes || []);
+  mackOn = new Set(d.mack_notes || []);
+  waitOn = new Set(d.waiting_notes || []);
+  paintKeys();
+
+  const cp = d.current_piece;
+  document.getElementById('np-title').textContent = cp ? `${cp.title} (${d.state})` : 'Nothing playing';
+  document.getElementById('np-sub').textContent = cp ? `${cp.artist} · ${cp.key} · ${cp.bpm} BPM${d.loop_b ? ` · Loop ${fmtT(d.loop_a)}-${fmtT(d.loop_b)}` : ''}` : 'Pick a piece below or flip Auto-Chords ON';
+  document.getElementById('np-time').textContent = cp ? `${fmtT(playPos)} / ${fmtT(cp.duration)}` : '0:00 / 0:00';
+  document.getElementById('prog-fill').style.width = (cp && cp.duration ? Math.min(100, (playPos / cp.duration) * 100) : 0) + '%';
+  if (cp) ensurePieceNotes(cp.id);
+
+  ['concert', 'duet_rh', 'duet_lh'].forEach(m => document.getElementById('mode-' + m).classList.toggle('active', d.mode === m));
+  const wt = document.getElementById('wait-toggle');
+  wt.classList.toggle('on', !!d.wait_mode);
+  wt.textContent = d.wait_mode ? '⏳ WAIT MODE: ON (Holding for Your Fingers)' : '⏳ WAIT MODE: OFF (Tap to Wait for Your Fingers)';
+
+  document.getElementById('sl-tempo').value = Math.round((d.tempo_scale || 1) * 100);
+  document.getElementById('v-tempo').textContent = Math.round((d.tempo_scale || 1) * 100) + '%';
+  document.getElementById('sl-vol').value = Math.round((d.mack_volume || 0.85) * 100);
+  document.getElementById('v-vol').textContent = Math.round((d.mack_volume || 0.85) * 100) + '%';
+  document.getElementById('chk-sustain').checked = !!d.use_sustain;
+  document.getElementById('in-trans').value = d.transpose || 0;
+  document.getElementById('sel-solo-voice').value = String(d.solo_program ?? 0);
+  document.getElementById('sel-accomp-voice').value = String(d.accomp_program ?? 0);
+
+  if (d.accomp) {
+    const at = document.getElementById('accomp-toggle');
+    at.classList.toggle('on', !!d.accomp.enabled);
+    at.textContent = d.accomp.enabled ? `🎹 AUTO-CHORDS: LIVE (${d.accomp.style})` : '🎹 AUTO-CHORDS: OFF (Tap to Jam!)';
+    document.getElementById('amode-smart').classList.toggle('active', d.accomp.mode === 'smart');
+    document.getElementById('amode-split').classList.toggle('active', d.accomp.mode === 'split');
+    document.getElementById('sel-style').value = d.accomp.style;
+    document.getElementById('sel-key').value = d.accomp.key;
+    document.getElementById('sel-split').value = String(d.accomp.split);
+    document.getElementById('sl-abpm').value = Math.round(d.accomp.bpm);
+    document.getElementById('v-abpm').textContent = Math.round(d.accomp.bpm) + ' BPM';
+    document.getElementById('sl-avel').value = Math.round(d.accomp.vel_scale * 100);
+    document.getElementById('v-avel').textContent = Math.round(d.accomp.vel_scale * 100) + '%';
+  }
+
+  const ql = document.getElementById('queue-list');
+  ql.textContent = '';
+  if (!(d.queue || []).length) {
+    ql.innerHTML = '<div class="song-meta" style="padding:4px">Queue empty — click + Queue on any piece below</div>';
+  } else {
+    d.queue.forEach((q, idx) => {
+      const row = document.createElement('div');
+      row.className = 'song-item';
+      row.innerHTML = `<span>${idx + 1}. ${q.title}</span><button class="sbtn" onclick="removeQueue(${idx})">✕</button>`;
+      ql.appendChild(row);
+    });
+  }
+}
+
+async function loadLibrary() {
+  const d = await (await fetch('/api/piano/library')).json();
+  const el = document.getElementById('lib-list');
+  el.textContent = '';
+  (d.pieces || []).forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'song-item' + (st && st.current_piece && st.current_piece.id === p.id ? ' playing' : '');
+    row.innerHTML = `<div><div style="font-weight:700;font-size:0.78rem">${p.title}</div><div class="song-meta">${p.artist} · ${p.key} · ${p.bpm} BPM · ${p.mood}</div></div>`;
+    const acts = document.createElement('div');
+    acts.className = 'p-group';
+    const b1 = document.createElement('button'); b1.className = 'sbtn neon'; b1.textContent = '▶'; b1.title = 'Play now'; b1.onclick = () => queueSong(p.id, true);
+    const b2 = document.createElement('button'); b2.className = 'sbtn'; b2.textContent = '+ Queue'; b2.onclick = () => queueSong(p.id, false);
+    acts.append(b1, b2);
+    row.appendChild(acts);
+    el.appendChild(row);
+  });
+}
+
+/* ==================== REMOTE THINKPAD / TABLET WEB MIDI BRIDGE ==================== */
+let webMidiEnabled = false;
+let webMidiAccess = null;
+let webMidiOut = null;
+let webMidiIn = null;
+
+async function toggleWebMidi() {
+  const btn = document.getElementById('webmidi-btn');
+  if (webMidiEnabled) {
+    if (webMidiIn) webMidiIn.onmidimessage = null;
+    webMidiEnabled = false; webMidiOut = null; webMidiIn = null;
+    btn.classList.remove('neon'); btn.classList.add('amber');
+    btn.textContent = '🔗 ThinkPad Web MIDI: OFF';
+    return;
+  }
+  if (!navigator.requestMIDIAccess) {
+    alert('Web MIDI requires Chromium/Chrome/Edge over HTTPS (use https://cachyos.tail68d22d.ts.net:10000/piano on your ThinkPad).');
+    return;
+  }
+  try {
+    webMidiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    const outs = [...webMidiAccess.outputs.values()];
+    const ins = [...webMidiAccess.inputs.values()];
+    webMidiOut = outs.find(o => /usb|midi|roland/i.test(o.name)) || outs[0] || null;
+    webMidiIn = ins.find(i => /usb|midi|roland/i.test(i.name)) || ins[0] || null;
+    if (!webMidiOut && !webMidiIn) {
+      alert('No local USB-MIDI adapter detected on this laptop/tablet. Plug it in and click again.');
+      return;
+    }
+    if (webMidiIn) {
+      webMidiIn.onmidimessage = (ev) => {
+        const [stByte, d1, d2] = ev.data;
+        const cmd = stByte & 0xf0;
+        if (cmd === 0x90 && d2 > 0) {
+          apiPost('/api/piano/remote_in', { type: 'note_on', note: d1, velocity: d2 });
+        } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
+          apiPost('/api/piano/remote_in', { type: 'note_off', note: d1, velocity: 0 });
+        } else if (cmd === 0xb0 && d1 === 64) {
+          apiPost('/api/piano/remote_in', { type: 'cc', control: 64, value: d2 });
+        }
+      };
+    }
+    webMidiEnabled = true;
+    btn.classList.remove('amber'); btn.classList.add('neon');
+    btn.textContent = `🔗 ThinkPad Web MIDI: ${(webMidiOut || webMidiIn).name.slice(0, 18)}`;
+  } catch (e) {
+    alert('Web MIDI permission error: ' + (e.message || e));
+  }
+}
+
+function forwardToWebMidi(d) {
+  if (!webMidiEnabled || !webMidiOut) return;
+  const ch = (d.ch || 0) & 0x0f;
+  try {
+    if (d.type === 'note' && d.who === 'mack') {
+      webMidiOut.send([d.on ? (0x90 | ch) : (0x80 | ch), d.note & 0x7f, d.on ? (d.vel & 0x7f) : 0]);
+    } else if (d.type === 'cc') {
+      webMidiOut.send([0xb0 | ch, d.control & 0x7f, d.value & 0x7f]);
+    } else if (d.type === 'program') {
+      webMidiOut.send([0xc0 | ch, d.program & 0x7f]);
+    } else if (d.type === 'panic') {
+      for (const c of [0, 1]) {
+        webMidiOut.send([0xb0 | c, 64, 0]);
+        webMidiOut.send([0xb0 | c, 123, 0]);
+      }
+    }
+  } catch (e) {}
+}
+
+function connectSSE() {
+  const es = new EventSource('/api/piano/events');
+  es.onmessage = (ev) => {
+    try {
+      const d = JSON.parse(ev.data);
+      forwardToWebMidi(d);
+      if (d.type === 'state') { applyStatus(d.status); }
+      else if (d.type === 'note') {
+        const set = d.who === 'user' ? userOn : mackOn;
+        if (d.on) set.add(d.note); else set.delete(d.note);
+        if (d.chord) document.getElementById('ch-user-chord').textContent = d.chord;
+        paintKeys();
+      } else if (d.type === 'wait') {
+        waitOn = new Set(d.notes || []);
+        if (d.score) document.getElementById('ch-score').textContent = `Wait Hits: ${d.score.hit}/${d.score.expected}`;
+        paintKeys();
+      } else if (d.type === 'accomp_chord') {
+        document.getElementById('ch-mack-chord').textContent = d.chord || '—';
+      } else if (d.type === 'pos') {
+        playPos = d.pos || 0;
+        document.getElementById('np-time').textContent = `${fmtT(playPos)} / ${fmtT(d.dur)}`;
+        if (d.dur) document.getElementById('prog-fill').style.width = Math.min(100, (playPos / d.dur) * 100) + '%';
+      } else if (d.type === 'panic') {
+        mackOn.clear(); waitOn.clear(); paintKeys();
+      }
+    } catch (e) {}
+  };
+  es.onerror = () => { es.close(); setTimeout(connectSSE, 2500); };
+}
+
+function copyThinkpadCmd() {
+  const txt = document.getElementById('tp-cmd').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt);
+}
+
+buildKeyboard();
+loadLibrary();
+connectSSE();
+requestAnimationFrame(renderRoll);
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

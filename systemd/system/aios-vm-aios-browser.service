@@ -1,0 +1,18 @@
+[Unit]
+Description=AI_OS Isolated Browser KVM VM (aios-browser, NUMA 1, noVNC :6080, API :8108)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/home/mknuteson/AI_OS
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_lab.py run aios-browser
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

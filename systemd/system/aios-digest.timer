@@ -1,0 +1,10 @@
+[Unit]
+Description=Record hourly AI_OS workstation continuity journal entry
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=2m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

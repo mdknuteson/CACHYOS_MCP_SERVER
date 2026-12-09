@@ -1,0 +1,13 @@
+|-- tcp://cachyos.tail2c7e84.ts.net:5001 (tailnet only)
+|-- tcp://100.72.56.35:5001
+|-- tcp://[fd7a:115c:a1e0::733a:3824]:5001
+|--> tcp://127.0.0.1:5001
+
+https://cachyos.tail2c7e84.ts.net:10000 (tailnet only)
+|-- / proxy http://127.0.0.1:8100
+
+https://cachyos.tail2c7e84.ts.net (tailnet only)
+|-- / proxy http://127.0.0.1:8110
+
+https://cachyos.tail2c7e84.ts.net:8443 (tailnet only)
+|-- / proxy http://127.0.0.1:6080

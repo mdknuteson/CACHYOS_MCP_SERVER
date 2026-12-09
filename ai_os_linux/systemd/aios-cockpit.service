@@ -1,0 +1,23 @@
+[Unit]
+Description=AI_OS V3 Companion Studio & Ops Server (In-Process LAN :8100)
+After=network-online.target local-fs.target ollama.service aios-router.service
+Wants=network-online.target aios-router.service
+RequiresMountsFor=/mnt/nvme-fast
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX
+EnvironmentFile=-/home/arkan/.config/aios/secrets.env
+# Completely open on LAN/tailnet/localhost until PIN policy is explicitly re-enabled.
+Environment=AIOS_COCKPIT_LAN_POLICY=open
+ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /mnt/nvme-fast/cloud-stack/AI_OS_LINUX/aios_cockpit.py --host :: --port 8100
+Restart=always
+RestartSec=3
+Nice=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

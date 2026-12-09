@@ -1,0 +1,9 @@
+[Unit]
+Description=AI_OS Immutable Backup (aios_memory.db + Git + /etc tuning)
+After=local-fs.target mnt-sas3008.mount
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aios-ctl backup
+Nice=18
+IOSchedulingClass=idle

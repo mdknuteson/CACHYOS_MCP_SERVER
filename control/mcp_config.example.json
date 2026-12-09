@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cachyos_aios": {
+      "serverUrl": "http://cachyos:8109/mcp",
+      "url": "http://cachyos:8109/mcp"
+    }
+  }
+}

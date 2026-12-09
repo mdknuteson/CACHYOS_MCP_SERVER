@@ -1,0 +1,12 @@
+[Unit]
+Description=AI_OS Weekly Encrypted Vault Integrity Verification (restic check 5%)
+After=local-fs.target mnt-sas3008.mount
+
+[Service]
+Type=oneshot
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py verify --subset 5%
+Nice=19
+IOSchedulingClass=idle

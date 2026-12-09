@@ -1,0 +1,23 @@
+[Unit]
+Description=NSFW AI Model Server for Stash AI Overhaul (127.0.0.1:8000, CPU)
+Documentation=https://github.com/skier233/media_ai_model_server
+After=network-online.target
+Before=aios-stash-ai-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack/projects/nsfw_ai_model_server
+Environment=PYTHONUNBUFFERED=1
+Environment=CUDA_VISIBLE_DEVICES=
+Environment=OMP_NUM_THREADS=16
+Environment=MKL_NUM_THREADS=16
+ExecStart=/mnt/nvme-fast/scratch/venvs/nsfw-ai-model-server/bin/python /mnt/nvme-fast/scratch/cloud-stack/projects/nsfw_ai_model_server/server.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=aios-stash-ai-server.service multi-user.target

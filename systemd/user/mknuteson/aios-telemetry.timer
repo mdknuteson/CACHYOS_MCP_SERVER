@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample AI_OS physical vitals every 60 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

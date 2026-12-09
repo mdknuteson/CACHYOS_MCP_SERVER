@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // IOT, MATTER &amp; WIRELESS MIDI</title>
+<style>
+  body { background: #070b14; color: #e6edf7; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+  .shell { max-width: 1460px; margin: 0 auto; padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    background: rgba(14, 21, 36, 0.94); border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .title { font-weight: 800; letter-spacing: 0.05em; font-size: 0.96rem; color: #00ff9f; }
+  .grp { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(24, 34, 54, 0.92); color: #e2e8f0;
+    border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: #38bdf8; color: #fff; }
+  .btn.neon { background: rgba(0, 255, 159, 0.14); border-color: #00ff9f; color: #00ff9f; }
+  .btn.blue { background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; color: #38bdf8; }
+  .btn.amber { background: rgba(251, 191, 36, 0.14); border-color: #fbbf24; color: #fbbf24; }
+  .btn.danger { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #fca5a5; }
+  .btn.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #fff; }
+  .strip { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: rgba(14, 21, 36, 0.92); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 999px; padding: 4px 11px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
+  .dot.ok { background: #00ff9f; box-shadow: 0 0 8px #00ff9f; }
+  .dot.warn { background: #fbbf24; }
+  .dot.err { background: #ef4444; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1020px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: rgba(12, 18, 32, 0.94); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel h2 {
+    margin: 0; font-size: 0.84rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #38bdf8; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .item {
+    background: rgba(18, 28, 48, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .item-name { font-weight: 700; font-size: 0.85rem; }
+  .meta { font-size: 0.72rem; color: #94a3b8; }
+  .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  input[type=text], input[type=number], select, textarea {
+    background: #0a101d; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px; padding: 6px 9px; font-size: 0.8rem;
+  }
+  .grow { flex: 1; min-width: 140px; }
+  pre.box {
+    margin: 0; padding: 9px; border-radius: 8px; background: #060911; color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.16); font-size: 0.73rem; overflow: auto; max-height: 190px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 640px) { .scene-grid { grid-template-columns: 1fr; } }
+  .toast {
+    position: fixed; right: 16px; bottom: 16px; z-index: 99; max-width: 380px;
+    background: #0f172a; border: 1px solid #38bdf8; color: #e2e8f0; padding: 10px 14px;
+    border-radius: 10px; font-size: 0.8rem; box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="grp">
+      <span class="title">SUBSYSTEM // GOOGLE HOME MATTER &amp; WIRELESS MIDI</span>
+      <button class="btn neon" onclick="refreshAll(true)">RESCAN LAN FABRIC</button>
+    </div>
+  </header>
+
+  <div class="strip">
+    <span class="chip" id="chip-cast"><span class="dot"></span>Cast Devices: …</span>
+    <span class="chip" id="chip-groups"><span class="dot"></span>Cast Groups: …</span>
+    <span class="chip" id="chip-matter"><span class="dot"></span>Matter Nodes: …</span>
+    <span class="chip" id="chip-thread"><span class="dot"></span>Thread BR: …</span>
+    <span class="chip" id="chip-wmidi"><span class="dot"></span>Wireless MIDI: …</span>
+  </div>
+
+  <!-- NATURAL LANGUAGE ORCHESTRATOR BAR -->
+  <section class="panel">
+    <h2><span>🧠 Google Home Orchestrator — Natural Language &amp; Intercom</span><span class="meta" id="nl-model">aios-router</span></h2>
+    <div class="row">
+      <input type="text" id="nl-input" class="grow" placeholder="e.g. Set Office Display volume to 35% and announce dinner on East Side..." onkeydown="if(event.key==='Enter')runNL(false)" />
+      <button class="btn blue" onclick="runNL(false)">Preview Plan</button>
+      <button class="btn neon" onclick="runNL(true)">▶ Execute</button>
+    </div>
+    <pre class="box" id="nl-out" style="display:none"></pre>
+  </section>
+
+  <div class="grid">
+    <!-- PANEL 1: GOOGLE HOME & CAST CONTROL -->
+    <section class="panel">
+      <h2>
+        <span>🔊 Google Home Displays, Speakers &amp; Groups (Local Cast v2)</span>
+        <span class="meta">Zero-cloud TLS :8009</span>
+      </h2>
+      <div class="item">
+        <div class="meta"><strong>🎙 Local Kokoro Neural TTS Intercom</strong> (synthesized on Xeon CPU -> cast directly to speaker/group)</div>
+        <div class="row">
+          <select id="tts-target" style="min-width:170px"></select>
+          <input type="text" id="tts-text" class="grow" placeholder="Type announcement to speak on Google Home..." onkeydown="if(event.key==='Enter')speakNow()" />
+          <button class="btn neon" onclick="speakNow()">📣 Speak</button>
+        </div>
+      </div>
+      <div id="cast-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <!-- PANEL 2: ORCHESTRATOR SCENES & MIDI TRIGGERS -->
+    <section class="panel">
+      <h2>
+        <span>⚡ Orchestrator Scenes &amp; MIDI-to-Home Triggers</span>
+        <span class="meta">Cross-bridge automation</span>
+      </h2>
+      <div id="scene-list" class="scene-grid"></div>
+      <div class="item">
+        <div class="meta"><strong>🎹 MIDI → Home Trigger Rules</strong> (disabled by default so normal piano play stays untouched)</div>
+        <div id="trigger-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div>
+        <div class="meta" style="margin-bottom:4px"><strong>Recent Orchestrator Log</strong></div>
+        <pre class="box" id="history-log">Loading…</pre>
+      </div>
+    </section>
+
+    <!-- PANEL 3: MATTER & THREAD INTERFACE -->
+    <section class="panel">
+      <h2>
+        <span>🌐 Matter &amp; Thread Fabric Interface</span>
+        <span class="meta" id="matter-conn-meta">mDNS Live</span>
+      </h2>
+      <div id="matter-nodes" style="display:flex;flex-direction:column;gap:7px"></div>
+      <div id="thread-list" style="display:flex;flex-direction:column;gap:7px"></div>
+      <div class="item">
+        <div class="meta"><strong>🔑 Matter Setup Code Decoder</strong> (paste <code>MT:...</code> QR payload or 11/21-digit manual code)</div>
+        <div class="row">
+          <input type="text" id="matter-code" class="grow" placeholder="e.g. 3497-011-2332 or MT:Y.K9042C00KA0648G00" />
+          <button class="btn blue" onclick="decodeMatter()">Decode &amp; Match LAN</button>
+        </div>
+        <pre class="box" id="matter-decode-out" style="display:none"></pre>
+      </div>
+      <div class="meta" id="connector-badges"></div>
+    </section>
+
+    <!-- PANEL 4: WIRELESS MIDI BRIDGE -->
+    <section class="panel">
+      <h2>
+        <span>📡 Wireless MIDI Bridge (RTP-MIDI RFC 6295 + Raw UDP)</span>
+        <div class="grp">
+          <button class="btn neon" onclick="wmidiCmd('test')">🎵 Test Chord</button>
+          <button class="btn danger" onclick="wmidiCmd('panic')">🛑 Panic</button>
+          <button class="btn blue" onclick="discoverMidiPeers()">🔍 Scan LAN</button>
+        </div>
+      </h2>
+      <div class="item" id="wmidi-summary">Loading Wireless MIDI bridge…</div>
+      <div class="item">
+        <div class="meta"><strong>Connect Wireless Peer</strong> (macOS Audio MIDI Setup / Windows rtpMIDI on UDP 5004, or Pico 2 W / ESP32 Raw UDP 5006)</div>
+        <div class="row">
+          <select id="wmidi-kind">
+            <option value="rtp">RTP-MIDI (AppleMIDI :5004)</option>
+            <option value="udp">Raw UDP (Pico 2 W / ESP32 :5006)</option>
+          </select>
+          <input type="text" id="wmidi-host" class="grow" placeholder="Host or IP (e.g. GRIZZLY.local or 192.168.8.159)" />
+          <input type="number" id="wmidi-port" value="5004" style="width:82px" />
+          <button class="btn neon" onclick="connectMidiPeer()">Connect</button>
+        </div>
+      </div>
+      <div id="wmidi-peers" style="display:flex;flex-direction:column;gap:7px"></div>
+      <div id="wmidi-lan" style="display:flex;flex-direction:column;gap:6px"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+
+function toast(msg, isErr = false) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.borderColor = isErr ? '#ef4444' : '#00ff9f';
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+}
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const d = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+  if (!r.ok && d.ok === undefined) d.ok = false;
+  return d;
+}
+
+async function postJson(url, body = {}) {
+  return api(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+$('wmidi-kind').addEventListener('change', () => {
+  $('wmidi-port').value = $('wmidi-kind').value === 'udp' ? 5006 : 5004;
+});
+
+function renderHome(d) {
+  if (!d || !d.ok) return;
+  const c = d.counts || {};
+  $('chip-cast').innerHTML = `<span class="dot ${c.cast_devices ? 'ok' : 'warn'}"></span>Cast Devices: ${c.cast_devices || 0}`;
+  $('chip-groups').innerHTML = `<span class="dot ${c.cast_groups ? 'ok' : 'warn'}"></span>Cast Groups: ${c.cast_groups || 0}`;
+  $('chip-matter').innerHTML = `<span class="dot ${c.matter_nodes ? 'ok' : 'warn'}"></span>Matter Nodes: ${c.matter_nodes || 0} (${c.matter_commissionable || 0} pairing)`;
+  $('chip-thread').innerHTML = `<span class="dot ${c.thread_routers ? 'ok' : 'warn'}"></span>Thread BR: ${c.thread_routers || 0}`;
+
+  const fab = d.fabric || {};
+  const allCast = [...(fab.cast_devices || []), ...(fab.cast_groups || [])];
+
+  // Populate TTS target select
+  const sel = $('tts-target');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  allCast.forEach(item => {
+    const label = `${item.kind === 'cast_group' ? '🔊 [Group] ' : '📺 '}${item.name}`;
+    sel.add(new Option(label, item.name));
+  });
+  if (prev && allCast.some(x => x.name === prev)) sel.value = prev;
+
+  // Render Cast devices + groups
+  const cl = $('cast-list');
+  cl.innerHTML = '';
+  if (!allCast.length) {
+    cl.innerHTML = '<div class="meta">No Google Cast devices found on LAN yet. Click Rescan LAN Fabric.</div>';
+  } else {
+    allCast.forEach(dev => {
+      const card = document.createElement('div');
+      card.className = 'item';
+      const badge = dev.kind === 'cast_group' ? 'Speaker Group' : dev.model;
+      const eureka = dev.eureka ? ` · Cast ${dev.eureka.cast_build_revision || ''}` : '';
+      card.innerHTML = `
+        <div class="item-top">
+          <div>
+            <div class="item-name">${dev.kind === 'cast_group' ? '🔊' : '📺'} ${esc(dev.name)}</div>
+            <div class="meta">${esc(badge)} · ${esc(dev.ip)}:${dev.port}${esc(eureka)}</div>
+          </div>
+          <div class="grp">
+            <button class="btn" onclick="probeCast(${JSON.stringify(dev.name)}, this)">Status</button>
+            <button class="btn amber" onclick="setCastVol(${JSON.stringify(dev.name)}, null, true)">🔇 Mute</button>
+            <button class="btn danger" onclick="stopCast(${JSON.stringify(dev.name)})">⏹ Stop</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="meta">Vol</span>
+          <input type="range" min="0" max="100" value="35" style="flex:1" onchange="setCastVol(${JSON.stringify(dev.name)}, Number(this.value), false)" />
+          <span class="meta" data-status-for="${esc(dev.name)}">ready</span>
+        </div>`;
+      cl.appendChild(card);
+    });
+  }
+
+  // Render Matter nodes & commissionable devices
+  const mn = $('matter-nodes');
+  mn.innerHTML = '';
+  const nodes = fab.matter_nodes || [];
+  const comm = fab.matter_commissionable || [];
+  if (!nodes.length && !comm.length) {
+    mn.innerHTML = '<div class="meta">No _matter._tcp or _matterc._tcp advertisements found yet.</div>';
+  }
+  nodes.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">🔷 Matter Operational Node</div>
+          <div class="meta">Fabric: <code>${esc(n.fabric_id)}</code> · Node: <code>${esc(n.node_id)}</code></div>
+          <div class="meta">${esc(n.hostname)} · ${esc(n.ip)}:${n.port} (${esc(n.protocol)})</div>
+        </div>
+        <span class="chip"><span class="dot ok"></span>Online</span>
+      </div>`;
+    mn.appendChild(el);
+  });
+  comm.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">✨ Commissionable Matter Device: ${esc(n.name)}</div>
+          <div class="meta">Discriminator: <code>${esc(n.discriminator || '?')}</code> · VP: <code>${esc(n.vendor_product || '?')}</code> · ${esc(n.ip)}:${n.port}</div>
+        </div>
+        <span class="chip"><span class="dot warn"></span>Ready to Pair</span>
+      </div>`;
+    mn.appendChild(el);
+  });
+
+  // Render Thread Border Routers
+  const tl = $('thread-list');
+  tl.innerHTML = '';
+  (fab.thread_routers || []).forEach(tr => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">🧵 Thread Border Router: ${esc(tr.network_name)}</div>
+          <div class="meta">${esc(tr.vendor)} ${esc(tr.model)} · Thread ${esc(tr.thread_version || '?')} · ${esc(tr.ip)}:${tr.port}</div>
+        </div>
+        <span class="chip"><span class="dot ok"></span>MeshCoP</span>
+      </div>`;
+    tl.appendChild(el);
+  });
+
+  // Connectors summary
+  const cn = d.connectors || {};
+  $('connector-badges').innerHTML =
+    `Connectors: Cast v2 <b>${cn.local_cast_v2?.ready ? 'READY' : 'OFF'}</b> · ` +
+    `Avahi Matter <b>${cn.local_mdns_matter?.ready ? 'READY' : 'OFF'}</b> · ` +
+    `Matter Server <b>${cn.matter_server?.configured ? 'CONFIGURED' : 'not set'}</b> · ` +
+    `Home Assistant <b>${cn.home_assistant?.configured ? 'CONFIGURED' : 'not set'}</b> · ` +
+    `chip-tool <b>${cn.chip_tool?.installed ? 'installed' : 'not installed'}</b>`;
+
+  // Scenes
+  const sl = $('scene-list');
+  sl.innerHTML = '';
+  (d.scenes || []).forEach(sc => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div class="item-name">${esc(sc.icon || '⚡')} ${esc(sc.name)}</div>
+        <button class="btn neon" onclick="runScene(${JSON.stringify(sc.id)})">▶ Run</button>
+      </div>
+      <div class="meta">${esc(sc.description || '')} (${(sc.steps || []).length} steps)</div>`;
+    sl.appendChild(el);
+  });
+
+  // MIDI->Home triggers
+  const trl = $('trigger-list');
+  trl.innerHTML = '';
+  (d.midi_triggers || []).forEach(tr => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.justifyContent = 'space-between';
+    row.innerHTML = `
+      <span class="meta">${esc(tr.name)} → <code>${esc(tr.scene_id)}</code></span>
+      <button class="btn ${tr.enabled ? 'neon' : ''}" onclick="toggleTrigger(${JSON.stringify(tr.id)}, ${!tr.enabled})">
+        ${tr.enabled ? 'ON' : 'OFF'}
+      </button>`;
+    trl.appendChild(row);
+  });
+
+  // History log
+  const hist = d.history || [];
+  $('history-log').textContent = hist.length
+    ? hist.map(h => `[${new Date((h.ts || 0) * 1000).toLocaleTimeString()}] ${h.ok ? 'OK ' : 'ERR'} (${h.kind}) ${h.summary}`).join('\n')
+    : 'No orchestrator actions logged yet.';
+}
+
+function renderWirelessMidi(w) {
+  if (!w || !w.ok) return;
+  $('chip-wmidi').innerHTML = `<span class="dot ${w.running ? 'ok' : 'err'}"></span>Wireless MIDI: ${w.running ? `ON (${w.peer_count} peers)` : 'OFF'}`;
+  $('wmidi-summary').innerHTML = `
+    <div class="item-top">
+      <div>
+        <div class="item-name">${esc(w.session_name)} <span class="meta">(${esc(w.ssrc_hex)})</span></div>
+        <div class="meta">RTP-MIDI UDP <b>:${w.control_port}/:${w.data_port}</b> · Raw UDP <b>:${w.udp_port}</b> · mDNS: <b>${w.mdns_advertising ? 'Advertising _apple-midi._udp' : 'Off'}</b></div>
+        <div class="meta">RX: <b>${w.rx_total}</b> msgs · TX: <b>${w.tx_total}</b> msgs · Uptime: ${w.uptime_sec}s</div>
+      </div>
+      <div class="grp">
+        <button class="btn ${w.running ? 'danger' : 'neon'}" onclick="wmidiCmd('${w.running ? 'stop' : 'start'}')">${w.running ? 'Stop' : 'Start'}</button>
+        <a href="/piano" class="btn blue">Open Piano Bench ↗</a>
+      </div>
+    </div>`;
+
+  const pl = $('wmidi-peers');
+  pl.innerHTML = '';
+  const rtp = w.rtp_peers || [];
+  const udp = w.udp_peers || [];
+  if (!rtp.length && !udp.length) {
+    pl.innerHTML = '<div class="meta">No wireless MIDI peers connected yet. Open macOS Audio MIDI Setup (Network), Windows rtpMIDI, or power on Pico 2 W.</div>';
+  }
+  rtp.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">📡 RTP-MIDI: ${esc(p.name)}</div>
+          <div class="meta">${esc(p.ip)}:${p.ctrl_port}/${p.data_port} · ${p.ready ? 'READY' : 'handshaking'} · RTT: ${p.rtt_ms != null ? p.rtt_ms + 'ms' : '—'} · RX ${p.rx_msgs} / TX ${p.tx_msgs}</div>
+        </div>
+        <button class="btn danger" onclick="disconnectPeer(${JSON.stringify(p.id)})">Disconnect</button>
+      </div>`;
+    pl.appendChild(el);
+  });
+  udp.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">🔌 UDP MIDI: ${esc(p.name)}</div>
+          <div class="meta">${esc(p.ip)}:${p.port} · RX ${p.rx_msgs} / TX ${p.tx_msgs}${p.meta?.ota_url ? ` · OTA: ${esc(p.meta.ota_url)}` : ''}</div>
+        </div>
+        <button class="btn danger" onclick="disconnectPeer(${JSON.stringify(p.id)})">Remove</button>
+      </div>`;
+    pl.appendChild(el);
+  });
+}
+
+async function refreshAll(force = false) {
+  const [h, w] = await Promise.all([
+    api(`/api/home/status?force=${force ? 1 : 0}&eureka=${force ? 1 : 0}`),
+    api('/api/midi/wireless/status'),
+  ]);
+  renderHome(h);
+  renderWirelessMidi(w);
+  if (force) toast('LAN fabric rescanned');
+}
+
+async function probeCast(target, btn) {
+  if (btn) btn.disabled = true;
+  const r = await postJson('/api/home/cast/status', { target });
+  if (btn) btn.disabled = false;
+  if (!r.ok) return toast(r.error || 'Status failed', true);
+  const apps = (r.applications || []).map(a => a.name).join(', ') || 'Idle';
+  const lbl = document.querySelector(`[data-status-for="${CSS.escape(target)}"]`);
+  if (lbl) lbl.textContent = `Vol ${r.volume_pct ?? '?'}%${r.muted ? ' (muted)' : ''} · ${apps}`;
+  toast(`${target}: Vol ${r.volume_pct ?? '?'}% · ${apps}`);
+}
+
+async function setCastVol(target, level, muted) {
+  const r = await postJson('/api/home/cast/volume', { target, level, muted });
+  if (!r.ok) return toast(r.error || 'Volume failed', true);
+  toast(`${target}: Vol ${r.volume_pct}%${r.muted ? ' (muted)' : ''}`);
+  refreshAll(false);
+}
+
+async function stopCast(target) {
+  const r = await postJson('/api/home/cast/stop', { target });
+  if (!r.ok) return toast(r.error || 'Stop failed', true);
+  toast(`${target}: stopped ${(r.stopped || []).join(', ') || 'nothing active'}`);
+  refreshAll(false);
+}
+
+async function speakNow() {
+  const target = $('tts-target').value;
+  const text = $('tts-text').value.trim();
+  if (!target || !text) return toast('Pick a speaker/group and enter text', true);
+  toast(`Synthesizing & casting to ${target}…`);
+  const r = await postJson('/api/home/cast/speak', { target, text });
+  if (!r.ok) return toast(r.error || 'Speak failed', true);
+  $('tts-text').value = '';
+  toast(`Broadcast sent to ${target}`);
+  refreshAll(false);
+}
+
+async function runScene(id) {
+  toast(`Running scene ${id}…`);
+  const r = await postJson('/api/home/scenes/run', { id });
+  toast(r.ok ? `Scene '${r.scene_name}' complete` : `Scene partial/error: ${r.error || 'check log'}`, !r.ok);
+  refreshAll(false);
+}
+
+async function toggleTrigger(id, enabled) {
+  const r = await postJson('/api/home/triggers', { id, enabled });
+  if (!r.ok) return toast(r.error || 'Failed', true);
+  toast(`Trigger ${enabled ? 'enabled' : 'disabled'}`);
+  refreshAll(false);
+}
+
+async function decodeMatter() {
+  const code = $('matter-code').value.trim();
+  if (!code) return;
+  const r = await postJson('/api/home/matter/decode', { code });
+  const box = $('matter-decode-out');
+  box.style.display = 'block';
+  box.textContent = JSON.stringify(r, null, 2);
+}
+
+async function runNL(execute) {
+  const prompt = $('nl-input').value.trim();
+  if (!prompt) return;
+  const box = $('nl-out');
+  box.style.display = 'block';
+  box.textContent = execute ? 'Planning & executing via aios-router…' : 'Planning via aios-router…';
+  const r = await postJson('/api/home/nl', { prompt, execute });
+  box.textContent = JSON.stringify(r, null, 2);
+  if (r.model) $('nl-model').textContent = r.model;
+  if (execute) refreshAll(false);
+}
+
+async function wmidiCmd(action) {
+  const r = await postJson(`/api/midi/wireless/${action}`, {});
+  toast(r.ok ? `Wireless MIDI ${action}: OK` : (r.error || 'Failed'), !r.ok);
+  refreshAll(false);
+}
+
+async function connectMidiPeer() {
+  const kind = $('wmidi-kind').value;
+  const host = $('wmidi-host').value.trim();
+  const port = Number($('wmidi-port').value || (kind === 'udp' ? 5006 : 5004));
+  if (!host) return toast('Enter a host or IP', true);
+  const r = await postJson('/api/midi/wireless/connect', { kind, host, port, save: true });
+  toast(r.ok ? `Connected/invited ${host}:${port}` : (r.error || 'Failed'), !r.ok);
+  setTimeout(() => refreshAll(false), 600);
+}
+
+async function disconnectPeer(peer_id) {
+  const r = await postJson('/api/midi/wireless/disconnect', { peer_id });
+  toast(r.ok ? `Disconnected ${peer_id}` : (r.error || 'Failed'), !r.ok);
+  refreshAll(false);
+}
+
+async function discoverMidiPeers() {
+  toast('Scanning LAN for _apple-midi._udp peers…');
+  const r = await api('/api/midi/wireless/discover');
+  const box = $('wmidi-lan');
+  box.innerHTML = '';
+  const peers = r.peers || [];
+  if (!peers.length) {
+    box.innerHTML = '<div class="meta">No external _apple-midi._udp peers advertising on LAN right now.</div>';
+    return;
+  }
+  peers.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">🔍 ${esc(p.name)}</div>
+          <div class="meta">${esc(p.hostname)} · ${esc(p.ip)}:${p.port}</div>
+        </div>
+        <button class="btn neon" onclick="quickConnectRtp(${JSON.stringify(p.ip)}, ${p.port}, ${JSON.stringify(p.name)})">Invite</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+
+async function quickConnectRtp(host, port, name) {
+  const r = await postJson('/api/midi/wireless/connect', { kind: 'rtp', host, port, name });
+  toast(r.ok ? `Invited ${name} (${host}:${port})` : (r.error || 'Failed'), !r.ok);
+  setTimeout(() => refreshAll(false), 600);
+}
+
+refreshAll(false);
+setInterval(() => refreshAll(false), 12000);
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

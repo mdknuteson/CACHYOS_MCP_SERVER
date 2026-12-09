@@ -1,0 +1,15 @@
+{
+  "version": "v5.1",
+  "codename": "Amber Hull",
+  "tag": "v5.1-amber-hull",
+  "branch": "v5.1-amber-hull",
+  "released_at": "2026-12-02",
+  "aios_ctl": "v5",
+  "policy": {
+    "minor_3_to_10": "vN.xx",
+    "minor_over_10": "vN.x",
+    "major_os_or_backend": "vN.0",
+    "naming_format": "Adjective Noun"
+  },
+  "summary": "Dystopian utilitarian Phosphor Amber CRT mainframe UI across all 10 Cockpit decks and Web Console, unified function-key shell, crisp SVG Home icon on every submenu, mainframe boot/login terminal gate, and toggleable 1979 MU-TH-UR 6000 computing audio engine."
+}

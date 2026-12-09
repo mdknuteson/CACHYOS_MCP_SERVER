@@ -1,0 +1,14 @@
+[Unit]
+Description=AI_OS 3-2-1 Encrypted Backup Vault (restic on SAS3008 + optional rclone cloud sync)
+After=local-fs.target mnt-sas3008.mount mnt-nvme\x2dfast.mount
+
+[Service]
+Type=oneshot
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+ExecStartPre=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py init
+ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py backup --tag nightly
+ExecStartPost=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py cloud-sync
+Nice=18
+IOSchedulingClass=idle

@@ -1,0 +1,37 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 42,
+      "steps": 24,
+      "cfg": 6.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "wan2.1_i2v.safetensors" }
+  },
+  "5": {
+    "class_type": "EmptyLatentVideo",
+    "inputs": { "width": 768, "height": 512, "length": 49, "batch_size": 1 }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "text": "", "clip": ["4", 1] }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "text": "blurry, jitter, watermark", "clip": ["4", 1] }
+  },
+  "8": {
+    "class_type": "SaveVideo",
+    "inputs": { "filename_prefix": "aios_comfy_vid", "samples": ["3", 0] }
+  }
+}

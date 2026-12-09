@@ -1,0 +1,12 @@
+[Unit]
+Description=Periodic AI_OS workspace mirror to SAS3008 (every 30 minutes)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+RandomizedDelaySec=90
+Persistent=true
+Unit=aios-workspace-sync.service
+
+[Install]
+WantedBy=timers.target

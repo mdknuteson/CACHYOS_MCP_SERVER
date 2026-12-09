@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "/mnt/nvme-fast/venvs/compute/bin/python",
+  "python.venvPath": "/mnt/nvme-fast/venvs",
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": [
+    "/home/mknuteson/AI_OS"
+  ]
+}

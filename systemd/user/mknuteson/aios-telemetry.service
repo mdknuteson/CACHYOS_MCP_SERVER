@@ -1,0 +1,9 @@
+[Unit]
+Description=AI_OS Continuous Physical Telemetry Sample
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -lc 'echo "/usr/bin/python3 /home/mknuteson/AI_OS/aios_telemetry.py sample" | /usr/bin/newgrp ai-collab'
+Nice=15
+IOSchedulingClass=idle

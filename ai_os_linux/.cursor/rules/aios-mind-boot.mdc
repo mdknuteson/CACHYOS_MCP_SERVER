@@ -1,0 +1,14 @@
+---
+description: Turn-1 AI_OS mind boot ritual (persona + machine state)
+globs:
+alwaysApply: true
+---
+
+On the **first substantive agent turn** of each chat (before probing the OS), load shared context:
+
+1. Run **`aios mind boot --oneline`** (preferred) or **`aios mind boot`** for the brief view.
+2. Alternatively: MCP tool **`aios_session_boot`** or **`curl -s http://127.0.0.1:8109/mcp`** with `tools/call` for the same packet (includes `ritual_oneline`).
+3. Respect **`contract.persona`** (Mack), **`mode_hints`** (`dream` | `work` | `both`), and **`exit_phrase`** (`wake me up`).
+4. Do **not** re-probe hardware if telemetry in the packet is recent; use **`osq`** / MCP for deltas only.
+
+**Canonical workspace:** `/home/mknuteson/AI_OS`. If opened on SAS, use `/mnt/sas3008/AI_OS/live-mirror` (synced every 30m); read `workspace_canonical.json` at `/mnt/sas3008/AI_OS/`.

@@ -1,0 +1,26 @@
+{
+  "base_mount": "/mnt/CLOUD",
+  "stash": {
+    "github_repo": "",
+    "install_path": "/mnt/CLOUD/projects/stash-mcp",
+    "graphql_url": "http://127.0.0.1:9999/graphql",
+    "mcp_http_port": 8112,
+    "library_roots": [
+      "/mnt/CLOUD/GDRIVE"
+    ]
+  },
+  "ai_overhaul": {
+    "github_repo": "",
+    "install_path": "/mnt/CLOUD/projects/ai-overhaul",
+    "mcp_http_port": 8113,
+    "workspace_roots": [
+      "/mnt/CLOUD",
+      "/home/mknuteson/AI_OS"
+    ]
+  },
+  "mack_chat": {
+    "http_port": 8114,
+    "router_url": "http://127.0.0.1:8099/v1/chat/completions",
+    "default_route": "grok-fast"
+  }
+}

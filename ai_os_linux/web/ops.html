@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // OPS CONSOLE — DELL PRECISION 7910</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <h1 class="brand-title">SUBSYSTEM // OPS &amp; BACKCHANNEL LEDGER <span class="pill" id="release-pill" style="font-size:0.68rem;vertical-align:middle">v5.1 · AMBER HULL</span></h1>
+      <div class="brand-sub">Hardware Telemetry · LAN &amp; Tailscale HTTPS · Security PIN · OS Drift Ledger</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="pill" id="status-pill">connecting...</div>
+    <button class="sm" type="button" onclick="openOpsFairyModal()" title="Post a Thought Fairy to the AI Cockpit Bulletin Board">[+] THOUGHT FAIRY</button>
+    <a id="ops-board-link" href="http://127.0.0.1:8110/board" target="_blank" rel="noopener" style="text-decoration:none"><button class="sm ghost" type="button">BOARD ↗</button></a>
+  </div>
+</header>
+
+<main class="ops-grid">
+  <section class="card">
+    <h2>Live Physical Pulse (10s)</h2>
+    <div class="grid2" id="vitals-grid"></div>
+    <div class="item"><pre id="storage-line">Loading storage tiers...</pre></div>
+  </section>
+
+  <section class="card">
+    <h2>Network &amp; Tailscale HTTPS Endpoints</h2>
+    <div class="list" id="lan-list" style="max-height:310px">Loading endpoints...</div>
+  </section>
+
+  <section class="card">
+    <h2>Service Health <span class="pill" id="wd-pill" style="font-size:0.7rem">watchdog …</span></h2>
+    <div class="list" id="svc-list" style="max-height:310px">Loading services...</div>
+  </section>
+
+  <section class="card" id="access-card" style="grid-column:1 / -1">
+    <h2>Emergency Access, SSH Toggle &amp; Loopback Host Console</h2>
+    <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div class="item" style="flex:1;min-width:220px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><b>SSH Service (:22)</b> <span class="tag" id="ssh-badge">checking…</span></div>
+          <div style="display:flex;gap:6px">
+            <button class="primary sm" id="btn-ssh-on" onclick="setSsh('on')">SSH ON</button>
+            <button class="danger sm" id="btn-ssh-off" onclick="setSsh('off')">SSH OFF</button>
+          </div>
+        </div>
+        <div id="ssh-detail" style="font-size:0.74rem;color:var(--muted);margin-top:4px">Fail-open emergency toggle (LAN + Tailscale)</div>
+      </div>
+
+      <div class="item" style="flex:1;min-width:240px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><b>RDP VM (aios-rdp)</b> <span class="tag" id="rdp-badge">checking…</span></div>
+          <div style="display:flex;gap:6px">
+            <button class="sm" onclick="ctrlRdpVm('wake')">Wake</button>
+            <button class="sm ghost" onclick="ctrlRdpVm('stop')">Stop</button>
+          </div>
+        </div>
+        <div id="rdp-detail" style="font-size:0.74rem;color:var(--muted);margin-top:4px">On-demand wake-on-connect KVM RDP</div>
+      </div>
+
+      <div class="item" style="flex:1;min-width:240px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><b>Host Console (Loopback)</b> <span class="tag" id="tty-badge">checking…</span></div>
+          <div style="display:flex;gap:6px">
+            <button class="primary sm" onclick="toggleConsole()">Toggle Terminal</button>
+            <a href="/ops/console/" target="_blank" rel="noopener" style="text-decoration:none"><button class="sm ghost" type="button">Pop Out ↗</button></a>
+          </div>
+        </div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:4px">127.0.0.1:7681 · tmux · run <code>sudo -i</code> for root</div>
+      </div>
+    </div>
+
+    <div class="row" id="login-planes-strip" style="flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+
+    <div id="console-wrap" style="display:none;margin-top:8px">
+      <div class="row" style="gap:6px;margin-bottom:6px">
+        <input id="ops-paste-in" placeholder="Paste/type command to send into terminal (works on plain HTTP)..." style="flex:1" onkeydown="if(event.key==='Enter')opsPaste(true)" />
+        <button class="sm" onclick="opsPaste(false)">📋 Paste</button>
+        <button class="sm primary" onclick="opsPaste(true)">↵ Run</button>
+        <button class="sm ghost" onclick="opsPasteShared()">⇄ Shared Clip</button>
+        <button class="sm ghost" onclick="opsCopyScreen()">📄 Copy Screen</button>
+      </div>
+      <iframe id="console-frame" src="about:blank" allow="clipboard-read; clipboard-write" style="width:100%;height:420px;border:1px solid var(--border);border-radius:10px;background:#000"></iframe>
+    </div>
+  </section>
+
+  <section class="card" id="hw-ctl-card" style="grid-column:1 / -1">
+    <h2>Level 5 Hardware, USB &amp; Flash Control Plane <span class="pill" id="ctl-ver-pill" style="font-size:0.7rem">aios-ctl …</span></h2>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <button class="sm" onclick="runCtl(['doctor'])">🩺 Doctor</button>
+      <button class="sm" onclick="runCtl(['usb','list'])">🔌 USB List</button>
+      <button class="sm" onclick="runCtl(['tool','doctor'])">🛠️ Tool Doctor</button>
+      <button class="sm" onclick="runCtl(['flash','status'])">⚡ Flash Status</button>
+      <button class="sm" onclick="runCtl(['snapshot','cockpit-ops'])">📸 Snapshot</button>
+      <button class="sm" onclick="runCtl(['btrfs-maint','scrub-status'])">💾 Btrfs Scrub</button>
+      <button class="sm" onclick="runCtl(['btrfs-maint','trim-nvme'])">⚡ NVMe Trim</button>
+      <button class="sm" onclick="runCtl(['audit','25'])">📜 Audit</button>
+      <input id="ctl-custom-in" placeholder="Custom allowlisted args (e.g. usb resolve 5-1.4)" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')runCustomCtl()" />
+      <button class="primary sm" onclick="runCustomCtl()">Run aios-ctl</button>
+    </div>
+    <div class="item" style="min-height:90px;max-height:260px;overflow:auto"><pre id="ctl-out">Click any aios-ctl v5 control action above to inspect USB ports, odin4/toolchain health, flash status, or OS diagnostics.</pre></div>
+  </section>
+
+  <section class="card" id="backchannel-card" style="grid-column:1 / -1">
+    <h2>Antigravity OS Backchannel &amp; Config Drift Ledger <span class="pill" id="bc-pill" style="font-size:0.7rem">connecting…</span></h2>
+    <div class="grid2" id="bc-summary-grid" style="margin-bottom:8px"></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <button class="primary sm" onclick="bcCaptureSnapshot()">📸 Capture Config Baseline</button>
+      <button class="sm" onclick="refreshBackchannel()">🔍 Check Live Drift</button>
+      <button class="sm" onclick="bcExec(['refresh'],'Cockpit OS knowledge refresh')">🔄 Refresh OS Knowledge DB</button>
+      <button class="sm" onclick="bcExec(['backup'],'Cockpit immutable backup')">💾 Immutable Backup</button>
+      <button class="sm" onclick="bcExec(['pkg-upgrade'],'Cockpit transactional system upgrade')">📦 System Upgrade (Snapper)</button>
+      <input id="bc-cmd-in" placeholder="Transactional backchannel op (e.g. pkg-install htop | sysctl-tune vm.swappiness 10)" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')bcExecCustom(false)" />
+      <button class="sm ghost" onclick="bcExecCustom(true)">Dry Run</button>
+      <button class="primary sm" onclick="bcExecCustom(false)">Execute &amp; Track</button>
+    </div>
+    <div class="grid2" style="gap:12px">
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">🧭 Live OS Config Drift vs Latest Baseline</div>
+        <div class="item" style="max-height:220px;overflow:auto"><pre id="bc-drift-out" style="white-space:pre-wrap;font-size:0.74rem">Checking config drift...</pre></div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">📋 Backchannel Execution Ledger (Before/After Diffs &amp; Rollback)</div>
+        <div class="list" id="bc-ops-list" style="max-height:220px">Loading ledger...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="rollup-card" style="grid-column:1 / -1">
+    <h2>Cross-System Rollup — Bulletin Board, Mesh Nodes, Goals &amp; Agent Changes <span class="row" style="gap:6px;display:inline-flex;float:right"><button class="sm ghost" onclick="refreshRollup()">↻ Refresh Rollup</button></span></h2>
+    <div class="grid2" style="gap:12px">
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">📌 Bulletin Board (Thought Fairies · :8110)</div>
+        <div class="list" id="rollup-board" style="max-height:240px">Loading board...</div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">📜 Unified Change &amp; Audit Feed (changes.log + REA + DB)</div>
+        <div class="list" id="rollup-changes" style="max-height:240px">Loading changes...</div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">🎯 Active Goals &amp; Mesh Nodes</div>
+        <div class="list" id="rollup-goals-mesh" style="max-height:220px">Loading goals &amp; mesh...</div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--cyan)">🧭 In-Flight Agent Checkpoint (state.md &amp; WebConsole git)</div>
+        <div class="item" style="max-height:220px;overflow:auto"><pre id="rollup-inflight" style="white-space:pre-wrap;font-size:0.74rem">Loading checkpoint...</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>PIN Lock &amp; LAN Access (Security)</h2>
+    <div class="item" id="pin-status">Checking PIN state...</div>
+    <div class="row">
+      <input id="new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="4–12 digit PIN (blank to disable)" />
+      <button class="primary sm" onclick="savePin()">Set PIN</button>
+      <button class="danger sm" onclick="disablePin()">Disable PIN</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Direct Router &amp; Grok CLI Chat</h2>
+    <div class="row">
+      <select id="chat-model"></select>
+      <input id="chat-in" placeholder="Direct router prompt..." onkeydown="if(event.key==='Enter')sendRouterChat()" />
+      <button class="sm" onclick="sendRouterChat()">Send</button>
+    </div>
+    <div class="item" style="min-height:120px;max-height:240px;overflow:auto"><pre id="chat-out">Pick a route and send a prompt.</pre></div>
+  </section>
+
+  <section class="card">
+    <h2>OS Knowledge Search (FTS5)</h2>
+    <div class="row">
+      <input id="search-in" placeholder="Search packages, sysctls, hardware..." onkeydown="if(event.key==='Enter')doOsSearch()" />
+      <button class="sm" onclick="doOsSearch()">Search</button>
+    </div>
+    <div class="list" id="search-out"></div>
+  </section>
+
+  <section class="card">
+    <h2>Durable Mental State (Lessons &amp; Decisions)</h2>
+    <div class="list" id="memory-list"></div>
+  </section>
+
+  <section class="card">
+    <h2>Recorded Experiments</h2>
+    <div class="list" id="exp-list"></div>
+  </section>
+
+  <section class="card">
+    <h2>Continuity Timeline Journal</h2>
+    <div class="list" id="journal-list"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script>
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function api(url,opts){
+  const r=await fetch(url,opts);
+  if(r.status===401){document.getElementById('status-pill').textContent='locked - unlock on the Studio page (/)';const e=new Error('locked');e.locked=true;throw e;}
+  return r.json();
+}
+function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400);}
+async function copyUrl(u){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u);showToast('Copied '+u);return;}}catch(e){}
+  const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;top:-9999px';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('Copied '+u);
+}
+const c2f=c=>(c===null||c===undefined||isNaN(c))?'--':(Number(c)*9/5+32).toFixed(1);
+async function refreshPulse(){
+  const r=await api('/api/pulse');const s=r.live;
+  document.getElementById('status-pill').textContent=`${s.sched_ext_ops} · fail=${s.failed_sys_units}/${s.failed_usr_units} · ${s.ts.slice(11,19)}Z`;
+  document.getElementById('vitals-grid').innerHTML=[
+    ['CPU Load',`${s.load1} / ${s.load5} / ${s.load15}`],
+    ['Xeon Sockets',`CPU0 ${c2f(s.cpu_pkg0_c)}°F · CPU1 ${c2f(s.cpu_pkg1_c)}°F`],
+    ['RAM / zram',`${s.mem_used_gb} / ${(s.mem_used_gb+s.mem_avail_gb).toFixed(0)} GiB`],
+    ['GTX 960 GPU',`${c2f(s.gpu_c)}°F · ${s.gpu_vram_used_mb} MiB`],
+    ['NVMe Temps',`OS ${c2f(s.nvme_os_c)}°F · Fast ${c2f(s.nvme_fast_c)}°F`],
+    ['Telemetry',`${r.sample_count} samples · ${r.router_events} routes`],
+  ].map(([l,v])=>`<div class="stat"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('');
+  document.getElementById('storage-line').textContent=`OS NVMe (/): ${s.root_use_pct}%  |  Racecar (/mnt/nvme-fast): ${s.nvme_fast_use_pct}%  |  RAID10 (/mnt/sas3008): ${s.sas3008_use_pct}%`;
+}
+async function refreshNet(){
+  const n=await api('/api/network');
+  document.getElementById('lan-list').innerHTML=(n.services||[]).map(s=>
+    `<div class="item"><div class="row" style="justify-content:space-between"><div><span class="tag ok">${escHtml(s.badge||(':'+s.port))}</span><b>${escHtml(s.name)}</b></div>`+
+    `<button class="sm" onclick='copyUrl(${JSON.stringify(s.url)})'>Copy</button></div>`+
+    `<div style="font-family:ui-monospace,monospace;font-size:0.76rem;color:var(--cyan);margin-top:4px;word-break:break-all">${escHtml(s.url)}</div>`+
+    (s.mdns?`<div style="font-size:0.72rem;color:var(--muted)">mDNS: ${escHtml(s.mdns)}</div>`:'')+`</div>`
+  ).join('');
+}
+async function refreshPin(){
+  const r=await api('/api/auth/status');
+  document.getElementById('pin-status').innerHTML=r.pin_enabled
+    ?'<span class="tag ok">ENABLED</span> PIN required for every client (LAN, tailnet, localhost); internal services use the service token.'
+    :(r.lan_policy==='open'
+      ?'<span class="tag busy">DISABLED</span> LAN policy is <b>open</b>: anyone on 192.168.8.0/24 can use chat, media and device controls.'
+      :'<span class="tag busy">NO PIN</span> Localhost + Tailnet are trusted; <b>LAN clients are locked</b> until you set a PIN here (they then sign in with it).')+` <span style="color:var(--muted)">(you: ${escHtml(r.tier)})</span>`;
+}
+async function savePin(){
+  const pin=document.getElementById('new-pin').value.trim();
+  if(pin.length<4){showToast('Use at least 4 digits');return;}
+  const r=await api('/api/auth/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+  if(r.ok){document.getElementById('new-pin').value='';refreshPin();showToast('PIN enabled');}else showToast(r.error||'failed');
+}
+async function disablePin(){
+  const r=await api('/api/auth/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:''})});
+  if(r.ok){refreshPin();showToast('PIN disabled');}
+}
+async function refreshServices(){
+  const r=await api('/api/services');
+  const up=r.services.filter(s=>s.up).length;
+  document.getElementById('svc-list').innerHTML=r.services.map(s=>{
+    const age=s.age_sec==null?'':` · up ${s.age_sec<3600?Math.round(s.age_sec/60)+'m':(s.age_sec/3600).toFixed(1)+'h'}`;
+    const http=s.http_ok===null?'':(s.http_ok?' · http ok':' · <b style="color:#f87171">http FAIL</b>');
+    return `<div class="item"><span class="tag ${s.up?'ok':'busy'}">${s.up?'UP':escHtml(s.state)}</span><b>${escHtml(s.label)}</b>${s.watch?' <span class="tag">watched</span>':''}<div style="font-size:0.72rem;color:var(--muted)">${escHtml(s.unit)}${age}${http}</div></div>`;
+  }).join('');
+  const w=r.watchdog||{};
+  const pill=document.getElementById('wd-pill');
+  pill.textContent=`${up}/${r.services.length} up · watchdog ${w.status||'unknown'}`;
+}
+async function refreshMemory(){
+  const m=await api('/api/memory');
+  document.getElementById('exp-list').innerHTML=m.experiments.map(e=>`<div class="item"><span class="tag ${e.status}">${e.status}</span><b>${escHtml(e.name)}</b> (${e.duration_sec}s)<pre>${escHtml(e.metrics_json)}</pre></div>`).join('')||'<div class="item">None</div>';
+  document.getElementById('journal-list').innerHTML=m.journal.map(j=>`<div class="item"><span class="tag ${j.state}">${j.state}</span><b>${j.ts.slice(0,16)}Z</b><br/>${escHtml(j.summary)}</div>`).join('')||'<div class="item">None</div>';
+  document.getElementById('memory-list').innerHTML=[
+    ...m.lessons.map(l=>`<div class="item"><span class="tag">${escHtml(l.domain)}</span><b>${escHtml(l.title)}</b><br/>${escHtml(l.detail)}</div>`),
+    ...m.decisions.map(d=>`<div class="item"><span class="tag ok">decision</span><b>${escHtml(d.topic)}</b>: ${escHtml(d.decision)}</div>`)
+  ].join('');
+}
+async function loadModels(){
+  const ms=await api('/api/chat/models');
+  document.getElementById('chat-model').innerHTML=ms.map(m=>`<option value="${escHtml(m.id)}">${escHtml(m.label)}</option>`).join('');
+}
+async function sendRouterChat(){
+  const prompt=document.getElementById('chat-in').value.trim();if(!prompt)return;
+  const model=document.getElementById('chat-model').value||'auto';
+  document.getElementById('chat-out').textContent='Thinking...';
+  const r=await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model})});
+  document.getElementById('chat-out').textContent=r.ok?`[${r.model}]\n${r.text}`:JSON.stringify(r);
+}
+async function doOsSearch(){
+  const q=document.getElementById('search-in').value.trim();if(!q)return;
+  const rows=await api('/api/search?q='+encodeURIComponent(q));
+  document.getElementById('search-out').innerHTML=rows.map(r=>`<div class="item"><span class="tag">${escHtml(r.entity_type)}</span><b>${escHtml(r.title)}</b></div>`).join('')||'<div class="item">No matches</div>';
+}
+async function refreshAccess(){
+  try{
+    const a=await api('/api/ops/access');
+    const ssh=a.ssh||{};
+    const sb=document.getElementById('ssh-badge');
+    sb.className='tag '+(ssh.active?'ok':'busy');
+    sb.textContent=ssh.active?'ON (ACTIVE)':'OFF';
+    document.getElementById('ssh-detail').textContent=ssh.aios_ctl_supported
+      ?(ssh.active?'Port 22 open (LAN + Tailscale)':'Port 22 closed — click SSH ON to enable')
+      :('State: '+(ssh.state||'unknown')+' · '+(ssh.detail||'run root setup for toggle'));
+
+    const rdp=a.rdp_vm||{};
+    const rb=document.getElementById('rdp-badge');
+    rb.className='tag '+(rdp.ok?'ok':'busy');
+    rb.textContent=(rdp.vm_state||'offline').toUpperCase()+(rdp.listen_port?(' :'+rdp.listen_port):'');
+    document.getElementById('rdp-detail').textContent=`Conns: ${rdp.active_connections||0} · Idle: ${rdp.idle_sec||0}s/${rdp.idle_timeout_sec||900}s`+(rdp.last_wake_ms?` · Last wake: ${(rdp.last_wake_ms/1000).toFixed(1)}s`:'');
+
+    const cc=a.cockpit_console||{};
+    const tb=document.getElementById('tty-badge');
+    tb.className='tag '+(cc.ok?'ok':'busy');
+    tb.textContent=cc.ok?'READY':'OFFLINE';
+
+    const tl=a.text_login||{};
+    const gc=a.graphical_console||{};
+    const hmi=a.crowpanel_hmi||{};
+    const pills=[
+      ['Text TTY (tty2/tty1)', tl.ok, `tty1=${tl.tty1||'?'} tty2=${tl.tty2||'?'}`],
+      ['Host Console (LightDM)', gc.ok, gc.gpu_wedged?'GPU/NVIDIA SUSPEND STUCK':(gc.lightdm||'?')],
+      ['RDP VM Proxy', rdp.ok, rdp.unit||'?'],
+      ['Loopback ttyd', cc.ok, cc.unit||'?'],
+      ['CrowPanel Rescue HMI', hmi.ok, hmi.unit||'?'],
+    ];
+    document.getElementById('login-planes-strip').innerHTML=pills.map(([name,ok,det])=>
+      `<div class="item" style="padding:6px 10px"><span class="tag ${ok?'ok':'busy'}">${ok?'OK':'WARN'}</span> <b>${escHtml(name)}</b> <span style="font-size:0.72rem;color:var(--muted)">${escHtml(det)}</span></div>`
+    ).join('');
+  }catch(e){
+    if(!e.locked){document.getElementById('ssh-badge').textContent='agent offline';}
+  }
+}
+async function setSsh(action){
+  showToast('Setting SSH '+action.toUpperCase()+'...');
+  const r=await api('/api/ops/ssh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  showToast(r.ok?('SSH '+action.toUpperCase()+' OK'):('SSH error: '+(r.error||'failed')));
+  refreshAccess();
+}
+async function ctrlRdpVm(action){
+  showToast('RDP VM '+action+'...');
+  const r=await api('/api/ops/rdp-vm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  showToast(r.ok?('RDP VM '+action+' OK'):('RDP VM error: '+(r.error||'failed')));
+  refreshAccess();
+}
+function toggleConsole(){
+  const w=document.getElementById('console-wrap');
+  const f=document.getElementById('console-frame');
+  if(w.style.display==='none'){
+    w.style.display='block';
+    if(f.src==='about:blank')f.src='/ops/console/';
+  }else{
+    w.style.display='none';
+  }
+}
+async function opsPaste(run){
+  const el=document.getElementById('ops-paste-in');
+  const txt=el.value;if(!txt)return;
+  const r=await api('/api/ops/console/paste',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:run?(txt+'\n'):txt})});
+  if(r.ok){el.value='';showToast('Sent to console');}else showToast(r.error||'paste failed');
+}
+async function opsPasteShared(){
+  const c=await api('/api/clipboard');
+  if(!c.ok||!c.text){showToast('Shared clipboard empty');return;}
+  const r=await api('/api/ops/console/paste',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:c.text})});
+  showToast(r.ok?'Pasted from Shared Clipboard':(r.error||'paste failed'));
+}
+async function opsCopyScreen(){
+  const r=await api('/api/ops/console/capture');
+  if(!r.ok){showToast('Capture failed');return;}
+  await copyUrl(r.text||'');
+  fetch('/api/clipboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:r.text||''})}).catch(()=>{});
+}
+refreshPulse();refreshNet();refreshPin();refreshMemory();loadModels();refreshServices();refreshAccess();refreshRollup();refreshBackchannel();
+setInterval(refreshPulse,10000);setInterval(refreshServices,15000);setInterval(refreshAccess,10000);setInterval(refreshRollup,30000);setInterval(refreshBackchannel,60000);
+async function refreshBackchannel(){
+  try{
+    const d=await api('/api/ops/backchannel/state');
+    if(!d||!d.ok)return;
+    const ls=d.live_summary||{};const dr=d.drift||{};const base=d.baseline||{};
+    const pill=document.getElementById('bc-pill');
+    pill.textContent=`snap #${base.id||'?'} · drift=${dr.change_count||0} · ${d.ops_total||0} ops · MCP :8109`;
+    document.getElementById('bc-summary-grid').innerHTML=[
+      ['OS Fingerprint',`${ls.overall_sha256||'?'} · ${ls.kernel||''}`],
+      ['Tracked Config',`${ls.packages_count||0} pkgs · ${ls.units_count||0} units · ${ls.config_files_count||0} files`],
+      ['Snapper / UFW',`Snapper #${ls.snapper_latest_id||'?'} · ${ls.ufw_rules_count||0} UFW rules (${ls.ufw_sha256||''})`],
+      ['Backchannel DB',`${d.snapshots_total||0} baselines · ${d.ops_total||0} audited ops · scx=${ls.scx_sched||'none'}`],
+    ].map(([l,v])=>`<div class="stat"><div class="lbl">${l}</div><div class="val" style="font-size:0.82rem">${escHtml(v)}</div></div>`).join('');
+    document.getElementById('bc-drift-out').textContent=dr.has_drift
+      ?JSON.stringify(dr,null,2)
+      :`ZERO DRIFT — live OS matches baseline #${base.id} (${base.ts||''}, sha=${base.overall_sha256||''}).`;
+    document.getElementById('bc-ops-list').innerHTML=(d.recent_ops||[]).map(o=>{
+      const cls=o.ok?'ok':'danger';
+      const sn=o.snapper_pre?` · Snapper #${o.snapper_pre}→#${o.snapper_post}`:'';
+      const rb=o.rollback_cmd?`<div style="font-family:ui-monospace,monospace;font-size:0.7rem;color:var(--muted)">rollback: ${escHtml(o.rollback_cmd)}</div>`:'';
+      return `<div class="item"><span class="tag ${cls}">${o.ok?'OK':'ERR'}</span> <span class="tag">${escHtml(o.caller)}</span> <b>${escHtml(o.op_id)}</b> <code>aios-ctl ${escHtml((o.args||[]).join(' '))}</code><div style="font-size:0.72rem;color:var(--muted)">${escHtml((o.ts||'').slice(0,19))} · ${o.duration_sec}s · drift=${o.drift_count}${sn}</div>${rb}</div>`;
+    }).join('')||'<div class="item">No backchannel operations executed yet.</div>';
+  }catch(e){}
+}
+async function bcCaptureSnapshot(){
+  showToast('Capturing OS config baseline...');
+  const r=await api('/api/ops/backchannel/snapshot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:'manual cockpit baseline',caller:'cockpit-ops'})});
+  showToast(r.ok?`Saved baseline #${r.snapshot_id} (drift=${(r.diff||{}).change_count||0})`:(r.error||'snapshot failed'));
+  refreshBackchannel();
+}
+async function bcExec(args,reason,dryRun=false){
+  const out=document.getElementById('ctl-out');
+  out.textContent=`[backchannel${dryRun?' DRY-RUN':''}] aios-ctl ${args.join(' ')} ...`;
+  try{
+    const r=await api('/api/ops/backchannel/exec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args,reason:reason||'',caller:'cockpit-ops',dry_run:dryRun})});
+    out.textContent=JSON.stringify(r,null,2);
+    showToast(r.ok?(dryRun?'Dry run valid':`Backchannel ${r.op_id} OK`):(r.error||'backchannel failed'));
+    refreshBackchannel();refreshRollup();refreshServices();
+  }catch(e){out.textContent='Error: '+(e.message||e);}
+}
+function bcExecCustom(dryRun){
+  const raw=(document.getElementById('bc-cmd-in')?.value||'').trim();if(!raw)return;
+  bcExec(raw.split(/\s+/),'custom cockpit backchannel op',dryRun);
+}
+async function runCtl(args){
+  const out=document.getElementById('ctl-out');
+  out.textContent='Running: aios-ctl '+args.join(' ')+' ...';
+  try{
+    const r=await api('/api/ops/ctl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args})});
+    out.textContent=`[${r.ok?'OK':'ERR rc='+r.returncode} · ${r.duration_sec||0}s] aios-ctl ${(r.args||args).join(' ')}\n\n${r.output||'(no output)'}`;
+    showToast(r.ok?'aios-ctl OK':'aios-ctl failed');
+  }catch(e){
+    out.textContent='Error: '+(e.message||e);
+  }
+}
+function runCustomCtl(){
+  const el=document.getElementById('ctl-custom-in');
+  const raw=(el.value||'').trim();if(!raw)return;
+  runCtl(raw.split(/\s+/));
+}
+async function refreshRollup(){
+  try{
+    const d=await api('/api/ops/rollup');
+    const rp=document.getElementById('release-pill');
+    if(rp&&d.release&&d.release.version)rp.textContent=`${d.release.version} · ${d.release.codename||''}`;
+    const vp=document.getElementById('ctl-ver-pill');
+    if(vp&&d.aios_ctl_version)vp.textContent=d.aios_ctl_version;
+
+    const bEl=document.getElementById('rollup-board');
+    if(d.board_items&&d.board_items.length){
+      bEl.innerHTML=d.board_items.map(it=>{
+        const cls=it.status==='done'?'ok':(it.status==='failed'?'danger':'busy');
+        return `<div class="item"><span class="tag ${cls}">${escHtml(it.status||'?')}</span> <span class="tag">${escHtml(it.source_surface||'board')}</span> <b>${escHtml(it.id||'')}</b> — ${escHtml(it.title||'')}</div>`;
+      }).join('');
+    }else{
+      bEl.innerHTML=`<div class="item">${d.board_ok?'No board items':'WebConsole board (:8110) offline'}</div>`;
+    }
+
+    const ch=[];
+    (d.changes_log||[]).forEach(ln=>ch.push(`<div class="item"><span class="tag ok">changes.log</span> ${escHtml(ln)}</div>`));
+    (d.rea_changes||[]).forEach(ln=>ch.push(`<div class="item"><span class="tag">REA</span> ${escHtml(ln)}</div>`));
+    (d.db_changes||[]).forEach(c=>ch.push(`<div class="item"><span class="tag">${escHtml(c.scope||'db')}</span> <b>${escHtml(c.title||'')}</b> <span style="color:var(--muted);font-size:0.72rem">${escHtml((c.ts||'').slice(0,16))}</span><div style="font-size:0.74rem;color:var(--muted)">${escHtml((c.summary||'').slice(0,200))}</div></div>`));
+    document.getElementById('rollup-changes').innerHTML=ch.join('')||'<div class="item">No recorded changes</div>';
+
+    const gm=[];
+    (d.goals||[]).forEach(g=>{
+      const cls=g.status==='active'?'busy':'ok';
+      gm.push(`<div class="item"><span class="tag ${cls}">goal:${escHtml(g.status)}</span> <b>#${g.id} ${escHtml(g.title)}</b><div style="font-size:0.72rem;color:var(--muted)">${escHtml((g.notes||'').slice(0,160))}</div></div>`);
+    });
+    (d.mesh_nodes||[]).forEach(n=>{
+      gm.push(`<div class="item"><span class="tag ok">mesh</span> <b>${escHtml(n.hostname||n.node_id)}</b> (${escHtml(n.os_name||'')}) · ${n.cpu_threads||'?'}T / ${n.ram_gb||'?'}G<div style="font-size:0.72rem;color:var(--cyan)">${escHtml(n.worker_url||'')}</div></div>`);
+    });
+    document.getElementById('rollup-goals-mesh').innerHTML=gm.join('')||'<div class="item">None</div>';
+
+    const gitTxt=(d.web_console_git&&d.web_console_git.length)?('antigravity-web-console git:\n'+d.web_console_git.join('\n')+'\n\n'):'';
+    document.getElementById('rollup-inflight').textContent=gitTxt+(d.state_checkpoint||'No active state.md checkpoint.');
+  }catch(e){}
+}
+(function initOpsBoardLink(){
+  const h=location.hostname||'127.0.0.1';
+  const link=document.getElementById('ops-board-link');
+  if(link) link.href=h.endsWith('.ts.net')?`https://${h}/board`:`http://${h}:8110/board`;
+})();
+function openOpsFairyModal(){
+  let m=document.getElementById('ops-fairy-modal');
+  if(!m){
+    m=document.createElement('div');
+    m.id='ops-fairy-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(4,8,16,0.72);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML=`<div class="card" style="width:min(480px,95vw);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>🧚 Drop a Thought Fairy (Synced to AI Cockpit Board)</strong>
+        <button class="sm ghost" type="button" onclick="document.getElementById('ops-fairy-modal').style.display='none'">✕</button>
+      </div>
+      <input id="of-title" placeholder="Short idea or change…" style="width:100%" />
+      <textarea id="of-body" rows="4" placeholder="Details / context…" style="width:100%"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="of-mode" style="flex:1">
+          <option value="review">🧚 Park for Review</option>
+          <option value="brainstorm">💭 Brainstorm When Idle</option>
+          <option value="auto_exec">⚡ Auto-Execute When Idle (No Approval)</option>
+        </select>
+        <select id="of-prio">
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="sm ghost" type="button" onclick="document.getElementById('ops-fairy-modal').style.display='none'">Cancel</button>
+        <button class="primary sm" type="button" onclick="submitOpsFairy()">Post Thought Fairy</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  m.style.display='flex';
+  setTimeout(()=>document.getElementById('of-title')?.focus(),30);
+}
+async function submitOpsFairy(){
+  const title=(document.getElementById('of-title')?.value||'').trim();
+  const body=(document.getElementById('of-body')?.value||'').trim();
+  if(!title&&!body){showToast('Enter a title or details');return;}
+  const mode=document.getElementById('of-mode')?.value||'review';
+  const priority=document.getElementById('of-prio')?.value||'normal';
+  const r=await api('/api/board/items',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,body,mode,auto_execute:mode==='auto_exec',priority,source_surface:'cockpit'})});
+  if(r&&r.item){
+    document.getElementById('of-title').value='';
+    document.getElementById('of-body').value='';
+    document.getElementById('ops-fairy-modal').style.display='none';
+    showToast(`Saved Thought Fairy ${r.item.id}`);
+  }else{
+    showToast((r&&r.error)||'Failed to post Thought Fairy');
+  }
+}
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

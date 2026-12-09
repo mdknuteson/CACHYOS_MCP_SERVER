@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# aios-activity-watch — rolling, tagged activity log for AI_OS host + AI Deck.
+# Streams: FS (inotify), PROC (spawn poller), SVC (systemd state diff),
+#          CTL (aios-ctl audit), NET (listening socket diff).
+# Usage: aios-activity-watch [--once]   (--once = 10s smoke test, no daemonize)
+set -uo pipefail
+
+LOG=/var/log/aios/activity.log
+PIDF=/run/aios-activity/aios-activity.pid
+MAXB=$((64*1024*1024)); KEEP=5
+ONCE=0; [[ ${1:-} == --once ]] && ONCE=1
+
+FS_ROOTS=(
+  /mnt/sas3008/AI_OS
+  /mnt/nvme-fast/grok
+  /mnt/nvme-fast/models
+  /mnt/nvme-fast/vms
+  /mnt/nvme-fast/cloud-stack
+  /mnt/nvme-fast/scratch
+  /home/arkan/.config/aios
+  /var/log/aios
+  /etc/aios
+)
+UNIT_RE='(aios|antigravity)[a-z0-9@._-]*\.service'
+
+# only create the log if absent — never truncate an existing one on restart
+[[ -f $LOG ]] || install -m 0664 -o root -g ai-collab /dev/null "$LOG" 2>/dev/null || touch "$LOG"
+chgrp ai-collab "$LOG" 2>/dev/null; chmod 0664 "$LOG" 2>/dev/null
+
+emit() { printf '%s %-4s %s\n' "$(date '+%F %T')" "$1" "$2" >>"$LOG"; }
+
+rotate() {
+  local sz; sz=$(stat -c%s "$LOG" 2>/dev/null || echo 0)
+  (( sz > MAXB )) || return 0
+  for i in $(seq $((KEEP-1)) -1 1); do [[ -f $LOG.$i ]] && mv -f "$LOG.$i" "$LOG.$((i+1))"; done
+  mv -f "$LOG" "$LOG.1"; : >"$LOG"; chgrp ai-collab "$LOG"; chmod 0664 "$LOG"
+  emit SYS "rotated (was ${sz}B)"
+}
+
+# ---- FS: recursive inotify, meaningful events only, self-excluded ------------
+fs_watch() {
+  local roots=() line ts rest
+  for r in "${FS_ROOTS[@]}"; do [[ -d $r ]] && roots+=("$r"); done
+  while :; do
+    inotifywait -m -r -q --timefmt '%F %T' --format '%T %e %w%f' \
+      -e create -e delete -e moved_to -e moved_from -e close_write -e attrib \
+      "${roots[@]}" 2>/dev/null \
+    | while IFS= read -r line; do
+        rest=${line:20}
+        # self-exclusion: never log our own log writes (feedback loop)
+        case $rest in *activity.log*) continue ;; esac
+        # collapse sqlite WAL/SHM churn (live SSE polling rewrites these every 1s)
+        case $rest in *console.db-wal*|*console.db-shm*) continue ;; esac
+        # collapse live-poll CLOSE_WRITE on the console DB (keep CREATE/DELETE/attrib)
+        case $rest in *console.db) case $line in *CLOSE_WRITE*) continue ;; esac ;; esac
+        # collapse 10s atomic-rename heartbeat (both .tmp and the renamed .json)
+        case $rest in *aios_hmi_state.tmp*|*aios_hmi_state.json*) continue ;; esac
+        # collapse git lockfile create/delete pairs
+        case $rest in *.git/index.lock*) continue ;; esac
+        printf '%s FS   %s\n' "${line:0:19}" "$rest" >>"$LOG"
+      done
+    emit SYS "inotify stream restarted"; sleep 2
+  done
+}
+
+# ---- PROC: new process spawns ------------------------------------------------
+proc_watch() {
+  local prev cur
+  prev=$(ps -eo pid= | tr -d ' ' | sort)
+  while :; do
+    sleep 2
+    cur=$(ps -eo pid= | tr -d ' ' | sort)
+    comm -13 <(echo "$prev") <(echo "$cur") | while read -r p; do
+      [[ -r /proc/$p/cmdline ]] || continue
+      local c; c=$(tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null)
+      [[ -n ${c// /} ]] || continue
+      [[ $c == sleep\ * ]] && continue
+      [[ $c == *aios-activity-watch* ]] && continue
+      emit PROC "pid=$p ${c:0:300}"
+    done
+    prev=$cur
+  done
+}
+
+# ---- SVC: systemd unit state transitions -------------------------------------
+svc_watch() {
+  local prev cur
+  prev=$(systemctl list-units --all --no-legend --plain 2>/dev/null | grep -E "$UNIT_RE" | awk '{print $1"="$3}' | sort)
+  while :; do
+    sleep 3
+    cur=$(systemctl list-units --all --no-legend --plain 2>/dev/null | grep -E "$UNIT_RE" | awk '{print $1"="$3}' | sort)
+    comm -13 <(echo "$prev") <(echo "$cur") | while read -r s; do emit SVC "${s/=/: }"; done
+    prev=$cur
+  done
+}
+
+# ---- CTL: aios-ctl audit trail ----------------------------------------------
+ctl_watch() {
+  journalctl -f -n 0 -q -t aios-ctl -o cat 2>/dev/null \
+  | while IFS= read -r l; do emit CTL "${l:0:400}"; done
+}
+
+# ---- NET: listening socket diff ---------------------------------------------
+net_watch() {
+  local prev cur
+  prev=$(ss -Hltunp 2>/dev/null | awk '{print $1" "$5" "$6}' | sort -u)
+  while :; do
+    sleep 5
+    cur=$(ss -Hltunp 2>/dev/null | awk '{print $1" "$5" "$6}' | sort -u)
+    comm -13 <(echo "$prev") <(echo "$cur") | while read -r s; do emit NET "open  $s"; done
+    comm -23 <(echo "$prev") <(echo "$cur") | while read -r s; do emit NET "close $s"; done
+    prev=$cur
+  done
+}
+
+# ---- main -------------------------------------------------------------------
+if (( ONCE )); then
+  emit SYS "smoke test start (pid $$)"
+  pids=()
+  fs_watch & pids+=($!)
+  proc_watch & pids+=($!)
+  svc_watch & pids+=($!)
+  ctl_watch & pids+=($!)
+  net_watch & pids+=($!)
+  sleep 10
+  emit SYS "smoke test end"
+  for p in "${pids[@]}"; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null; done
+  sleep 1
+  for p in "${pids[@]}"; do pkill -9 -P "$p" 2>/dev/null; kill -9 "$p" 2>/dev/null; done
+  wait 2>/dev/null
+  exit 0
+fi
+
+if [[ -f $PIDF ]] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
+  echo "already running (pid $(cat "$PIDF"))"; exit 0
+fi
+echo $$ >"$PIDF"
+emit SYS "watcher start (pid $$) roots=${#FS_ROOTS[@]}"
+( while :; do sleep 30; rotate; done ) &
+fs_watch & proc_watch & svc_watch & ctl_watch & net_watch &
+trap 'emit SYS "watcher stop"; kill $(jobs -p) 2>/dev/null; rm -f "$PIDF"; exit 0' TERM INT
+wait

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // LIVE OS CONSOLE (PTY)</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .con-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .con-bar input { flex: 1; min-width: 220px; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; font-family: var(--font-mono); font-size: 0.78rem; }
+  .con-stage { flex: 1; display: flex; min-height: 0; background: #050403; }
+  .con-stage iframe { width: 100%; height: 100%; border: 0; background: #050403; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <h1 class="brand-title">SUBSYSTEM // CACHYOS LIVE PTY CONSOLE</h1>
+      <div class="brand-sub">Loopback ttyd (:7681) · Persistent tmux · Shared Host/VM Clipboard Bus</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a href="/ops/console/" target="_blank" rel="noopener" style="text-decoration:none"><button class="sm ghost" type="button">POP OUT ↗</button></a>
+  </div>
+</header>
+
+<div class="con-bar">
+  <input id="paste-in" placeholder="> TYPE OR PASTE COMMAND TO INJECT DIRECTLY INTO PTY..." onkeydown="if(event.key==='Enter'){sendPaste(true)}" />
+  <button class="primary sm" onclick="sendPaste(false)">PASTE</button>
+  <button class="sm" onclick="sendPaste(true)">PASTE &amp; EXEC ↵</button>
+  <button class="sm ghost" onclick="pasteSharedBus()">SHARED CLIPBOARD</button>
+  <button class="sm ghost" onclick="copyScreen()">CAPTURE SCREEN</button>
+  <button class="sm ghost" onclick="sendQuick('sudo -i\n')">SUDO -I</button>
+</div>
+
+<div class="con-stage">
+  <iframe id="con-frame" src="/ops/console/" allow="clipboard-read; clipboard-write"></iframe>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400);}
+async function copyUniversal(text){
+  let ok=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);ok=true;}}catch(e){}
+  if(!ok){
+    try{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;top:-9999px;opacity:0';document.body.appendChild(t);t.focus();t.select();ok=document.execCommand('copy');document.body.removeChild(t);}catch(e){}
+  }
+  fetch('/api/clipboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}).catch(()=>{});
+  return ok;
+}
+async function sendQuick(text){
+  const r=await fetch('/api/ops/console/paste',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}).then(x=>x.json()).catch(()=>({ok:false}));
+  showToast(r.ok?'Sent to console':'Console paste error: '+(r.error||'failed'));
+  document.getElementById('con-frame').focus();
+}
+async function sendPaste(run){
+  const el=document.getElementById('paste-in');
+  const txt=el.value;
+  if(!txt)return;
+  await sendQuick(run?(txt+'\n'):txt);
+  el.value='';
+}
+async function pasteSharedBus(){
+  const r=await fetch('/api/clipboard').then(x=>x.json()).catch(()=>({ok:false}));
+  if(!r.ok||!r.text){showToast('Shared clipboard is empty');return;}
+  await sendQuick(r.text);
+  showToast('Pasted '+r.text.length+' chars from Shared Clipboard');
+}
+async function copyScreen(){
+  const r=await fetch('/api/ops/console/capture').then(x=>x.json()).catch(()=>({ok:false}));
+  if(!r.ok){showToast('Capture failed');return;}
+  await copyUniversal(r.text||'');
+  showToast('Copied console screen (+ synced to Shared Clipboard)');
+}
+</script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>

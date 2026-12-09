@@ -1,0 +1,46 @@
+{
+  "output_root": "/mnt/nvme-fast/scratch/grok_media",
+  "quarantine_root": "/mnt/nvme-fast/scratch/grok_media/quarantine",
+  "workflows_file": "/home/mknuteson/AI_OS/media_workflows.json",
+  "tools": {
+    "ffmpeg": "/usr/bin/ffmpeg",
+    "magick": "/usr/bin/magick"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce GTX 960",
+    "vram_total_mb": 2048,
+    "vram_free_mb": 84,
+    "min_comfy_free_vram_mb": 4096
+  },
+  "backends": {
+    "venice": {
+      "enabled": true,
+      "status": "ready",
+      "base_url": "https://api.venice.ai/api/v1",
+      "api_key_env": "VENICE_API_KEY",
+      "default_image_model": "lustify-v8",
+      "default_video_model": "wan-3-0-text-to-video",
+      "timeout_sec": 300
+    },
+    "comfy": {
+      "enabled": false,
+      "hidden": true,
+      "status": "installed_no_server",
+      "reason": "Disabled — local GTX 960 has 2048 MiB VRAM (needs >=4096 MiB)",
+      "cli_bin": "/mnt/nvme-fast/venvs/comfy/bin/comfy",
+      "url": "http://127.0.0.1:8188",
+      "where": "local",
+      "workflow_dir": "/home/mknuteson/AI_OS/media_workflows",
+      "timeout_sec": 300
+    },
+    "diffus": {
+      "enabled": false,
+      "hidden": true,
+      "status": "disabled",
+      "reason": "Disabled — no API key configured",
+      "base_url_env": "DIFFUS_API_BASE",
+      "api_key_env": "DIFFUS_API_KEY",
+      "timeout_sec": 300
+    }
+  }
+}

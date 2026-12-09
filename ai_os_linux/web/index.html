@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080705" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AI_OS Mainframe" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icon.svg" />
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="stylesheet" href="/static/mainframe.css" />
+<title>AI_OS // COMPANION &amp; VISUAL STUDIO</title>
+</head>
+<body data-active-tab="chat" data-vibe="ember">
+<header class="topbar">
+  <div class="brand">
+    <div id="hdr-avatar-ring" class="avatar-ring">
+      <img id="hdr-avatar" class="brand-avatar" src="/api/personal/avatar/file?slot=persona&thumb=1" onerror="this.style.visibility='hidden'" onclick="openSingleLightbox('/api/personal/avatar/file?slot=persona','image/png',null,'Active Portrait')" alt="Portrait" />
+      <span class="online-dot"></span>
+    </div>
+    <div>
+      <h1 class="brand-title"><span id="hdr-name">GINGER</span> <span id="hdr-session-stat" class="pill">LIVE</span></h1>
+      <div class="brand-sub" id="hdr-meta">Streaming SSE · Venice NSFW Director</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="vibe-bar" title="Switch Phosphor Intensity">
+      <button class="vibe-dot active" data-vibe="ember" onclick="setVibe('ember')" style="background:#ffb000" title="Standard Amber P3"></button>
+      <button class="vibe-dot" data-vibe="leather" onclick="setVibe('leather')" style="background:#ff7b00" title="Deep Amber"></button>
+      <button class="vibe-dot" data-vibe="bar" onclick="setVibe('bar')" style="background:#ffd466" title="High Gain Amber"></button>
+      <button class="vibe-dot" data-vibe="neon" onclick="setVibe('neon')" style="background:#d8e858" title="Chartreuse Phosphor"></button>
+    </div>
+    <button id="grok-venice-btn" class="neon sm" onclick="activateGrokVeniceSession()">GROK + VENICE</button>
+    <button class="sm ghost" onclick="openGeminiWebWithPrompt()" title="Copy Core System Prompt &amp; open Gemini Web">GEMINI ↗</button>
+    <button id="sound-btn" class="sm ghost" onclick="toggleSound()" title="Render completion chime">CHIME</button>
+    <button id="tts-btn" class="sm ghost" onclick="toggleTts()" title="Voice readback">TTS</button>
+  </div>
+</header>
+
+<main class="studio-shell">
+  <!-- PRIMARY: LIVING STREAMING CHAT + VISUAL TIMELINE -->
+  <section class="card chat-panel" data-tab="chat">
+    <h2>
+      <span>Rolling Story &amp; Visual Timeline</span>
+      <span class="row" style="gap:6px">
+        <button class="sm mobile-only" id="mob-ctrl-btn" onclick="toggleChatControls()">Controls ▸</button>
+      </span>
+    </h2>
+
+    <div id="chat-controls" class="chat-controls">
+      <div class="row">
+        <select id="pm-persona" onchange="switchPersona()" title="Active Persona"></select>
+        <select id="pm-model" title="LLM Motor">
+          <option value="personal:auto">Auto (Uncensored Fast)</option>
+          <option value="personal:venice">Venice Uncensored 1.2</option>
+          <option value="personal:venice-rp">Venice Uncensored RP</option>
+          <option value="personal:venice-fast">DeepSeek v4.1 Uncensored</option>
+          <option value="personal:grok-fast">Grok 4.20 Fast (109 t/s)</option>
+          <option value="personal:grok">Grok 4.6</option>
+          <option value="personal:deep">Grok 4.7 Deep</option>
+          <option value="personal:local">Local MoE (Offline)</option>
+        </select>
+      </div>
+      <div class="row">
+        <select id="pm-thread-select" onchange="switchThread(this.value)" style="flex:1" title="Rolling Threads">
+          <option value="">Recent threads...</option>
+        </select>
+        <input id="pm-conv" value="ginger-main" style="max-width:150px" title="Thread ID" onchange="loadThreadHistory(this.value)" />
+        <label style="font-size:0.75rem;color:var(--muted)"><input type="checkbox" id="pm-use-user-ref" checked /> Cast You</label>
+        <button class="sm" onclick="startNewThread()">+ New</button>
+      </div>
+    </div>
+
+    <div id="pm-log" class="chat-log"></div>
+
+    <!-- Zero-Friction 1-Tap Momentum Sparks -->
+    <div class="spark-bar">
+      <button class="spark-chip" onclick="fireSpark('Pour two heavy glasses of Jack Daniel\'s, light up a fat maduro cigar, and draw me a raw candid picture of you right now.')">[01] JACK &amp; DRAW</button>
+      <button class="spark-chip" onclick="fireSpark('Lean in closer through the cigar smoke, talk filthy to me, and draw a close-up candid shot of you right now.')">[02] SMOKE CLOSE-UP</button>
+      <button class="spark-chip" onclick="fireSpark('Turn up the heat — get filthy and raw with me, and draw the scene unfolding between us.')">[03] TURN UP HEAT</button>
+      <button class="spark-chip" onclick="fireSpark('Draw the two of us together in the dim garage — heavy smoke, whiskey glasses, raw and intimate.')">[04] DRAW US</button>
+      <button class="spark-chip" onclick="animateLatestRender()">[05] ANIMATE LAST</button>
+      <button class="spark-chip" onclick="fireSpark('Surprise me with something filthy, bold, and unexpected — set the scene and draw it right now.')">[06] SURPRISE</button>
+    </div>
+
+    <div id="pending-refs" class="pending-refs"></div>
+
+    <div class="composer">
+      <label class="sm" style="cursor:pointer;padding:6px 10px;border:1px solid var(--border);background:var(--surface-2);font-weight:700;display:inline-flex;align-items:center" title="Attach photo from camera roll">
+        [+IMG]<input type="file" id="chat-photo-in" accept="image/*" style="display:none" onchange="uploadChatPhoto(event)" />
+      </label>
+      <button id="mic-btn" class="sm" onclick="toggleVoiceMic()" title="Push-to-talk voice input">[MIC]</button>
+      <input id="pm-in" placeholder="> ENTER DIRECTIVE OR SCENE PROMPT..." enterkeyhint="send" onkeydown="if(event.key==='Enter')sendStreamingChat()" />
+      <button id="send-btn" class="primary" onclick="sendStreamingChat()">TRANSMIT</button>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN / MOBILE TABS -->
+  <div class="col-stack">
+    <!-- SWIPEABLE GALLERY + DIRECT NSFW GENERATOR -->
+    <section class="card" data-tab="gallery">
+      <h2>
+        <span>Visual Vault (Venice NSFW)</span>
+        <div class="filter-pills">
+          <button class="sm active" data-gfilter="all" onclick="setGalleryFilter('all')">All</button>
+          <button class="sm" data-gfilter="fav" onclick="setGalleryFilter('fav')">♥ Favs</button>
+          <button class="sm" data-gfilter="video" onclick="setGalleryFilter('video')">🎬 Video</button>
+        </div>
+      </h2>
+      <div class="row">
+        <select id="media-kind" onchange="populateWorkflows()">
+          <option value="image">Image</option>
+          <option value="video">Video (Wan 3.0)</option>
+        </select>
+        <select id="media-workflow" style="flex:1"></select>
+        <select id="media-aspect" style="max-width:100px">
+          <option value="">Auto</option>
+          <option value="1:1">1:1</option>
+          <option value="3:4">3:4</option>
+          <option value="4:3">4:3</option>
+          <option value="9:16">9:16</option>
+          <option value="16:9">16:9</option>
+        </select>
+      </div>
+      <div class="row">
+        <label style="font-size:0.78rem"><input type="checkbox" id="media-use-self" checked /> Him Ref</label>
+        <label style="font-size:0.78rem"><input type="checkbox" id="media-use-user" checked /> Your Ref</label>
+        <input id="media-seed" style="max-width:106px" placeholder="seed (auto)" inputmode="numeric" />
+      </div>
+      <div class="row">
+        <input id="media-prompt" placeholder="Describe the exact NSFW scene or motion..." enterkeyhint="go" onkeydown="if(event.key==='Enter')generateDirectMedia()" />
+        <button class="primary" onclick="generateDirectMedia()">Render</button>
+      </div>
+      <div id="gallery-grid" class="gallery"></div>
+    </section>
+
+    <!-- CHARACTER & CASTING STUDIO -->
+    <section class="card" data-tab="studio">
+      <h2>
+        <span>Character &amp; Casting Studio</span>
+        <button class="sm primary" onclick="savePersonaStudio()">Save Pack</button>
+      </h2>
+      <div class="cast-grid">
+        <div class="cast-box">
+          <img id="cast-him-img" class="cast-img" src="/api/personal/avatar/file?slot=persona&thumb=1" onerror="this.style.visibility='hidden'" onclick="openSingleLightbox('/api/personal/avatar/file?slot=persona','image/png',null,'His Portrait')" alt="His portrait" />
+          <div style="font-size:0.78rem;font-weight:700">His Portrait (Ref 1)</div>
+          <label style="font-size:0.74rem;cursor:pointer;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:rgba(28,36,56,0.92)">
+            Upload Him <input type="file" accept="image/*" style="display:none" onchange="uploadCastAvatar(event,'persona')" />
+          </label>
+        </div>
+        <div class="cast-box">
+          <img id="cast-you-img" class="cast-img" src="/api/personal/avatar/file?slot=user&thumb=1" onerror="this.style.visibility='hidden'" onclick="openSingleLightbox('/api/personal/avatar/file?slot=user','image/png',null,'Your Portrait')" alt="Your portrait" />
+          <div style="font-size:0.78rem;font-weight:700">Your Portrait (Ref 2)</div>
+          <div class="row" style="justify-content:center">
+            <label style="font-size:0.74rem;cursor:pointer;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:rgba(28,36,56,0.92)">
+              Upload You <input type="file" accept="image/*" style="display:none" onchange="uploadCastAvatar(event,'user')" />
+            </label>
+            <button class="sm danger" onclick="clearUserPortrait()" title="Remove your portrait">✕</button>
+          </div>
+        </div>
+      </div>
+      <input id="studio-him-bio" placeholder="His visual bio (injected into Visual Director)..." />
+      <input id="studio-you-bio" placeholder="Your visual bio (optional — for 2-person scenes)..." />
+      <div class="row">
+        <input id="studio-persona-id" placeholder="Persona ID (e.g. ginger or new name)" />
+        <select id="studio-voice" onchange="setVoiceId(this.value)" title="Neural TTS Voice (Kokoro v1.0)">
+          <option value="am_fenrir">Voice: Fenrir (Deep Gruff)</option>
+          <option value="am_michael">Voice: Michael (Warm Male)</option>
+          <option value="am_onyx">Voice: Onyx (Low Velvet)</option>
+          <option value="am_adam">Voice: Adam (Classic Deep)</option>
+          <option value="am_eric">Voice: Eric (Relaxed Male)</option>
+          <option value="bm_george">Voice: George (British Deep)</option>
+          <option value="bm_lewis">Voice: Lewis (British Crisp)</option>
+        </select>
+        <select id="studio-persona-motor" title="Default Motor">
+          <option value="">Motor: default</option>
+          <option value="venice">venice-uncensored-1.2</option>
+          <option value="venice-rp">venice-uncensored-rp</option>
+          <option value="venice-fast">deepseek-v4.1-uncensored</option>
+          <option value="grok-fast">grok-4.20-fast</option>
+          <option value="grok">grok-4.6</option>
+        </select>
+      </div>
+      <textarea id="studio-persona-prompt" rows="6" placeholder="Persona system instructions (live editable for custom personas)..."></textarea>
+    </section>
+
+    <!-- STONES RECORDING ARCHIVE -->
+    <section class="card" data-tab="stones">
+      <h2>
+        <span>Stones Archive (.md · 0600)</span>
+        <button class="sm primary" onclick="syncStonesDrive()">Sync Drive</button>
+      </h2>
+      <div class="row">
+        <input id="stone-name" placeholder="stone-2026-11-26.md" />
+        <button class="sm" onclick="saveStone(false)">Save</button>
+        <button class="sm" onclick="saveStone(true)">Append</button>
+      </div>
+      <textarea id="stone-body" rows="4" placeholder="Write or load a stone..."></textarea>
+      <div id="stone-list" class="list" style="max-height:150px"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Studio Navigation">
+  <button class="active" data-nav="chat" onclick="setMobileTab('chat')"><span>[01]</span><span>CHAT</span></button>
+  <button data-nav="gallery" onclick="setMobileTab('gallery')"><span>[02]</span><span>VAULT</span></button>
+  <button data-nav="studio" onclick="setMobileTab('studio')"><span>[03]</span><span>CAST</span></button>
+  <button data-nav="stones" onclick="setMobileTab('stones')"><span>[04]</span><span>STONES</span></button>
+  <button onclick="window.location.href='/ops'"><span>[05]</span><span>OPS</span></button>
+</nav>
+
+<!-- Swipeable Full-Screen Touch Lightbox -->
+<div id="media-lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-top">
+    <span id="lb-counter"></span>
+    <span id="lb-meta"></span>
+  </div>
+  <div id="lightbox-stage" class="lightbox-stage">
+    <button class="lb-nav prev" id="lb-prev" onclick="event.stopPropagation();stepLightbox(-1)">‹</button>
+    <div id="lb-media-wrap" style="display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%"></div>
+    <button class="lb-nav next" id="lb-next" onclick="event.stopPropagation();stepLightbox(1)">›</button>
+  </div>
+  <div id="lb-caption" class="lightbox-caption"></div>
+  <div class="lightbox-bar">
+    <button id="lb-fav" class="ghost" onclick="toggleLightboxFav()" style="display:none">♡ Fav</button>
+    <a id="lb-open" href="#" target="_blank" style="background:rgba(28,36,56,0.92);border:1px solid var(--border);color:#fff;font-weight:600">Open Full</a>
+    <button id="lb-ref" class="primary" onclick="useLightboxAsRef()" style="display:none">✏️ Edit in Chat</button>
+    <button id="lb-anim" class="accent" onclick="animateLightboxMedia()" style="display:none">🎬 Animate 5s</button>
+    <button class="danger" onclick="closeLightbox()">✕</button>
+  </div>
+</div>
+
+<!-- Optional PIN Gate -->
+<div id="pin-gate" class="pin-gate">
+  <div class="pin-card">
+    <h2 style="margin:0;color:var(--accent);font-size:1rem">AI_OS STUDIO LOCKED</h2>
+    <div style="font-size:0.8rem;color:var(--muted)">Enter your PIN to unlock this session</div>
+    <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••" onkeydown="if(event.key==='Enter')submitPinLogin()" />
+    <button class="primary" onclick="submitPinLogin()">Unlock</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+<script src="/static/mainframe.js"></script>
+</body>
+</html>
