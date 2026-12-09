@@ -4,11 +4,11 @@ After=local-fs.target mnt-sas3008.mount mnt-nvme\x2dfast.mount
 
 [Service]
 Type=oneshot
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-ExecStartPre=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py init
-ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py backup --tag nightly
-ExecStartPost=/usr/bin/python3 /home/mknuteson/AI_OS/aios_vault.py cloud-sync
+ExecStartPre=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_vault.py init
+ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_vault.py backup --tag nightly
+ExecStartPost=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_vault.py cloud-sync
 Nice=18
 IOSchedulingClass=idle

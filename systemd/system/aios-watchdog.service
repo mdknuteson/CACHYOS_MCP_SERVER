@@ -4,9 +4,9 @@ After=network-online.target ollama.service aios-router.service aios-bridge.servi
 
 [Service]
 Type=oneshot
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_watchdog.py
+ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_watchdog.py
 Nice=15
 IOSchedulingClass=idle

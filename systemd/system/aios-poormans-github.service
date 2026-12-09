@@ -5,11 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER
-ExecStart=/usr/bin/python3 /mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER/control/poormans_github_server.py --repo /mnt/nvme-fast/cloud-stack/CACHYOS_MCP_SERVER --host 0.0.0.0 --port 8118
+WorkingDirectory=/srv/aicockpit/git/CACHYOS_MCP_SERVER
+ExecStart=/usr/bin/python3 /srv/aicockpit/git/CACHYOS_MCP_SERVER/control/poormans_github_server.py --repo /srv/aicockpit/git/CACHYOS_MCP_SERVER --host 0.0.0.0 --port 8118
 Restart=always
 RestartSec=3
 

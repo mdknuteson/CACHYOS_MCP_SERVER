@@ -1,0 +1,7 @@
+[Unit]
+Description=AI_OS Stash AI Tagging Stack (Postgres + AI Server + Model Server + Chrome)
+Wants=aios-stash-ai-postgres.service aios-stash-ai-model-server.service aios-stash-ai-server.service aios-stash-chrome.service
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target

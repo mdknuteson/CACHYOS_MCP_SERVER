@@ -5,12 +5,12 @@ RequiresMountsFor=/mnt/nvme-fast
 
 [Service]
 Type=simple
-User=gemini
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
 MemoryLow=16G
 MemorySwapMax=0
-ExecStart=/mnt/nvme-fast/venvs/compute/opt/llama-cpp/current/llama-server --model /mnt/nvme-fast/models/ollama/blobs/sha256-58574f2e94b99fb9e4391408b57e5aeaaaec10f6384e9a699fc2cb43a5c8eabf --alias local-default --host 127.0.0.1 --port 8080 --threads 24 --threads-batch 32 --ctx-size 16384 --parallel 2 --numa distribute -fa on --chat-template-file /mnt/nvme-fast/venvs/compute/opt/llama-cpp/qwen3-toggle-think.jinja --no-warmup
+ExecStart=/srv/aicockpit/venvs/main/compute/opt/llama-cpp/current/llama-server --model /srv/aicockpit/models/ollama/blobs/sha256-58574f2e94b99fb9e4391408b57e5aeaaaec10f6384e9a699fc2cb43a5c8eabf --alias local-default --host 127.0.0.1 --port 8080 --threads 24 --threads-batch 32 --ctx-size 16384 --parallel 2 --numa distribute -fa on --chat-template-file /srv/aicockpit/venvs/main/compute/opt/llama-cpp/qwen3-toggle-think.jinja --no-warmup
 Restart=on-failure
 RestartSec=5
 Nice=0

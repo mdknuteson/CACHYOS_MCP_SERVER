@@ -4,7 +4,7 @@
     "url": "http://127.0.0.1:8109/mcp",
     "serverInfo": {
       "name": "aios-mcp",
-      "version": "1.2.0"
+      "version": "2.0.0"
     },
     "tools": [
       {
@@ -1370,20 +1370,10 @@
           ],
           "additionalProperties": false
         }
-      }
-    ]
-  },
-  "stash_mcp_8112": {
-    "ok": true,
-    "url": "http://127.0.0.1:8112/mcp",
-    "serverInfo": {
-      "name": "stash-mcp",
-      "version": "1.0.0"
-    },
-    "tools": [
+      },
       {
         "name": "stash_health",
-        "description": "Check Stash GraphQL API reachability and version",
+        "description": "Check Stash GraphQL API reachability and version.",
         "inputSchema": {
           "type": "object",
           "properties": {},
@@ -1392,7 +1382,7 @@
       },
       {
         "name": "stash_stats",
-        "description": "Library counts (scenes, studios, performers, tags)",
+        "description": "Return Stash library counts (scenes, studios, performers, tags).",
         "inputSchema": {
           "type": "object",
           "properties": {},
@@ -1401,7 +1391,7 @@
       },
       {
         "name": "stash_find_scenes",
-        "description": "Search Stash scenes by text and optional tags",
+        "description": "Search Stash scenes by text query and optional tag names.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1429,7 +1419,7 @@
       },
       {
         "name": "stash_taste_rank",
-        "description": "Rank scenes using default handoff Eros tags (Hairy, Bear, Leather, Daddy, Beard)",
+        "description": "Return Stash scenes ranked against Eros taste profile tags (Hairy, Bear, Daddy Roleplay, Leather, Beard).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1440,47 +1430,46 @@
           },
           "additionalProperties": false
         }
-      }
-    ]
-  },
-  "overhaul_mcp_8114": {
-    "ok": true,
-    "url": "http://127.0.0.1:8114/mcp",
-    "serverInfo": {
-      "name": "overhaul-mcp",
-      "version": "1.0.0"
-    },
-    "tools": [
+      },
       {
         "name": "overhaul_mind_boot",
-        "description": "Mack mind boot one-liner + persona",
+        "description": "Mack mind boot one-liner + persona contract.",
         "inputSchema": {
           "type": "object",
-          "properties": {}
+          "properties": {
+            "oneline": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false
         }
       },
       {
         "name": "overhaul_stack_status",
-        "description": "Cloud-stack paths and sibling MCP health URLs",
+        "description": "Consolidated /srv/aicockpit stack paths and sibling health endpoints.",
         "inputSchema": {
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         }
       },
       {
         "name": "overhaul_aios_health",
-        "description": "AI_OS MCP :8109 health",
+        "description": "Unified AI_OS MCP :8109 health check.",
         "inputSchema": {
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         }
       },
       {
         "name": "overhaul_console_health",
-        "description": "Antigravity web console :8110 health",
+        "description": "Antigravity web console :8110 health check.",
         "inputSchema": {
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         }
       }
     ]

@@ -7,14 +7,14 @@ Conflicts=aios-stash-docker.service
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack/stash-runtime
-Environment=STASH_CONFIG_FILE=/mnt/nvme-fast/scratch/cloud-stack/stash-runtime/config/config.yml
-Environment=PATH=/mnt/nvme-fast/venvs/stash-scrapers/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/srv/aicockpit/app/cloud_stack/stash-runtime
+Environment=STASH_CONFIG_FILE=/srv/aicockpit/app/cloud_stack/stash-runtime/config/config.yml
+Environment=PATH=/srv/aicockpit/venvs/main/stash-scrapers/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/bin
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/mnt/nvme-fast/scratch/cloud-stack/stash-runtime/bin/stash --nobrowser
+ExecStart=/srv/aicockpit/app/cloud_stack/stash-runtime/bin/stash --nobrowser
 Restart=on-failure
 RestartSec=8
 LimitNOFILE=1048576

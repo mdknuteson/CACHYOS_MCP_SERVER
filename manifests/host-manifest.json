@@ -2,6 +2,8 @@
   "hostname": "cachyos",
   "kernel": "7.3.6-3-cachyos",
   "os_pretty": "CachyOS",
+  "service_user": "aicockpit",
+  "service_root": "/srv/aicockpit",
   "lan_ip": "192.168.8.222",
   "tailscale_ip": "100.72.56.35",
   "tailscale_dns": "cachyos.tail2c7e84.ts.net",
@@ -21,14 +23,12 @@
     "aios-llama.service",
     "aios-mcp.service",
     "aios-ops-agent.service",
-    "aios-overhaul-mcp.service",
     "aios-poormans-github.service",
     "aios-router.service",
     "aios-stash-ai-model-server.service",
     "aios-stash-ai-postgres.service",
     "aios-stash-ai-server.service",
     "aios-stash-chrome.service",
-    "aios-stash-mcp.service",
     "aios-stash.service",
     "aios-vm-aios-browser.service",
     "aios-vm-nix-dev.service",
@@ -45,5 +45,5 @@
     "aios-watchdog.timer",
     "aios-workspace-sync.timer"
   ],
-  "synced_at_utc": "2026-12-09T03:30:54.386012+00:00"
+  "synced_at_utc": "2026-12-09T03:45:03.914321+00:00"
 }

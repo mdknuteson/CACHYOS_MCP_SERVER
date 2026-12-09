@@ -794,6 +794,66 @@ def tool_cloud_cross_copy(args: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+
+
+# ==================== UNIFIED STASH & OVERHAUL MCP MODULES ====================
+
+def _load_cloud_module(subdir: str, mod_name: str):
+    import importlib.util
+    p = Path("/srv/aicockpit/app/cloud_stack") / subdir / f"{mod_name}.py"
+    spec = importlib.util.spec_from_file_location(mod_name, str(p))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load {p}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def tool_stash_health(_args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("stash-mcp", "stash_mcp_lib").stash_health()
+
+
+def tool_stash_stats(_args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("stash-mcp", "stash_mcp_lib").stash_stats()
+
+
+def tool_stash_find_scenes(args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("stash-mcp", "stash_mcp_lib").stash_find_scenes(
+        query=str(args.get("query") or ""),
+        tags=args.get("tags") if isinstance(args.get("tags"), list) else None,
+        per_page=int(args.get("per_page") or 10),
+        page=int(args.get("page") or 1),
+    )
+
+
+def tool_stash_taste_rank(args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("stash-mcp", "stash_mcp_lib").stash_taste_rank(
+        limit=int(args.get("limit") or 12)
+    )
+
+
+def tool_overhaul_mind_boot(args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("ai-overhaul", "overhaul_mcp_lib").mind_boot(
+        oneline=bool(args.get("oneline", True))
+    )
+
+
+def tool_overhaul_stack_status(_args: dict[str, Any]) -> dict[str, Any]:
+    st = _load_cloud_module("ai-overhaul", "overhaul_mcp_lib").cloud_stack_status()
+    st["unified_mcp"] = "http://127.0.0.1:8109/mcp"
+    st["service_user"] = "aicockpit"
+    st["root"] = "/srv/aicockpit"
+    return st
+
+
+def tool_overhaul_aios_health(_args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("ai-overhaul", "overhaul_mcp_lib").aios_mcp_health()
+
+
+def tool_overhaul_console_health(_args: dict[str, Any]) -> dict[str, Any]:
+    return _load_cloud_module("ai-overhaul", "overhaul_mcp_lib").console_health()
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "aios_session_boot",
@@ -1390,6 +1450,63 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "stash_health",
+        "description": "Check Stash GraphQL API reachability and version.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "stash_stats",
+        "description": "Return Stash library counts (scenes, studios, performers, tags).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "stash_find_scenes",
+        "description": "Search Stash scenes by text query and optional tag names.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "default": ""},
+                "tags": {"type": "array", "items": {"type": "string"}},
+                "per_page": {"type": "integer", "default": 10},
+                "page": {"type": "integer", "default": 1},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "stash_taste_rank",
+        "description": "Return Stash scenes ranked against Eros taste profile tags (Hairy, Bear, Daddy Roleplay, Leather, Beard).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"limit": {"type": "integer", "default": 12}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "overhaul_mind_boot",
+        "description": "Mack mind boot one-liner + persona contract.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"oneline": {"type": "boolean", "default": True}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "overhaul_stack_status",
+        "description": "Consolidated /srv/aicockpit stack paths and sibling health endpoints.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "overhaul_aios_health",
+        "description": "Unified AI_OS MCP :8109 health check.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "overhaul_console_health",
+        "description": "Antigravity web console :8110 health check.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 TOOL_HANDLERS = {
@@ -1430,6 +1547,14 @@ TOOL_HANDLERS = {
     "aios_cloud_send_to_studio": tool_cloud_send_to_studio,
     "aios_cloud_vision_describe": tool_cloud_vision_describe,
     "aios_cloud_cross_copy": tool_cloud_cross_copy,
+    "stash_health": tool_stash_health,
+    "stash_stats": tool_stash_stats,
+    "stash_find_scenes": tool_stash_find_scenes,
+    "stash_taste_rank": tool_stash_taste_rank,
+    "overhaul_mind_boot": tool_overhaul_mind_boot,
+    "overhaul_stack_status": tool_overhaul_stack_status,
+    "overhaul_aios_health": tool_overhaul_aios_health,
+    "overhaul_console_health": tool_overhaul_console_health,
 }
 
 
@@ -1454,7 +1579,7 @@ def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
             "result": {
                 "protocolVersion": negotiated,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "aios-mcp", "version": "1.2.0"},
+                "serverInfo": {"name": "aios-mcp", "version": "2.0.0"},
             },
         }
 
@@ -1535,7 +1660,7 @@ def run_http(host: str, port: int) -> int:
 
         def do_GET(self):
             if self.path == "/health":
-                self._send(200, {"status": "ok", "service": "aios-mcp", "version": "1.2.0", "library": "aios_mcp_lib", "tools": [t["name"] for t in TOOLS]})
+                self._send(200, {"status": "ok", "service": "aios-mcp", "version": "2.0.0", "library": "aios_mcp_lib", "tools": [t["name"] for t in TOOLS]})
                 return
             self._send(404, {"error": "not found"})
 

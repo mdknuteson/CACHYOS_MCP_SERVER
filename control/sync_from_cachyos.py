@@ -92,10 +92,9 @@ def extract_tar_gz(blob: bytes, dest: Path, *, clean_first: bool = True) -> int:
 
 
 def sync_ai_os_linux(host: str) -> int:
-    print("[1/6] Syncing /mnt/nvme-fast/cloud-stack/AI_OS_LINUX -> ai_os_linux/ ...")
+    print("[1/6] Syncing /srv/aicockpit/app/ai_os -> ai_os_linux/ ...")
     script = """
-cd /mnt/nvme-fast/cloud-stack/AI_OS_LINUX
-tar czf - \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/ai_os \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='settings.toml' \
@@ -138,10 +137,9 @@ tar czf - \
 
 
 def sync_web_console(host: str) -> int:
-    print("[2/6] Syncing /mnt/nvme-fast/cloud-stack/antigravity-web-console -> antigravity_web_console/ ...")
+    print("[2/6] Syncing /srv/aicockpit/app/web_console -> antigravity_web_console/ ...")
     script = """
-cd /mnt/nvme-fast/cloud-stack/antigravity-web-console
-tar czf - \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/web_console \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='__pycache__' \
@@ -167,10 +165,9 @@ tar czf - \
 
 
 def sync_cloud_stack_mcps(host: str) -> int:
-    print("[3/6] Syncing /mnt/nvme-fast/scratch/cloud-stack MCPs & scripts -> cloud_stack_mcps/ ...")
+    print("[3/6] Syncing /srv/aicockpit/app/cloud_stack MCPs & scripts -> cloud_stack_mcps/ ...")
     script = """
-cd /mnt/nvme-fast/scratch/cloud-stack
-tar czf - \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/cloud_stack \
   --exclude='__pycache__' \
   --exclude='*.pyc' \
   --exclude='*secret*' \
@@ -322,32 +319,32 @@ def probe_mcp(port):
 
 out = {
     "venvs": {
-        "compute": venv_packages("/mnt/nvme-fast/venvs/compute/bin/python"),
-        "web-console": venv_packages("/mnt/nvme-fast/cloud-stack/antigravity-web-console/.venv/bin/python"),
-        "stash-ai-server": venv_packages("/mnt/nvme-fast/scratch/venvs/stash-ai-server/bin/python"),
-        "nsfw-ai-model-server": venv_packages("/mnt/nvme-fast/scratch/venvs/nsfw-ai-model-server/bin/python"),
-        "comfy": venv_packages("/mnt/nvme-fast/venvs/comfy/bin/python"),
-        "stash-scrapers": venv_packages("/mnt/nvme-fast/venvs/stash-scrapers/bin/python"),
+        "compute": venv_packages("/srv/aicockpit/venvs/main/compute/bin/python"),
+        "web-console": venv_packages("/srv/aicockpit/app/web_console/.venv/bin/python"),
+        "stash-ai-server": venv_packages("/srv/aicockpit/venvs/scratch/stash-ai-server/bin/python"),
+        "nsfw-ai-model-server": venv_packages("/srv/aicockpit/venvs/scratch/nsfw-ai-model-server/bin/python"),
+        "comfy": venv_packages("/srv/aicockpit/venvs/main/comfy/bin/python"),
+        "stash-scrapers": venv_packages("/srv/aicockpit/venvs/main/stash-scrapers/bin/python"),
         "system-python": venv_packages("/usr/bin/python3"),
     },
     "pacman_explicit": sh("pacman -Qe"),
     "tailscale_serve": sh("tailscale serve status 2>/dev/null || true"),
     "mcp_inventory": {
         "aios_mcp_8109": probe_mcp(8109),
-        "stash_mcp_8112": probe_mcp(8112),
-        "overhaul_mcp_8114": probe_mcp(8114),
     },
     "host": {
         "hostname": sh("hostname"),
         "kernel": sh("uname -r"),
         "os_pretty": sh("grep PRETTY_NAME /etc/os-release | cut -d= -f2").strip('"'),
+        "service_user": "aicockpit",
+        "service_root": "/srv/aicockpit",
         "lan_ip": sh("ip -4 -o addr show enp0s25 | awk '{print $4}' | cut -d/ -f1"),
         "tailscale_ip": sh("tailscale ip -4 2>/dev/null | head -n1"),
         "tailscale_dns": "cachyos.tail2c7e84.ts.net",
-        "ai_os_linux_branch": sh("git -C /mnt/nvme-fast/cloud-stack/AI_OS_LINUX rev-parse --abbrev-ref HEAD"),
-        "ai_os_linux_head": sh("git -C /mnt/nvme-fast/cloud-stack/AI_OS_LINUX rev-parse --short HEAD"),
-        "web_console_branch": sh("git -C /mnt/nvme-fast/cloud-stack/antigravity-web-console rev-parse --abbrev-ref HEAD"),
-        "web_console_head": sh("git -C /mnt/nvme-fast/cloud-stack/antigravity-web-console rev-parse --short HEAD"),
+        "ai_os_linux_branch": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/ai_os rev-parse --abbrev-ref HEAD"),
+        "ai_os_linux_head": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/ai_os rev-parse --short HEAD"),
+        "web_console_branch": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/web_console rev-parse --abbrev-ref HEAD"),
+        "web_console_head": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/web_console rev-parse --short HEAD"),
         "active_aios_units": sh("systemctl list-units 'aios*' 'antigravity*' --state=active --no-legend --no-pager | awk '{print $1}'").splitlines(),
     },
 }

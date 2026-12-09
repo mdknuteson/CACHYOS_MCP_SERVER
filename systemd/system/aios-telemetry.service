@@ -4,9 +4,9 @@ After=local-fs.target mnt-nvme\x2dfast.mount
 
 [Service]
 Type=oneshot
-User=gemini
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_telemetry.py sample
+ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_telemetry.py sample
 Nice=15
 IOSchedulingClass=idle

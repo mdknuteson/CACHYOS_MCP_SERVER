@@ -40,14 +40,12 @@ DEFAULT_HOST_LAN = "192.168.8.222"
 
 SERVERS = {
     "aios": {"port": 8109, "remote_direct": True, "unit": "aios-mcp.service"},
-    "stash": {"port": 8112, "remote_direct": False, "unit": "aios-stash-mcp.service"},
-    "overhaul": {"port": 8114, "remote_direct": False, "unit": "aios-overhaul-mcp.service"},
 }
 
 DEPLOY_MAP = {
-    "ai_os_linux": "/mnt/nvme-fast/cloud-stack/AI_OS_LINUX",
-    "antigravity_web_console": "/mnt/nvme-fast/cloud-stack/antigravity-web-console",
-    "cloud_stack_mcps": "/mnt/nvme-fast/scratch/cloud-stack",
+    "ai_os_linux": "/srv/aicockpit/app/ai_os",
+    "antigravity_web_console": "/srv/aicockpit/app/web_console",
+    "cloud_stack_mcps": "/srv/aicockpit/app/cloud_stack",
     "host_bin": "/usr/local/bin",
     "systemd/system": "/etc/systemd/system",
 }
@@ -248,7 +246,11 @@ def cmd_deploy(args: argparse.Namespace) -> int:
         print(f"[DRY-RUN] Would deploy {rel_posix} ({len(data)} bytes) -> {args.host}:{remote_path} (sudo={needs_sudo})")
         return 0
 
-    write_cmd = f"sudo tee '{remote_path}' > /dev/null" if needs_sudo else f"cat > '{remote_path}'"
+    write_cmd = (
+        f"sudo tee '{remote_path}' > /dev/null"
+        if needs_sudo
+        else f"sudo -Hu aicockpit tee '{remote_path}' > /dev/null"
+    )
     res = ssh_run(args.host, write_cmd, stdin_bytes=data, timeout=30)
     if res.returncode != 0:
         sys.stderr.write(res.stderr.decode("utf-8", errors="replace"))

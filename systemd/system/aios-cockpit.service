@@ -6,14 +6,14 @@ RequiresMountsFor=/mnt/nvme-fast
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX
-EnvironmentFile=-/home/arkan/.config/aios/secrets.env
+WorkingDirectory=/srv/aicockpit/app/ai_os
+EnvironmentFile=-/etc/aios/secrets.env
 # Completely open on LAN/tailnet/localhost until PIN policy is explicitly re-enabled.
 Environment=AIOS_COCKPIT_LAN_POLICY=open
-ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /mnt/nvme-fast/cloud-stack/AI_OS_LINUX/aios_cockpit.py --host :: --port 8100
+ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/ai_os/aios_cockpit.py --host :: --port 8100
 Restart=always
 RestartSec=3
 Nice=5

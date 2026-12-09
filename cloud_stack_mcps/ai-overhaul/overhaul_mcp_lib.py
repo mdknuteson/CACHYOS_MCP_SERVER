@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-AI_OS = Path("/home/mknuteson/AI_OS")
+AI_OS = Path("/srv/aicockpit/app/ai_os")
 sys.path.insert(0, str(AI_OS))
 
 import aios_mcp_lib  # noqa: E402

@@ -4,10 +4,10 @@ After=network-online.target ollama.service
 
 [Service]
 Type=simple
-User=gemini
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /home/mknuteson/AI_OS/aios_bridge.py --host :: --port 8105
+ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/ai_os/aios_bridge.py --host :: --port 8105
 Restart=always
 RestartSec=3
 Nice=5

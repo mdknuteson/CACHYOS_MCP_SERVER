@@ -1,4 +1,4 @@
 {
-  "aios-doctor": "/home/mknuteson/AI_OS/aios_doctor.py",
-  "osq": "/home/mknuteson/AI_OS/osq.py"
+  "aios-doctor": "/srv/aicockpit/app/ai_os/aios_doctor.py",
+  "osq": "/srv/aicockpit/app/ai_os/osq.py"
 }

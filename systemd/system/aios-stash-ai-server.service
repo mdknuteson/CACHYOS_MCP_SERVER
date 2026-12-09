@@ -6,13 +6,13 @@ Wants=network-online.target aios-stash.service
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend
-Environment=AI_SERVER_CONFIG_FILE=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend/config.env
-Environment=PYTHONPATH=/mnt/nvme-fast/scratch/cloud-stack/projects/Stash-AIServer/backend
-ExecStart=/mnt/nvme-fast/scratch/venvs/stash-ai-server/bin/python -m stash_ai_server.entrypoint
+WorkingDirectory=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend
+Environment=AI_SERVER_CONFIG_FILE=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend/config.env
+Environment=PYTHONPATH=/srv/aicockpit/app/cloud_stack/projects/Stash-AIServer/backend
+ExecStart=/srv/aicockpit/venvs/scratch/stash-ai-server/bin/python -m stash_ai_server.entrypoint
 Restart=on-failure
 RestartSec=10
 

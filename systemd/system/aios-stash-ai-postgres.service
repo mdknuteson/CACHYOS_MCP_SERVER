@@ -6,15 +6,15 @@ Wants=network-online.target
 
 [Service]
 Type=forking
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
 RuntimeDirectory=postgresql
 RuntimeDirectoryMode=0775
-ExecStart=/usr/bin/pg_ctl -D /mnt/nvme-fast/scratch/cloud-stack/stash-ai-server/data/postgres -l /mnt/nvme-fast/scratch/cloud-stack/stash-ai-server/data/postgres/postgres.log -w start
-ExecStop=/usr/bin/pg_ctl -D /mnt/nvme-fast/scratch/cloud-stack/stash-ai-server/data/postgres -w stop
-ExecReload=/usr/bin/pg_ctl -D /mnt/nvme-fast/scratch/cloud-stack/stash-ai-server/data/postgres reload
-PIDFile=/mnt/nvme-fast/scratch/cloud-stack/stash-ai-server/data/postgres/postmaster.pid
+ExecStart=/usr/bin/pg_ctl -D /srv/aicockpit/app/cloud_stack/stash-ai-server/data/postgres -l /srv/aicockpit/app/cloud_stack/stash-ai-server/data/postgres/postgres.log -w start
+ExecStop=/usr/bin/pg_ctl -D /srv/aicockpit/app/cloud_stack/stash-ai-server/data/postgres -w stop
+ExecReload=/usr/bin/pg_ctl -D /srv/aicockpit/app/cloud_stack/stash-ai-server/data/postgres reload
+PIDFile=/srv/aicockpit/app/cloud_stack/stash-ai-server/data/postgres/postmaster.pid
 Restart=on-failure
 RestartSec=5
 

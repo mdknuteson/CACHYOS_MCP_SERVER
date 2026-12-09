@@ -5,12 +5,12 @@ Wants=network-online.target aios-router.service
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/mnt/nvme-fast/scratch/cloud-stack
-Environment=PYTHONPATH=/home/mknuteson/AI_OS:/mnt/nvme-fast/scratch/cloud-stack/stash-mcp
-ExecStart=/mnt/nvme-fast/venvs/compute/bin/python /mnt/nvme-fast/scratch/cloud-stack/cloud_chat.py --host 0.0.0.0 --port 8113
+WorkingDirectory=/srv/aicockpit/app/cloud_stack
+Environment=PYTHONPATH=/srv/aicockpit/app/ai_os:/srv/aicockpit/app/cloud_stack/stash-mcp
+ExecStart=/srv/aicockpit/venvs/main/compute/bin/python /srv/aicockpit/app/cloud_stack/cloud_chat.py --host 0.0.0.0 --port 8113
 Restart=on-failure
 RestartSec=4
 

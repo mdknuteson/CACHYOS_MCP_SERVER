@@ -2,16 +2,16 @@
 Description=AI_OS one-way workspace sync (live home tree -> SAS live-mirror)
 After=local-fs.target mnt-sas3008.mount
 RequiresMountsFor=/mnt/sas3008/AI_OS
-ConditionPathExists=/home/mknuteson/AI_OS/workspace_sync.json
+ConditionPathExists=/srv/aicockpit/app/ai_os/workspace_sync.json
 
 [Service]
 Type=oneshot
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 SupplementaryGroups=ai-collab
 Slice=aios.slice
-WorkingDirectory=/home/mknuteson/AI_OS
-ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_workspace_sync.py
+WorkingDirectory=/srv/aicockpit/app/ai_os
+ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_workspace_sync.py
 TimeoutStartSec=600
 
 [Install]

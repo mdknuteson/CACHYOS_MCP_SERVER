@@ -5,11 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=arkan
-Group=ai-collab
+User=aicockpit
+Group=aicockpit
 Slice=aios.slice
-WorkingDirectory=/home/mknuteson/AI_OS
-ExecStart=/usr/bin/python3 /home/mknuteson/AI_OS/aios_lab.py run nix-dev
+WorkingDirectory=/srv/aicockpit/app/ai_os
+ExecStart=/usr/bin/python3 /srv/aicockpit/app/ai_os/aios_lab.py run nix-dev
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30

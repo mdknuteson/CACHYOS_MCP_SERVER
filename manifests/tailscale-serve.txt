@@ -14,3 +14,6 @@ https://cachyos.tail2c7e84.ts.net:8443 (tailnet only)
 
 https://cachyos.tail2c7e84.ts.net:8445 (tailnet only)
 |-- / proxy http://127.0.0.1:8118
+
+https://cachyos.tail2c7e84.ts.net:8446 (tailnet only)
+|-- / proxy http://127.0.0.1:8109
