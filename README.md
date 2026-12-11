@@ -24,6 +24,12 @@ Single-owner (`aicockpit`, UID `1003`), single-repo (`/srv/aicockpit/repo`) Linu
 | **CrowPanel HMI Bridge** | `192.168.8.222:5001` | `tcp://cachyos.tail2c7e84.ts.net:5001` |
 | **HTTP-GET MCP Bridge** | `127.0.0.1:8787` | Exposed via Cloudflare Tunnel (`aios-mcp-cloudflared.service`) |
 
+## Git Remotes & Workflow
+
+- **Primary Private Repo (`origin`):** https://github.com/mdknuteson/CACHYOS_MCP_SERVER (private)
+- **Live Server Deploy Remote (`cachyos`):** `ssh://cachyos/srv/aicockpit/git/CACHYOS_MCP_SERVER.git` (auto-updates `/srv/aicockpit/repo` & Poor Man's GitHub on push)
+- **Local Working Copy:** `C:\Dev\CACHYOS_MCP_SERVER` (fast NTFS, LF enforced via `.gitattributes`)
+
 ## Operations
 
 ```bash
@@ -33,8 +39,9 @@ aios-deploy check
 # Apply systemd unit changes from repo -> /etc/systemd/system & reload
 aios-deploy apply
 
-# From Windows workstation (G:\My Drive\CACHYOS_MCP_SERVER):
+# From Windows workstation (C:\Dev\CACHYOS_MCP_SERVER):
 python control/cachyos_mcp_ctl.py status
 python control/cachyos_mcp_ctl.py call aios_os_health
-git push origin main   # auto-updates /srv/aicockpit/repo & live Poor Man's GitHub
+git push origin main    # push to private GitHub (mdknuteson/CACHYOS_MCP_SERVER)
+git push cachyos main   # deploy live to /srv/aicockpit/repo on cachyos
 ```

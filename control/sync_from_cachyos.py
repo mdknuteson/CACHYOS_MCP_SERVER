@@ -92,9 +92,9 @@ def extract_tar_gz(blob: bytes, dest: Path, *, clean_first: bool = True) -> int:
 
 
 def sync_ai_os_linux(host: str) -> int:
-    print("[1/6] Syncing /srv/aicockpit/app/ai_os -> ai_os_linux/ ...")
+    print("[1/6] Syncing /srv/aicockpit/repo/services/ai_os -> services/ai_os/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/ai_os \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/ai_os \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='settings.toml' \
@@ -131,15 +131,15 @@ sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/ai_os \
   .
 """
     blob = run_ssh(host, script, binary=True)
-    n = extract_tar_gz(blob, REPO_ROOT / "ai_os_linux")
+    n = extract_tar_gz(blob, REPO_ROOT / "services" / "ai_os")
     print(f"      Extracted {n} files.")
     return n
 
 
 def sync_web_console(host: str) -> int:
-    print("[2/6] Syncing /srv/aicockpit/app/web_console -> antigravity_web_console/ ...")
+    print("[2/6] Syncing /srv/aicockpit/repo/services/web_console -> services/web_console/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/web_console \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/web_console \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='__pycache__' \
@@ -159,15 +159,15 @@ sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/web_console \
   .
 """
     blob = run_ssh(host, script, binary=True)
-    n = extract_tar_gz(blob, REPO_ROOT / "antigravity_web_console")
+    n = extract_tar_gz(blob, REPO_ROOT / "services" / "web_console")
     print(f"      Extracted {n} files.")
     return n
 
 
 def sync_cloud_stack_mcps(host: str) -> int:
-    print("[3/6] Syncing /srv/aicockpit/app/cloud_stack MCPs & scripts -> cloud_stack_mcps/ ...")
+    print("[3/6] Syncing /srv/aicockpit/repo/services/cloud_stack -> services/cloud_stack/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/cloud_stack \
+sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/cloud_stack \
   --exclude='__pycache__' \
   --exclude='*.pyc' \
   --exclude='*secret*' \
@@ -176,14 +176,14 @@ sudo -Hu aicockpit tar czf - -C /srv/aicockpit/app/cloud_stack \
   stash-mcp ai-overhaul scripts systemd 2>/dev/null || true
 """
     blob = run_ssh(host, script, binary=True)
-    n = extract_tar_gz(blob, REPO_ROOT / "cloud_stack_mcps")
+    n = extract_tar_gz(blob, REPO_ROOT / "services" / "cloud_stack")
     print(f"      Extracted {n} files.")
     return n
 
 
 def sync_host_bin(host: str) -> int:
-    print("[4/6] Syncing /usr/local/bin/aios* scripts -> host_bin/ ...")
-    dest = REPO_ROOT / "host_bin"
+    print("[4/6] Syncing /srv/aicockpit/repo/bin -> bin/ ...")
+    dest = REPO_ROOT / "bin"
     if dest.exists():
         _force_rmtree(dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -381,7 +381,7 @@ SECRET_PATTERNS = [
 ]
 
 SECRET_ALLOWLIST = {
-    "antigravity_web_console/rea/test_rea.py": {"sk-venice-supersecretvalue-9876543210-f4a2"},
+    "services/web_console/rea/test_rea.py": {"sk-venice-supersecretvalue-9876543210-f4a2"},
     "control/sync_from_cachyos.py": {"sk-venice-supersecretvalue-9876543210-f4a2"},
 }
 
@@ -393,7 +393,7 @@ def scan_for_secrets() -> list[str]:
             continue
         rel = path.relative_to(REPO_ROOT)
         rel_posix = rel.as_posix()
-        if ".git" in rel.parts or rel.name == "mandate.md":
+        if ".git" in rel.parts or "__pycache__" in rel.parts or rel.name == "mandate.md":
             continue
         if path.stat().st_size > 2_000_000:
             continue
