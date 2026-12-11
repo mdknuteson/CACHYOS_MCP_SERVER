@@ -41,6 +41,8 @@ android/**/build/
 *.restored
 .DS_Store
 Thumbs.db
+desktop.ini
+*.zip
 BUNDLE.md
 *.uf2
 *.qcow2
