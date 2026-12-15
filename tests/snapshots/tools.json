@@ -1,1 +1,1287 @@
-{}
+{
+  "aios_briefing_latest": {
+    "type": "object",
+    "properties": {
+      "refresh": {
+        "type": "boolean",
+        "default": false
+      },
+      "route": {
+        "type": "string",
+        "enum": [
+          "grok-fast",
+          "local",
+          "auto",
+          "venice"
+        ],
+        "default": "grok-fast"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_browser_fetch": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "wait_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8000,
+        "default": 800
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 30000,
+        "default": 10000
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "additionalProperties": false
+  },
+  "aios_browser_state": {
+    "type": "object",
+    "properties": {
+      "max_chars": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 30000,
+        "default": 10000
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_bulletin_list": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Filter status: active, open, queued, running, brainstormed, completed, done, integrated, failed, dismissed"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "review",
+          "brainstorm",
+          "auto_exec"
+        ]
+      },
+      "category": {
+        "type": "string"
+      },
+      "q": {
+        "type": "string",
+        "description": "Search substring"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 50
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_bulletin_post": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string",
+        "default": "idea"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "review",
+          "brainstorm",
+          "auto_exec"
+        ],
+        "default": "review"
+      },
+      "auto_execute": {
+        "type": "boolean",
+        "default": false
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "high",
+          "normal",
+          "low"
+        ],
+        "default": "normal"
+      },
+      "workspace": {
+        "type": "string"
+      },
+      "integrate_if_fit": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "aios_bulletin_update": {
+    "type": "object",
+    "properties": {
+      "item_id": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string",
+        "description": "Optional action: mark_integrated, queue_exec, queue_brainstorm, run_now, cancel, reopen, dismiss"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "conv_id": {
+        "type": "string"
+      },
+      "comment": {
+        "type": "string"
+      },
+      "author": {
+        "type": "string",
+        "enum": [
+          "ai",
+          "user",
+          "system"
+        ],
+        "default": "ai"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "note",
+          "triage",
+          "brainstorm",
+          "execution",
+          "integration"
+        ],
+        "default": "note"
+      },
+      "status": {
+        "type": "string"
+      },
+      "mode": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "string"
+      },
+      "result_summary": {
+        "type": "string"
+      },
+      "fit_score": {
+        "type": "string"
+      },
+      "fit_note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "item_id"
+    ],
+    "additionalProperties": false
+  },
+  "aios_cloud_status": {
+    "type": "object",
+    "properties": {
+      "probe": {
+        "type": "boolean",
+        "default": false,
+        "description": "Actively probe upstream APIs and macOS peer"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_cloud_search": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search keywords"
+      },
+      "provider": {
+        "type": "string",
+        "default": "all",
+        "description": "all | gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+      },
+      "kind": {
+        "type": "string",
+        "default": "all",
+        "description": "all | folder | doc | image | video | live_photo"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 40,
+        "minimum": 1,
+        "maximum": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_cloud_list": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gdrive",
+          "icloud_drive",
+          "local"
+        ],
+        "default": "gdrive"
+      },
+      "folder_id": {
+        "type": "string",
+        "default": "",
+        "description": "Folder ID (Google Drive) or relative path (iCloud Drive / local)"
+      },
+      "query": {
+        "type": "string",
+        "default": ""
+      },
+      "limit": {
+        "type": "integer",
+        "default": 80,
+        "minimum": 1,
+        "maximum": 300
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_cloud_photos": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "default": "all",
+        "description": "all | gphotos | icloud_photos | drive_media | local"
+      },
+      "album": {
+        "type": "string",
+        "default": ""
+      },
+      "query": {
+        "type": "string",
+        "default": ""
+      },
+      "dedupe": {
+        "type": "boolean",
+        "default": true,
+        "description": "Collapse exact & dHash perceptual duplicates across clouds"
+      },
+      "live_fetch": {
+        "type": "boolean",
+        "default": false,
+        "description": "Force live upstream provider fetch in addition to local index"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_cloud_read_text": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gdrive",
+          "icloud_drive",
+          "local"
+        ]
+      },
+      "item_id": {
+        "type": "string",
+        "description": "File ID (Google Drive) or relative path (iCloud Drive / local)"
+      },
+      "max_chars": {
+        "type": "integer",
+        "default": 24000,
+        "minimum": 256,
+        "maximum": 60000
+      }
+    },
+    "required": [
+      "provider",
+      "item_id"
+    ],
+    "additionalProperties": false
+  },
+  "aios_cloud_pull": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos"
+      },
+      "item_id": {
+        "type": "string",
+        "default": ""
+      },
+      "media_url": {
+        "type": "string",
+        "default": ""
+      },
+      "filename": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "aios_cloud_send_to_studio": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+      },
+      "item_id": {
+        "type": "string",
+        "default": ""
+      },
+      "media_url": {
+        "type": "string",
+        "default": ""
+      },
+      "filename": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "aios_cloud_vision_describe": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string"
+      },
+      "item_id": {
+        "type": "string",
+        "default": ""
+      },
+      "media_url": {
+        "type": "string",
+        "default": ""
+      },
+      "filename": {
+        "type": "string",
+        "default": ""
+      },
+      "engine": {
+        "type": "string",
+        "enum": [
+          "venice",
+          "grok",
+          "grok-deep"
+        ],
+        "default": "venice"
+      },
+      "preset": {
+        "type": "string",
+        "enum": [
+          "describe",
+          "tags",
+          "stash_metadata",
+          "visual_prompt",
+          "quality"
+        ],
+        "default": "describe"
+      }
+    },
+    "required": [
+      "provider"
+    ],
+    "additionalProperties": false
+  },
+  "aios_cloud_cross_copy": {
+    "type": "object",
+    "properties": {
+      "source_provider": {
+        "type": "string",
+        "description": "gdrive | gphotos | photos_picker | drive_media | icloud_drive | icloud_photos | local"
+      },
+      "source_id": {
+        "type": "string"
+      },
+      "target_provider": {
+        "type": "string",
+        "enum": [
+          "gdrive",
+          "icloud_drive",
+          "local"
+        ]
+      },
+      "target_folder": {
+        "type": "string",
+        "default": ""
+      },
+      "filename": {
+        "type": "string",
+        "default": ""
+      },
+      "sync": {
+        "type": "boolean",
+        "default": false,
+        "description": "Wait for completion instead of queuing asynchronously"
+      }
+    },
+    "required": [
+      "source_provider",
+      "source_id",
+      "target_provider"
+    ],
+    "additionalProperties": false
+  },
+  "aios_grok_history_search": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "top": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 25,
+        "default": 8
+      },
+      "project": {
+        "type": "string",
+        "description": "Optional Grok project/workspace name filter"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "aios_grok_thread_read": {
+    "type": "object",
+    "properties": {
+      "conv_id": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 50
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "all_branches": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "conv_id"
+    ],
+    "additionalProperties": false
+  },
+  "aios_grok_personal_chat": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string"
+      },
+      "conv_id": {
+        "type": "string",
+        "description": "Optional conversation ID for multi-turn continuity"
+      },
+      "job_id": {
+        "type": "string",
+        "description": "Optional Personal Mind Job Packet ID for scoped retrieval & scratchpad"
+      },
+      "full_archive": {
+        "type": "boolean",
+        "default": true
+      },
+      "route": {
+        "type": "string",
+        "default": "auto",
+        "description": "aios-router route (auto, local, venice, grok, grok-fast, deep, gemini, cloud-first)"
+      },
+      "project": {
+        "type": "string",
+        "description": "Optional project/workspace context"
+      },
+      "top_k": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 15,
+        "default": 6
+      },
+      "max_tokens": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 4096,
+        "default": 1024
+      },
+      "save": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "aios_grok_stones": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "list",
+          "read",
+          "write"
+        ],
+        "default": "list"
+      },
+      "name": {
+        "type": "string",
+        "description": "Stone filename (e.g., stone-2026-11-25.md)"
+      },
+      "content": {
+        "type": "string",
+        "description": "Markdown content for write action"
+      },
+      "append": {
+        "type": "boolean",
+        "default": false,
+        "description": "Append to existing stone instead of overwriting"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_grok_jobs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "list",
+          "new",
+          "show",
+          "set",
+          "close",
+          "scratch_get",
+          "scratch_set",
+          "propose"
+        ],
+        "default": "list"
+      },
+      "job_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "goal": {
+        "type": "string"
+      },
+      "success_test": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "chat",
+          "code",
+          "media",
+          "mixed"
+        ]
+      },
+      "project": {
+        "type": "string"
+      },
+      "motor": {
+        "type": "string"
+      },
+      "media_backend": {
+        "type": "string"
+      },
+      "gloves": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off"
+        ]
+      },
+      "authority": {
+        "type": "string",
+        "enum": [
+          "talk",
+          "media_run",
+          "propose_commands",
+          "propose_diffs"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "updates": {
+        "type": "object"
+      },
+      "content": {
+        "type": "string"
+      },
+      "append": {
+        "type": "boolean"
+      },
+      "proposal_kind": {
+        "type": "string",
+        "enum": [
+          "diff",
+          "command",
+          "service_restart"
+        ]
+      },
+      "summary": {
+        "type": "string"
+      },
+      "command": {
+        "type": "string"
+      },
+      "diff": {
+        "type": "string"
+      },
+      "service": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_grok_avatar": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "show",
+          "set",
+          "clear"
+        ],
+        "default": "show"
+      },
+      "path": {
+        "type": "string",
+        "description": "Absolute local image path for set action"
+      },
+      "visual_bio": {
+        "type": "string",
+        "description": "Textual appearance description for text-only LLM motors"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_os_health": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "aios_home_orchestrator": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "status",
+          "discover",
+          "cast_status",
+          "cast_volume",
+          "cast_stop",
+          "cast_speak",
+          "matter_decode",
+          "matter_command",
+          "list_scenes",
+          "run_scene",
+          "nl"
+        ],
+        "default": "status"
+      },
+      "force": {
+        "type": "boolean",
+        "default": false
+      },
+      "eureka": {
+        "type": "boolean",
+        "default": false
+      },
+      "target": {
+        "type": "string",
+        "description": "Google Home device/group name (e.g. 'Office Display', 'East Side') or IP[:port]"
+      },
+      "level": {
+        "type": "number",
+        "description": "Volume 0..100 or 0.0..1.0"
+      },
+      "muted": {
+        "type": "boolean"
+      },
+      "text": {
+        "type": "string",
+        "description": "Text to speak via local Kokoro TTS"
+      },
+      "voice": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string",
+        "description": "Matter QR ('MT:...') or 11/21-digit manual code"
+      },
+      "node_id": {
+        "type": "string"
+      },
+      "cluster": {
+        "type": "string"
+      },
+      "command": {
+        "type": "string"
+      },
+      "args": {
+        "type": "object"
+      },
+      "scene_id": {
+        "type": "string"
+      },
+      "overrides": {
+        "type": "object"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Natural language command for orchestrator"
+      },
+      "execute": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_grok_media": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "generate",
+          "status",
+          "list",
+          "cancel",
+          "backends"
+        ],
+        "default": "list"
+      },
+      "media_job_id": {
+        "type": "string"
+      },
+      "job_id": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "negative": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video"
+        ],
+        "default": "image"
+      },
+      "backend": {
+        "type": "string",
+        "default": "auto"
+      },
+      "workflow": {
+        "type": "string"
+      },
+      "gloves": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off"
+        ],
+        "default": "on"
+      },
+      "width": {
+        "type": "integer"
+      },
+      "height": {
+        "type": "integer"
+      },
+      "steps": {
+        "type": "integer"
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "frames": {
+        "type": "integer"
+      },
+      "fps": {
+        "type": "integer"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "use_self_ref": {
+        "type": "boolean",
+        "default": false,
+        "description": "Auto-attach persona self-portrait as reference image"
+      },
+      "sync": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "venice_image_generate": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string",
+        "default": "grok-imagine-image-2-0"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "default": "1K"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "webp",
+          "png",
+          "jpeg"
+        ],
+        "default": "webp"
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "use_self_ref": {
+        "type": "boolean",
+        "default": false
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "job_id": {
+        "type": "string",
+        "default": "grok-venice-rolling"
+      },
+      "sync": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "aios_memory_query": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "all",
+          "decisions",
+          "lessons",
+          "runbooks",
+          "goals",
+          "changes",
+          "preferences"
+        ],
+        "default": "all"
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional substring filter"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 15
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_memory_remember": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "preference",
+          "decision",
+          "lesson",
+          "change",
+          "goal",
+          "runbook"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "extra": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "aios_wireless_midi": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "status",
+          "discover",
+          "start",
+          "stop",
+          "connect",
+          "disconnect",
+          "test",
+          "panic"
+        ],
+        "default": "status"
+      },
+      "discover": {
+        "type": "boolean",
+        "default": false
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "rtp",
+          "udp"
+        ],
+        "default": "rtp"
+      },
+      "host": {
+        "type": "string",
+        "description": "Remote host or IP to connect/invite"
+      },
+      "port": {
+        "type": "integer",
+        "description": "UDP port (5004 for RTP-MIDI, 5006 for Raw UDP)"
+      },
+      "name": {
+        "type": "string"
+      },
+      "save": {
+        "type": "boolean",
+        "default": false
+      },
+      "peer_id": {
+        "type": "string",
+        "description": "SSRC hex or ip:port for disconnect"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_backchannel_state": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "aios_backchannel_snapshot": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "description": "Why this baseline snapshot is being captured"
+      },
+      "caller": {
+        "type": "string",
+        "default": "antigravity-mcp"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_backchannel_exec": {
+    "type": "object",
+    "properties": {
+      "args": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Arguments passed to aios-ctl (e.g. ['doctor'], ['pkg-upgrade'], ['sysctl-tune', 'vm.swappiness', '10'])"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Audit reason recorded in backchannel ledger, aios_memory.db, and changes.log"
+      },
+      "caller": {
+        "type": "string",
+        "default": "antigravity-mcp"
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false,
+        "description": "Preview validated command without executing"
+      },
+      "timeout": {
+        "type": "number",
+        "default": 180
+      }
+    },
+    "required": [
+      "args"
+    ],
+    "additionalProperties": false
+  },
+  "aios_backchannel_history": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "stash_health": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "stash_stats": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "stash_find_scenes": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "default": ""
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "per_page": {
+        "type": "integer",
+        "default": 10
+      },
+      "page": {
+        "type": "integer",
+        "default": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "stash_taste_rank": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "default": 12
+      }
+    },
+    "additionalProperties": false
+  },
+  "overhaul_mind_boot": {
+    "type": "object",
+    "properties": {
+      "oneline": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "overhaul_stack_status": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "overhaul_aios_health": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "overhaul_console_health": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "aios_rag_search": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "top": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "default": 5
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "aios_rag_ask": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string",
+        "enum": [
+          "local",
+          "auto",
+          "grok-fast",
+          "venice"
+        ],
+        "default": "grok-fast"
+      },
+      "top": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 5
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "additionalProperties": false
+  },
+  "aios_research_ingest": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 5
+      },
+      "capture_current": {
+        "type": "boolean",
+        "default": false
+      },
+      "topic": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string",
+        "enum": [
+          "local",
+          "auto",
+          "grok-fast",
+          "venice"
+        ],
+        "default": "grok-fast"
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_session_boot": {
+    "type": "object",
+    "properties": {
+      "no_telemetry": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "aios_mesh_compute": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "status",
+          "cluster_bench"
+        ],
+        "default": "status"
+      },
+      "total_samples": {
+        "type": "integer",
+        "minimum": 10000000,
+        "maximum": 500000000,
+        "default": 100000000
+      }
+    },
+    "additionalProperties": false
+  }
+}
