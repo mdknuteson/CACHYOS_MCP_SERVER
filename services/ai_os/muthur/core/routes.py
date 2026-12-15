@@ -32,6 +32,7 @@ for _p, _f in (
     ("/rea", "rea.html"),
     ("/piano", "piano.html"),
     ("/home", "home.html"),
+    ("/matter", "matter.html"),
     ("/google", "google.html"),
 ):
     route("GET", _p, public=True)(_page(_f))

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI_OS Matter Console — Google Home · Apple Home · Thread · Bonjour</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel-2: #171e2c;
+    --border: #243047;
+    --text: #e6edf7;
+    --muted: #8ea0bc;
+    --accent: #38bdf8;
+    --matter: #a78bfa;
+    --google: #34d399;
+    --apple: #f472b6;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px; line-height: 1.45;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #38bdf8, #a78bfa, #f472b6);
+    color: #0b0e14; font-weight: 800; font-family: var(--mono);
+  }
+  h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px; }
+  .sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); color: #fff; }
+  button.primary { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  button.primary:hover { background: #2563eb; }
+  main { max-width: 1420px; margin: 0 auto; padding: 18px 20px 40px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+  .kpi.matter .val { color: var(--matter); }
+  .kpi.google .val { color: var(--google); }
+  .kpi.apple .val { color: var(--apple); }
+  .kpi.accent .val { color: var(--accent); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tab { padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tab.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px; font-size: 14px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px;
+  }
+  .pill {
+    font-size: 11px; font-family: var(--mono); padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); background: var(--panel-2);
+  }
+  .pill.matter { color: var(--matter); border-color: rgba(167,139,250,0.4); }
+  .pill.google { color: var(--google); border-color: rgba(52,211,153,0.4); }
+  .pill.apple { color: var(--apple); border-color: rgba(244,114,182,0.4); }
+  .pill.ok { color: var(--google); border-color: rgba(52,211,153,0.4); }
+  .device-list { display: grid; gap: 10px; }
+  .dev {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; display: grid; gap: 8px;
+  }
+  .dev-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .dev-title { font-weight: 600; font-size: 14px; }
+  .dev-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input, select, textarea {
+    background: #0b0f18; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .mono { font-family: var(--mono); }
+  .grow { flex: 1 1 180px; }
+  pre.out {
+    background: #070a10; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: var(--mono); font-size: 12px;
+    overflow: auto; max-height: 280px; white-space: pre-wrap; margin: 8px 0 0;
+  }
+  .svc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .svc-table th, .svc-table td {
+    text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border);
+  }
+  .svc-table th { color: var(--muted); font-weight: 600; }
+  .svc-table a { color: var(--accent); text-decoration: none; }
+  .svc-table a:hover { text-decoration: underline; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+  .banner {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <h1>AI_OS Matter &amp; Smart Home Console</h1>
+      <div class="sub" id="host-sub">Google Home · Apple HomeKit / AirPlay · Matter 1.x · Thread · Bonjour</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="btn-scan">Rescan LAN Fabric</button>
+    <a class="btn" href="/home">Classic Home</a>
+    <a class="btn" href="/">MU-TH-UR</a>
+    <span class="pill ok" id="status-pill">Connecting…</span>
+  </div>
+</header>
+
+<main>
+  <div class="banner">
+    <div>
+      <strong>Subnet Firewall Scope:</strong>
+      <span class="mono" id="subnets-span">192.168.0.0/16 · fdba:bac3:3a9a:aa6a::/64 · fe80::/10 · 100.64.0.0/10 · fd7a:115c:a1e0::/48</span>
+    </div>
+    <div><strong>Multi-Admin Ready:</strong> Google Home &amp; Apple Home share Matter fabric over UDP/TCP 5540 + mDNS 5353</div>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi matter"><div class="lbl">Matter Nodes</div><div class="val" id="k-matter">0</div></div>
+    <div class="kpi matter"><div class="lbl">Commissionable</div><div class="val" id="k-comm">0</div></div>
+    <div class="kpi google"><div class="lbl">Google Cast / Groups</div><div class="val" id="k-google">0</div></div>
+    <div class="kpi apple"><div class="lbl">Apple Home / AirPlay</div><div class="val" id="k-apple">0</div></div>
+    <div class="kpi accent"><div class="lbl">Thread Routers</div><div class="val" id="k-thread">0</div></div>
+    <div class="kpi accent"><div class="lbl">Bonjour Services</div><div class="val" id="k-bonjour">0</div></div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-filter="all">All Ecosystems</button>
+    <button class="tab" data-filter="matter">Matter &amp; Thread</button>
+    <button class="tab" data-filter="google">Google Home</button>
+    <button class="tab" data-filter="apple">Apple Home &amp; AirPlay</button>
+    <button class="tab" data-filter="bonjour">Bonjour Directory</button>
+  </div>
+
+  <div class="grid">
+    <div id="left-col">
+      <div class="card" data-group="matter">
+        <h2>
+          <span>Matter Fabric Nodes &amp; Commissionable Devices</span>
+          <span class="pill matter">_matter._tcp · _matterc._udp :5540</span>
+        </h2>
+        <div class="device-list" id="matter-list"><div class="empty">Scanning LAN…</div></div>
+      </div>
+
+      <div class="card" data-group="matter">
+        <h2>
+          <span>Thread Border Routers (Google Nest / Apple HomePod)</span>
+          <span class="pill matter">_meshcop._udp</span>
+        </h2>
+        <div class="device-list" id="thread-list"><div class="empty">Scanning LAN…</div></div>
+      </div>
+
+      <div class="card" data-group="google">
+        <h2>
+          <span>Google Home / Nest Cast Devices &amp; Speaker Groups</span>
+          <span class="pill google">_googlecast._tcp :8009</span>
+        </h2>
+        <div class="device-list" id="google-list"><div class="empty">Scanning LAN…</div></div>
+      </div>
+
+      <div class="card" data-group="apple">
+        <h2>
+          <span>Apple HomeKit (HAP) &amp; AirPlay Endpoints</span>
+          <span class="pill apple">_hap._tcp · _hap._udp · _airplay._tcp</span>
+        </h2>
+        <div class="device-list" id="apple-list"><div class="empty">Scanning LAN…</div></div>
+      </div>
+
+      <div class="card" data-group="bonjour">
+        <h2>
+          <span>Bonjour (.local) Advertised Services on this Host</span>
+          <span class="pill" id="bonjour-host">cachyos.local</span>
+        </h2>
+        <div style="overflow-x:auto">
+          <table class="svc-table">
+            <thead><tr><th>Service</th><th>Type</th><th>Port</th><th>Endpoint</th></tr></thead>
+            <tbody id="bonjour-tbody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="right-col">
+      <div class="card">
+        <h2><span>Matter Pairing Code Decoder (Google &amp; Apple Multi-Admin)</span></h2>
+        <div class="sub" style="margin-bottom:8px">
+          Paste an 11/21-digit manual setup code or <span class="mono">MT:...</span> QR payload from Google Home or Apple Home ("Turn On Pairing Mode").
+        </div>
+        <div class="row">
+          <input id="matter-code" class="grow mono" placeholder="MT:Y.K9042C00KA0648G00 or 3497-011-2332" />
+          <button class="primary" id="btn-decode">Decode</button>
+        </div>
+        <pre class="out" id="decode-out">Waiting for code…</pre>
+      </div>
+
+      <div class="card">
+        <h2><span>Matter Cluster Command Console</span></h2>
+        <div class="row" style="margin-bottom:8px">
+          <input id="cmd-node" class="grow mono" placeholder="Node ID (e.g. 9833EE75)" />
+          <select id="cmd-cluster">
+            <option value="onoff">onoff</option>
+            <option value="level">level</option>
+            <option value="color">color</option>
+            <option value="thermostat">thermostat</option>
+          </select>
+          <select id="cmd-action">
+            <option value="toggle">toggle</option>
+            <option value="on">on</option>
+            <option value="off">off</option>
+            <option value="read">read</option>
+          </select>
+        </div>
+        <div class="row">
+          <input id="cmd-args" class="grow mono" placeholder='Optional JSON args, e.g. {"level": 180}' />
+          <button class="primary" id="btn-cmd">Send Command</button>
+        </div>
+        <pre class="out" id="cmd-out">Ready.</pre>
+      </div>
+
+      <div class="card">
+        <h2><span>Google Cast Quick Intercom (Local Kokoro TTS)</span></h2>
+        <div class="row" style="margin-bottom:8px">
+          <select id="tts-target" class="grow"></select>
+          <button id="btn-cast-stop">Stop</button>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <input id="tts-text" class="grow" placeholder="Message to announce on selected Cast speaker/group…" />
+          <button class="primary" id="btn-tts">Speak</button>
+        </div>
+        <pre class="out" id="tts-out">Idle.</pre>
+      </div>
+
+      <div class="card">
+        <h2><span>Scenes &amp; Natural-Language Orchestrator</span></h2>
+        <div class="row" id="scenes-row" style="margin-bottom:10px"></div>
+        <div class="row">
+          <input id="nl-prompt" class="grow" placeholder="e.g. Lower Office Display to 25% and announce dinner is ready" />
+          <button id="btn-nl-plan">Plan</button>
+          <button class="primary" id="btn-nl-exec">Execute</button>
+        </div>
+        <pre class="out" id="nl-out">Ready.</pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+async function api(method, path, body) {
+  const opts = { method, headers: { "Accept": "application/json" } };
+  if (body !== undefined) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  const txt = await res.text();
+  try { return { status: res.status, data: JSON.parse(txt) }; }
+  catch { return { status: res.status, data: { ok: false, raw: txt } }; }
+}
+
+function renderMatter(disc) {
+  const nodes = disc.matter_nodes || [];
+  const comm = disc.matter_commissionable || [];
+  $("k-matter").textContent = nodes.length;
+  $("k-comm").textContent = comm.length;
+  const el = $("matter-list");
+  if (!nodes.length && !comm.length) {
+    el.innerHTML = '<div class="empty">No operational or commissionable Matter devices detected on LAN yet. Put a Google Home or Apple Home device into Matter Pairing Mode and click Rescan.</div>';
+    return;
+  }
+  let html = "";
+  for (const n of nodes) {
+    html += `<div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(n.node_id)}</span>
+        <span class="pill matter">Operational · Fabric ${esc(n.fabric_id)}</span>
+      </div>
+      <div class="dev-meta">${esc(n.ip)}:${esc(n.port)} · ${esc(n.hostname)} (${esc(n.protocol)})</div>
+      <div class="row">
+        <button onclick="prefillMatter('${esc(n.node_id)}')">Target in Console</button>
+      </div>
+    </div>`;
+  }
+  for (const c of comm) {
+    html += `<div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(c.name)}</span>
+        <span class="pill matter">Commissionable (${esc(c.transport || "_matterc._udp")})</span>
+      </div>
+      <div class="dev-meta">${esc(c.ip)}:${esc(c.port)} · Discriminator=${esc(c.discriminator || "?")} · VP=${esc(c.vendor_product || "?")} · DT=${esc(c.device_type || "?")}</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderThread(disc) {
+  const routers = disc.thread_routers || [];
+  $("k-thread").textContent = routers.length;
+  const el = $("thread-list");
+  if (!routers.length) {
+    el.innerHTML = '<div class="empty">No Thread Border Routers (_meshcop._udp) detected.</div>';
+    return;
+  }
+  el.innerHTML = routers.map((r) => `
+    <div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(r.network_name)}</span>
+        <span class="pill">${esc(r.vendor || "Thread")} ${esc(r.model || "")}</span>
+      </div>
+      <div class="dev-meta">${esc(r.ip)}:${esc(r.port)} · Thread ${esc(r.thread_version || "?")} · ${esc(r.hostname)}</div>
+    </div>
+  `).join("");
+}
+
+function renderGoogle(disc) {
+  const devs = disc.cast_devices || [];
+  const groups = disc.cast_groups || [];
+  $("k-google").textContent = `${devs.length}/${groups.length}`;
+  const all = [...devs, ...groups];
+  const sel = $("tts-target");
+  const prev = sel.value;
+  sel.innerHTML = all.length
+    ? all.map((d) => `<option value="${esc(d.name)}">${esc(d.name)} (${esc(d.kind === "cast_group" ? "Group" : d.model)})</option>`).join("")
+    : '<option value="">No Cast targets found</option>';
+  if (prev) sel.value = prev;
+
+  const el = $("google-list");
+  if (!all.length) {
+    el.innerHTML = '<div class="empty">No Google Home / Cast devices discovered on LAN.</div>';
+    return;
+  }
+  el.innerHTML = all.map((d) => `
+    <div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(d.name)}</span>
+        <span class="pill google">${esc(d.kind === "cast_group" ? "Speaker Group" : d.model)}</span>
+      </div>
+      <div class="dev-meta">${esc(d.ip)}:${esc(d.port)} · ${esc((d.capabilities || []).join(", ") || "cast")}</div>
+      <div class="row">
+        <button onclick="castVol('${esc(d.name)}', 25)">Vol 25%</button>
+        <button onclick="castVol('${esc(d.name)}', 50)">Vol 50%</button>
+        <button onclick="castVol('${esc(d.name)}', 75)">Vol 75%</button>
+        <button onclick="castStop('${esc(d.name)}')">Stop</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderApple(disc) {
+  const hap = disc.apple_home_devices || [];
+  const air = disc.airplay_devices || [];
+  $("k-apple").textContent = `${hap.length}/${air.length}`;
+  const el = $("apple-list");
+  if (!hap.length && !air.length) {
+    el.innerHTML = '<div class="empty">No Apple HomeKit (_hap._tcp/_udp) or AirPlay (_airplay._tcp) devices currently broadcasting on LAN. Apple Home hubs / Matter bridges appear here automatically when online on 192.168.0.0/16.</div>';
+    return;
+  }
+  let html = "";
+  for (const h of hap) {
+    html += `<div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(h.name)}</span>
+        <span class="pill apple">HomeKit ${h.pairing_ready ? "Pairing Ready" : "Paired"}</span>
+      </div>
+      <div class="dev-meta">${esc(h.model)} · ${esc(h.ip)}:${esc(h.port)} · ${esc(h.transport)}</div>
+    </div>`;
+  }
+  for (const a of air) {
+    html += `<div class="dev">
+      <div class="dev-head">
+        <span class="dev-title">${esc(a.name)}</span>
+        <span class="pill apple">AirPlay · ${esc(a.model)}</span>
+      </div>
+      <div class="dev-meta">${esc(a.ip)}:${esc(a.port)} · OS ${esc(a.os_version || "?")} · ${esc(a.hostname)}</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderBonjour(b) {
+  const svcs = b.services || [];
+  $("k-bonjour").textContent = svcs.length;
+  $("bonjour-host").textContent = `${b.hostname || "cachyos.local"} (${b.lan_ip || ""})`;
+  if (b.allowed_subnets && b.allowed_subnets.length) {
+    $("subnets-span").textContent = b.allowed_subnets.join(" · ");
+  }
+  const tb = $("bonjour-tbody");
+  if (!svcs.length) {
+    tb.innerHTML = '<tr><td colspan="4" class="empty">No Avahi services found.</td></tr>';
+    return;
+  }
+  tb.innerHTML = svcs.map((s) => `
+    <tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td class="mono">${esc(s.type)}</td>
+      <td class="mono">${esc(s.port)}</td>
+      <td class="mono">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : esc(s.file)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderScenes(scenes) {
+  const row = $("scenes-row");
+  row.innerHTML = (scenes || []).map((s) =>
+    `<button onclick="runScene('${esc(s.id)}')">${esc(s.icon || "⚡")} ${esc(s.name)}</button>`
+  ).join("") || '<span class="empty">No scenes configured.</span>';
+}
+
+window.prefillMatter = (nodeId) => {
+  $("cmd-node").value = nodeId;
+  $("cmd-node").focus();
+};
+
+window.castVol = async (target, level) => {
+  const r = await api("POST", "/api/home/cast/volume", { target, level });
+  $("tts-out").textContent = JSON.stringify(r.data, null, 2);
+};
+
+window.castStop = async (target) => {
+  const r = await api("POST", "/api/home/cast/stop", { target });
+  $("tts-out").textContent = JSON.stringify(r.data, null, 2);
+};
+
+window.runScene = async (id) => {
+  $("nl-out").textContent = `Running scene ${id}…`;
+  const r = await api("POST", "/api/home/scenes/run", { id });
+  $("nl-out").textContent = JSON.stringify(r.data, null, 2);
+};
+
+async function refresh(force = false) {
+  $("status-pill").textContent = force ? "Scanning LAN…" : "Loading…";
+  const [st, bj] = await Promise.all([
+    api("GET", `/api/home/status?force=${force ? 1 : 0}`),
+    api("GET", "/api/home/bonjour"),
+  ]);
+  if (st.status === 200 && st.data) {
+    const disc = st.data.discovery || st.data;
+    renderMatter(disc);
+    renderThread(disc);
+    renderGoogle(disc);
+    renderApple(disc);
+    renderScenes(st.data.scenes || []);
+    $("status-pill").textContent = "Fabric Live";
+  } else {
+    $("status-pill").textContent = `HTTP ${st.status}`;
+  }
+  if (bj.status === 200 && bj.data) {
+    renderBonjour(bj.data);
+  }
+}
+
+$("btn-scan").onclick = () => refresh(true);
+$("btn-decode").onclick = async () => {
+  const r = await api("POST", "/api/home/matter/decode", { code: $("matter-code").value });
+  $("decode-out").textContent = JSON.stringify(r.data, null, 2);
+};
+$("btn-cmd").onclick = async () => {
+  let args = {};
+  const raw = $("cmd-args").value.trim();
+  if (raw) {
+    try { args = JSON.parse(raw); }
+    catch (e) { $("cmd-out").textContent = `Invalid JSON: ${e}`; return; }
+  }
+  const r = await api("POST", "/api/home/matter/command", {
+    node_id: $("cmd-node").value.trim(),
+    cluster: $("cmd-cluster").value,
+    command: $("cmd-action").value,
+    args,
+  });
+  $("cmd-out").textContent = JSON.stringify(r.data, null, 2);
+};
+$("btn-tts").onclick = async () => {
+  const target = $("tts-target").value;
+  const text = $("tts-text").value.trim();
+  if (!target || !text) { $("tts-out").textContent = "Select a target and enter a message."; return; }
+  $("tts-out").textContent = "Synthesizing & casting…";
+  const r = await api("POST", "/api/home/cast/speak", { target, text });
+  $("tts-out").textContent = JSON.stringify(r.data, null, 2);
+};
+$("btn-cast-stop").onclick = () => window.castStop($("tts-target").value);
+$("btn-nl-plan").onclick = async () => {
+  const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: false });
+  $("nl-out").textContent = JSON.stringify(r.data, null, 2);
+};
+$("btn-nl-exec").onclick = async () => {
+  const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: true });
+  $("nl-out").textContent = JSON.stringify(r.data, null, 2);
+};
+
+$("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+  btn.classList.add("active");
+  const f = btn.dataset.filter;
+  document.querySelectorAll("#left-col .card").forEach((card) => {
+    card.style.display = (f === "all" || card.dataset.group === f) ? "" : "none";
+  });
+});
+
+refresh(false);
+</script>
+</body>
+</html>

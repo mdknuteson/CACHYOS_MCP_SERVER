@@ -593,12 +593,14 @@ def get_primary_lan_ip() -> str:
 
 
 def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> dict[str, Any]:
-    """Scan local LAN mDNS/Avahi for Google Home Cast devices/groups, Matter nodes, and Thread routers."""
+    """Scan local LAN mDNS/Avahi for Google Home Cast, Apple HomeKit/AirPlay, Matter nodes, and Thread routers."""
     cast_devices: dict[str, dict[str, Any]] = {}
     cast_groups: dict[str, dict[str, Any]] = {}
     matter_nodes: dict[str, dict[str, Any]] = {}
     matter_commissionable: dict[str, dict[str, Any]] = {}
     thread_routers: dict[str, dict[str, Any]] = {}
+    apple_home_devices: dict[str, dict[str, Any]] = {}
+    airplay_devices: dict[str, dict[str, Any]] = {}
 
     if not shutil.which("avahi-browse"):
         return {
@@ -609,6 +611,8 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
             "matter_nodes": [],
             "matter_commissionable": [],
             "thread_routers": [],
+            "apple_home_devices": [],
+            "airplay_devices": [],
             "scanned_at": time.time(),
         }
 
@@ -627,9 +631,18 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
         except Exception:
             return ""
 
-    target_types = ("_googlecast._tcp", "_matter._tcp", "_matterc._tcp", "_meshcop._udp")
+    target_types = (
+        "_googlecast._tcp",
+        "_matter._tcp",
+        "_matterc._udp",
+        "_matterc._tcp",
+        "_meshcop._udp",
+        "_hap._tcp",
+        "_hap._udp",
+        "_airplay._tcp",
+    )
     try:
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=len(target_types)) as pool:
             stdout = "\n".join(pool.map(_browse_type, target_types))
     except Exception as exc:
         return {
@@ -640,6 +653,8 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
             "matter_nodes": [],
             "matter_commissionable": [],
             "thread_routers": [],
+            "apple_home_devices": [],
+            "airplay_devices": [],
             "scanned_at": time.time(),
         }
 
@@ -699,7 +714,7 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
                 "txt": txt,
             }
 
-        elif svc_type == "_matterc._tcp":
+        elif svc_type in ("_matterc._udp", "_matterc._tcp"):
             existing = matter_commissionable.get(svc_name)
             if existing and existing.get("protocol") == "IPv4" and proto != "IPv4":
                 continue
@@ -715,6 +730,7 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
                 "ip": ip,
                 "port": port,
                 "protocol": proto,
+                "transport": svc_type,
                 "txt": txt,
             }
 
@@ -729,6 +745,43 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
                 "thread_version": txt.get("tv") or "",
                 "vendor": txt.get("vn") or "",
                 "model": txt.get("mn") or "",
+                "hostname": hostname,
+                "ip": ip,
+                "port": port,
+                "protocol": proto,
+            }
+
+        elif svc_type in ("_hap._tcp", "_hap._udp"):
+            key = txt.get("id") or svc_name
+            existing = apple_home_devices.get(key)
+            if existing and existing.get("protocol") == "IPv4" and proto != "IPv4":
+                continue
+            sf = txt.get("sf", "")
+            apple_home_devices[key] = {
+                "id": key,
+                "name": svc_name,
+                "model": txt.get("md") or "HomeKit Accessory",
+                "category_id": txt.get("ci") or "",
+                "paired": sf == "0",
+                "pairing_ready": sf == "1",
+                "transport": svc_type,
+                "hostname": hostname,
+                "ip": ip,
+                "port": port,
+                "protocol": proto,
+                "txt": txt,
+            }
+
+        elif svc_type == "_airplay._tcp":
+            key = txt.get("deviceid") or svc_name
+            existing = airplay_devices.get(key)
+            if existing and existing.get("protocol") == "IPv4" and proto != "IPv4":
+                continue
+            airplay_devices[key] = {
+                "id": key,
+                "name": svc_name,
+                "model": txt.get("model") or "Apple AirPlay",
+                "os_version": txt.get("osvers") or "",
                 "hostname": hostname,
                 "ip": ip,
                 "port": port,
@@ -750,6 +803,64 @@ def discover_home_fabric(probe_eureka: bool = False, timeout: float = 3.0) -> di
         "matter_nodes": sorted(matter_nodes.values(), key=lambda x: x["id"]),
         "matter_commissionable": sorted(matter_commissionable.values(), key=lambda x: x["name"].lower()),
         "thread_routers": sorted(thread_routers.values(), key=lambda x: x["network_name"].lower()),
+        "apple_home_devices": sorted(apple_home_devices.values(), key=lambda x: x["name"].lower()),
+        "airplay_devices": sorted(airplay_devices.values(), key=lambda x: x["name"].lower()),
+    }
+
+
+def list_bonjour_services(avahi_dir: Path = Path("/etc/avahi/services")) -> dict[str, Any]:
+    """Return all locally published Avahi/Bonjour DNS-SD services and active subnet scope."""
+    import xml.etree.ElementTree as ET
+
+    services: list[dict[str, Any]] = []
+    host = socket.gethostname()
+    if avahi_dir.is_dir():
+        for xml_path in sorted(avahi_dir.glob("*.service")):
+            try:
+                root = ET.fromstring(xml_path.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                continue
+            name_el = root.find("name")
+            raw_name = (name_el.text or xml_path.stem).strip() if name_el is not None else xml_path.stem
+            disp_name = raw_name.replace("%h", host)
+            for svc_el in root.findall("service"):
+                stype = (svc_el.findtext("type") or "").strip()
+                port_txt = (svc_el.findtext("port") or "0").strip()
+                try:
+                    port = int(port_txt)
+                except ValueError:
+                    port = 0
+                txts: dict[str, str] = {}
+                for t_el in svc_el.findall("txt-record"):
+                    tval = (t_el.text or "").strip()
+                    if "=" in tval:
+                        k, v = tval.split("=", 1)
+                        txts[k] = v
+                    elif tval:
+                        txts[tval] = "1"
+                url = None
+                if stype == "_http._tcp" and port:
+                    path = txts.get("path", "/")
+                    if not path.startswith("/"):
+                        path = "/" + path
+                    url = f"http://{host}.local:{port}{path}"
+                services.append(
+                    {
+                        "file": xml_path.name,
+                        "name": disp_name,
+                        "type": stype,
+                        "port": port,
+                        "txt": txts,
+                        "url": url,
+                    }
+                )
+    return {
+        "ok": True,
+        "hostname": f"{host}.local",
+        "lan_ip": get_primary_lan_ip(),
+        "allowed_subnets": ["192.168.0.0/16", "fdba:bac3:3a9a:aa6a::/64", "fe80::/10", "100.64.0.0/10", "fd7a:115c:a1e0::/48"],
+        "count": len(services),
+        "services": services,
     }
 
 

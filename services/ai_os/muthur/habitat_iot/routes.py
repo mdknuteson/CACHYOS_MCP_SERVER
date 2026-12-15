@@ -80,6 +80,11 @@ def r_home_discover(c: Ctx) -> None:
     c.json(200, aios_home_orchestrator.get_orchestrator().discover(force=True, probe_eureka=eureka))
 
 
+@route("GET", "/api/home/bonjour")
+def r_home_bonjour(c: Ctx) -> None:
+    c.json(200, aios_home_orchestrator.list_bonjour_services())
+
+
 @route("POST", "/api/home/cast/status")
 def r_home_cast_status(c: Ctx) -> None:
     res = aios_home_orchestrator.get_orchestrator().cast_action("status", str(c.body.get("target") or ""))
