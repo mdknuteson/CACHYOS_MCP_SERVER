@@ -15,6 +15,9 @@ web = [
     "uvicorn>=0.34.0",
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["aios"]
+
 [tool.aios]
 service_user = "aicockpit"
 repo_root = "/srv/aicockpit/repo"
