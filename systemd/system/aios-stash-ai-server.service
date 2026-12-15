@@ -6,8 +6,8 @@ Wants=network-online.target aios-stash.service
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/data/stash/projects/Stash-AIServer/backend
 Environment=AI_SERVER_CONFIG_FILE=/srv/aicockpit/data/stash/projects/Stash-AIServer/backend/config.env

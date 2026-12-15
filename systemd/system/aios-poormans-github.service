@@ -5,8 +5,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo
 ExecStart=/usr/bin/python3 /srv/aicockpit/repo/control/poormans_github_server.py --repo /srv/aicockpit/repo --host 0.0.0.0 --port 8118

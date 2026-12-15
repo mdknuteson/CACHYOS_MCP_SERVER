@@ -12,7 +12,12 @@ LEGACY_ROOT = Path(os.environ.get("AIOS_LEGACY_ROOT", "/home/mknuteson/AI_OS"))
 DATA = Path(os.environ.get("AIOS_DATA", "/srv/aicockpit/data"))
 SCRATCH = Path(os.environ.get("AIOS_SCRATCH", "/mnt/nvme-fast/scratch"))
 
-SECRETS_FILE = Path(os.environ.get("AIOS_SECRETS", "/etc/aios/secrets.env"))
+_DEFAULT_SECRETS = (
+    Path("/etc/aios/secrets.env")
+    if Path("/etc/aios/secrets.env").is_file()
+    else Path.home() / ".config" / "aios" / "secrets.env"
+)
+SECRETS_FILE = Path(os.environ.get("AIOS_SECRETS", str(_DEFAULT_SECRETS)))
 MCP_TOKEN_ENV = "AIOS_MCP_TOKEN"
 MCP_ORIGINS_ENV = "AIOS_MCP_ORIGINS"
 

@@ -6,8 +6,8 @@ Wants=local-fs.target
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 SupplementaryGroups=systemd-journal
 ExecStart=/usr/local/bin/aios-activity-watch
 Restart=always

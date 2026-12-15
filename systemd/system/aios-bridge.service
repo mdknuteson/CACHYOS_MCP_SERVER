@@ -4,8 +4,8 @@ After=network-online.target ollama.service
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 ExecStart=/srv/aicockpit/venvs/compute/bin/python /srv/aicockpit/repo/services/ai_os/aios_bridge.py --host :: --port 8105
 Restart=always

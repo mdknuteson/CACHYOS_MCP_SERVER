@@ -5,8 +5,8 @@ Wants=network-online.target aios-router.service
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo/services/cloud_stack
 Environment=PYTHONPATH=/srv/aicockpit/repo/services/ai_os:/srv/aicockpit/repo/services/cloud_stack/stash-mcp

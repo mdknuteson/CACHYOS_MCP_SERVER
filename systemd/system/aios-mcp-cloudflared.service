@@ -5,8 +5,8 @@ Wants=network-online.target aios-mcp-bridge.service
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8787
 Restart=on-failure

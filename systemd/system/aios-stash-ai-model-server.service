@@ -7,8 +7,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/data/stash/projects/nsfw_ai_model_server
 Environment=PYTHONUNBUFFERED=1

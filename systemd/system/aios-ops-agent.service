@@ -4,11 +4,12 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo/services/ai_os
 EnvironmentFile=-/etc/aios/secrets.env
+EnvironmentFile=-/home/arkan/.config/aios/secrets.env
 ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_ops_agent.py
 Restart=always
 RestartSec=3

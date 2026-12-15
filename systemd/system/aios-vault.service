@@ -4,8 +4,8 @@ After=local-fs.target mnt-sas3008.mount mnt-nvme\x2dfast.mount
 
 [Service]
 Type=oneshot
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 ExecStartPre=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_vault.py init
 ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_vault.py backup --tag nightly

@@ -5,10 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 EnvironmentFile=-/etc/aios/secrets.env
+EnvironmentFile=-/home/arkan/.config/aios/secrets.env
 ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_router.py serve --host 0.0.0.0 --port 8099
 Restart=always
 RestartSec=3

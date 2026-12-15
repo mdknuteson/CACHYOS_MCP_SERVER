@@ -46,6 +46,7 @@ smoke_check() {
   echo "  Git HEAD : $(git -C "$REPO" rev-parse --short HEAD) ($(git -C "$REPO" rev-parse --abbrev-ref HEAD))"
   verify_symlinks || true
 
+  local svc_user="${AIOS_SERVICE_USER:-arkan}"
   local bad=0
   local total=0
   while read -r unit _; do
@@ -53,12 +54,12 @@ smoke_check() {
     total=$((total + 1))
     pid=$(systemctl show -p MainPID --value "$unit")
     owner=$([ "$pid" != "0" ] && ps -o user= -p "$pid" 2>/dev/null | tr -d ' ' || echo "-")
-    if [ "$owner" != "aicockpit" ]; then
-      echo "  [WARN] $unit owned by '$owner' (expected aicockpit)"
+    if [ "$owner" != "$svc_user" ]; then
+      echo "  [WARN] $unit owned by '$owner' (expected $svc_user)"
       bad=1
     fi
   done < <(systemctl list-units 'aios*.service' 'antigravity*.service' --state=active --no-legend --no-pager)
-  echo "  Active services under aicockpit : $total (non-aicockpit=$bad)"
+  echo "  Active services under $svc_user : $total (non-$svc_user=$bad)"
 
   for probe in \
     "MCP :8109|http://127.0.0.1:8109/health" \

@@ -5,8 +5,8 @@ RequiresMountsFor=/mnt/nvme-fast
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 MemoryLow=4G
 MemorySwapMax=0

@@ -5,11 +5,12 @@ Wants=aios-mcp.service
 
 [Service]
 Type=simple
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo/services/mcp_bridge
-EnvironmentFile=/etc/aios/mcp_bridge.env
+EnvironmentFile=-/etc/aios/mcp_bridge.env
+EnvironmentFile=-/home/arkan/.config/aios/mcp_bridge.env
 ExecStart=/srv/aicockpit/venvs/web/bin/uvicorn bridge:app --host 127.0.0.1 --port 8787
 Restart=always
 RestartSec=3

@@ -19,10 +19,10 @@ web = [
 known-first-party = ["aios"]
 
 [tool.aios]
-service_user = "aicockpit"
+service_user = "arkan"
 repo_root = "/srv/aicockpit/repo"
 data_root = "/srv/aicockpit/data"
 venvs_root = "/srv/aicockpit/venvs"
-config_root = "/etc/aios"
+config_root = "/home/arkan/.config/aios"
 mcp_url = "https://cachyos.tail2c7e84.ts.net/mcp"
 poormans_github_url = "https://cachyos.tail2c7e84.ts.net:8445"

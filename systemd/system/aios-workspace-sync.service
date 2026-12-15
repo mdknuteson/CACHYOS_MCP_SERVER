@@ -6,8 +6,8 @@ ConditionPathExists=/srv/aicockpit/repo/services/ai_os/workspace_sync.json
 
 [Service]
 Type=oneshot
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 SupplementaryGroups=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo/services/ai_os

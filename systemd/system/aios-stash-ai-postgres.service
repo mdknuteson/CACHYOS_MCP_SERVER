@@ -6,8 +6,8 @@ Wants=network-online.target
 
 [Service]
 Type=forking
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 RuntimeDirectory=postgresql
 RuntimeDirectoryMode=0775

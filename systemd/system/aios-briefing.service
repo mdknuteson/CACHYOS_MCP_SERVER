@@ -5,8 +5,8 @@ Wants=network-online.target aios-router.service aios-vm-aios-browser.service
 
 [Service]
 Type=oneshot
-User=aicockpit
-Group=aicockpit
+User=arkan
+Group=ai-collab
 Slice=aios.slice
 WorkingDirectory=/srv/aicockpit/repo/services/ai_os
 ExecStart=/usr/bin/python3 /srv/aicockpit/repo/services/ai_os/aios_briefing.py run
