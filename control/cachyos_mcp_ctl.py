@@ -62,13 +62,17 @@ def ssh_run(host: str, cmd: str, *, stdin_bytes: bytes | None = None, timeout: i
 
 def mcp_request_http(url: str, payload: dict[str, Any], timeout: int = 60) -> dict[str, Any]:
     data = json.dumps(payload).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
+    tok = os.environ.get("AIOS_MCP_TOKEN", "").strip()
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
     req = urllib.request.Request(
         url,
         data=data,
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-        },
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -81,9 +85,12 @@ def mcp_request_http(url: str, payload: dict[str, Any], timeout: int = 60) -> di
 
 def mcp_request_via_ssh(ssh_host: str, port: int, payload: dict[str, Any], timeout: int = 60) -> dict[str, Any]:
     remote_py = (
-        f"python3 -c 'import sys,urllib.request; "
+        f"python3 -c 'import os,sys,urllib.request; "
+        f"h={{\"Content-Type\":\"application/json\",\"Accept\":\"application/json, text/event-stream\"}}; "
+        f"t=os.environ.get(\"AIOS_MCP_TOKEN\",\"\").strip(); "
+        f"(h.__setitem__(\"Authorization\",\"Bearer \"+t) if t else None); "
         f"req=urllib.request.Request(\"http://127.0.0.1:{port}/mcp\", data=sys.stdin.buffer.read(), "
-        f"headers={{\"Content-Type\":\"application/json\",\"Accept\":\"application/json, text/event-stream\"}}, method=\"POST\"); "
+        f"headers=h, method=\"POST\"); "
         f"print(urllib.request.urlopen(req, timeout={timeout}).read().decode())'"
     )
     res = ssh_run(ssh_host, remote_py, stdin_bytes=json.dumps(payload).encode("utf-8"), timeout=timeout + 10)
