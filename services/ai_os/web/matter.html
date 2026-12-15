@@ -1,523 +1,1078 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#080705" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="MU-TH-UR MATTER" />
-<meta name="mobile-web-app-capable" content="yes" />
-<link rel="manifest" href="/manifest.json" />
-<link rel="icon" href="/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icon.svg" />
-<title>MU-TH-UR 6000 // HABITAT MATTER CONSOLE (GOOGLE · APPLE · THREAD · BONJOUR)</title>
-<style>
-  :root {
-    --hull: #080705;
-    --panel: #100d08;
-    --panel-2: #17120a;
-    --bezel: #5c3f10;
-    --amber: #ffb000;
-    --amber-hi: #ffe6a8;
-    --amber-dim: #b57d1e;
-    --phosphor: #45ff8b;
-    --cyan: #5ce1e6;
-    --rose: #ff78b4;
-    --warn: #ff5a36;
-    --mono: ui-monospace, "IBM Plex Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(255, 176, 0, 0.18); }
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--hull); color: var(--amber);
-    font-family: var(--mono); font-size: 13px; line-height: 1.45;
-    touch-action: manipulation;
-    text-shadow: 0 0 6px rgba(255, 176, 0, 0.25);
-  }
-  /* 70s/80s CRT Scanline + Phosphor Vignette */
-  #crt-overlay {
-    position: fixed; inset: 0; z-index: 9990; pointer-events: none;
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.24) 0px,
-        rgba(0, 0, 0, 0.24) 1px,
-        transparent 1px,
-        transparent 3px
-      ),
-      radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
-  }
-  body.crt-off #crt-overlay { display: none; }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#080705" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MU-TH-UR MATTER" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>MU-TH-UR 6000 // HABITAT MATTER CONSOLE (GOOGLE · APPLE · THREAD · BONJOUR)</title>
+  <style>
+    :root {
+      --hull: #080705;
+      --panel: #100d08;
+      --panel-2: #17120a;
+      --bezel: #5c3f10;
+      --amber: #ffb000;
+      --amber-hi: #ffe6a8;
+      --amber-dim: #b57d1e;
+      --phosphor: #45ff8b;
+      --cyan: #5ce1e6;
+      --rose: #ff78b4;
+      --warn: #ff5a36;
+      --mono: ui-monospace, "IBM Plex Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
 
-  /* Industrial Top Command Strip */
-  header {
-    position: sticky; top: 0; z-index: 50;
-    background: #060503;
-    border-bottom: 2px solid var(--amber);
-    padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 8px calc(14px + var(--safe-left));
-  }
-  .strip {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px;
-  }
-  .id-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .corp-tag {
-    background: var(--amber); color: #080705; font-weight: 800; letter-spacing: 0.14em;
-    padding: 3px 9px; font-size: 11px; text-transform: uppercase; text-shadow: none;
-  }
-  h1 {
-    margin: 0; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--amber-hi);
-  }
-  .sub { font-size: 11px; color: var(--amber-dim); letter-spacing: 0.08em; text-transform: uppercase; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(255, 176, 0, 0.18);
+    }
 
-  /* Mechanical Industrial Keycaps & Switches */
-  button, .btn {
-    background: var(--panel-2); color: var(--amber-hi);
-    border: 1px solid var(--amber-dim);
-    border-bottom-width: 3px;
-    padding: 7px 11px; font-family: var(--mono); font-size: 12px; font-weight: 700;
-    letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 36px;
-  }
-  button:hover, .btn:hover { background: rgba(255, 176, 0, 0.16); border-color: var(--amber); }
-  button:active, .btn:active { transform: translateY(1px); border-bottom-width: 2px; }
-  button.primary {
-    background: var(--amber); color: #080705; border-color: var(--amber-hi);
-    text-shadow: none;
-  }
-  button.primary:hover { background: var(--amber-hi); }
-  button.active-mode {
-    background: rgba(255, 176, 0, 0.24); border-color: var(--amber-hi); color: var(--amber-hi);
-  }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--hull);
+      color: #ffcf5c;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      touch-action: manipulation;
+      text-shadow:
+        0 0 2px rgba(255, 224, 150, 0.48),
+        0 0 9px rgba(255, 176, 0, 0.44),
+        0 0 18px rgba(255, 130, 0, 0.20);
+    }
 
-  main {
-    max-width: 1440px; margin: 0 auto;
-    padding: 14px calc(14px + var(--safe-right)) calc(34px + var(--safe-bottom)) calc(14px + var(--safe-left));
-  }
+    /* 70s/80s CRT Scanline, Phosphor Aperture Grill & Vignette */
+    @keyframes crt-flicker {
+      0%, 100% { opacity: 0.96; }
+      48% { opacity: 1; }
+      50% { opacity: 0.93; }
+      52% { opacity: 0.99; }
+    }
 
-  /* Telemetry Bus Bar */
-  .bus-bar {
-    background: rgba(255, 176, 0, 0.06);
-    border: 1px solid var(--bezel); border-left: 4px solid var(--amber);
-    padding: 8px 12px; margin-bottom: 12px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
-  }
-  .bus-bar b { color: var(--amber-hi); }
-  .lamp {
-    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--phosphor); box-shadow: 0 0 8px var(--phosphor); margin-right: 5px;
-  }
-  .lamp.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    @keyframes phosphor-flash {
+      0% {
+        color: #fffef4;
+        text-shadow:
+          0 0 4px #ffffff,
+          0 0 12px #ffe6a8,
+          0 0 24px #ffb000,
+          0 0 38px rgba(255, 140, 0, 0.72);
+      }
+      45% {
+        color: #ffe6a8;
+        text-shadow:
+          0 0 3px #ffe6a8,
+          0 0 10px #ffb000,
+          0 0 18px rgba(255, 140, 0, 0.48);
+      }
+      100% {
+        color: inherit;
+        text-shadow: inherit;
+      }
+    }
 
-  /* 70s/80s Digital Readout Counters */
-  .kpis {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
-  }
-  .kpi {
-    background: var(--panel); border: 1px solid var(--bezel); border-top: 2px solid var(--amber-dim);
-    padding: 9px 10px;
-  }
-  .kpi .lbl { font-size: 10px; color: var(--amber-dim); letter-spacing: 0.1em; text-transform: uppercase; }
-  .kpi .val { font-size: 22px; font-weight: 800; color: var(--amber-hi); margin-top: 2px; }
-  .kpi.google .val { color: var(--phosphor); text-shadow: 0 0 8px rgba(69, 255, 139, 0.35); }
-  .kpi.apple .val { color: var(--rose); text-shadow: 0 0 8px rgba(255, 120, 180, 0.35); }
-  .kpi.matter .val { color: var(--cyan); text-shadow: 0 0 8px rgba(92, 225, 230, 0.35); }
+    @keyframes phosphor-flash-green {
+      0% {
+        color: #f4fff8;
+        text-shadow:
+          0 0 4px #ffffff,
+          0 0 12px #b6ffd2,
+          0 0 24px #45ff8b,
+          0 0 36px rgba(69, 255, 139, 0.72);
+      }
+      45% {
+        color: #9effc2;
+        text-shadow:
+          0 0 3px #9effc2,
+          0 0 10px #45ff8b,
+          0 0 18px rgba(69, 255, 139, 0.48);
+      }
+      100% {
+        color: inherit;
+        text-shadow: inherit;
+      }
+    }
 
-  /* Filter Deck */
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .tab { font-size: 11px; padding: 6px 10px; }
-  .tab.active { background: var(--amber); color: #080705; border-color: var(--amber-hi); text-shadow: none; }
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
 
-  /* Split Console Grid */
-  .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; align-items: start; }
+    .char-flash {
+      display: inline;
+      animation: phosphor-flash 260ms ease-out forwards;
+    }
 
-  .card {
-    background: var(--panel); border: 1px solid var(--bezel);
-    margin-bottom: 12px;
-  }
-  .card-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 7px 11px;
-    background: rgba(255, 176, 0, 0.08);
-    border-bottom: 1px solid var(--bezel);
-    font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--amber-hi);
-  }
-  .card-body { padding: 11px; }
-  .tag {
-    font-size: 10px; padding: 2px 6px; border: 1px solid var(--amber-dim);
-    color: var(--amber); letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .tag.matter { border-color: var(--cyan); color: var(--cyan); }
-  .tag.google { border-color: var(--phosphor); color: var(--phosphor); }
-  .tag.apple { border-color: var(--rose); color: var(--rose); }
+    pre.out .char-flash {
+      animation-name: phosphor-flash-green;
+    }
 
-  .device-list { display: grid; gap: 8px; }
-  .dev {
-    background: var(--panel-2); border: 1px solid #3a290b; border-left: 3px solid var(--amber);
-    padding: 9px 11px; display: grid; gap: 6px;
-  }
-  .dev.matter { border-left-color: var(--cyan); }
-  .dev.google { border-left-color: var(--phosphor); }
-  .dev.apple { border-left-color: var(--rose); }
-  .dev-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
-  .dev-title { font-weight: 800; color: var(--amber-hi); font-size: 13px; }
-  .dev-meta { font-size: 11px; color: var(--amber-dim); word-break: break-word; }
+    .type-cursor {
+      display: inline-block;
+      color: #fff6d6;
+      text-shadow: 0 0 6px #ffe6a8, 0 0 14px #ffb000;
+      animation: cursor-blink 0.9s steps(1, end) infinite;
+      margin-left: 2px;
+    }
 
-  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  input, select {
-    background: #050402; color: var(--amber-hi); border: 1px solid var(--amber-dim);
-    padding: 8px 10px; font-family: var(--mono); font-size: 13px; min-height: 38px;
-  }
-  input:focus, select:focus { outline: none; border-color: var(--amber-hi); box-shadow: 0 0 0 1px var(--amber); }
-  .grow { flex: 1 1 180px; min-width: 0; }
+    pre.out .type-cursor {
+      color: #d6ffe6;
+      text-shadow: 0 0 6px #9effc2, 0 0 14px #45ff8b;
+    }
 
-  pre.out {
-    background: #040302; border: 1px solid #352509; color: var(--phosphor);
-    padding: 9px 10px; font-family: var(--mono); font-size: 11px;
-    overflow: auto; max-height: 240px; white-space: pre-wrap; margin: 8px 0 0;
-  }
+    #crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.34) 0px,
+          rgba(0, 0, 0, 0.34) 1.5px,
+          rgba(255, 176, 0, 0.03) 1.5px,
+          rgba(255, 176, 0, 0.03) 3px),
+        repeating-linear-gradient(90deg,
+          rgba(255, 176, 0, 0.025) 0px,
+          transparent 1px,
+          transparent 3px),
+        radial-gradient(ellipse at center, transparent 54%, rgba(0, 0, 0, 0.62) 100%);
+      animation: crt-flicker 7s infinite;
+    }
 
-  .svc-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  .svc-table th, .svc-table td {
-    text-align: left; padding: 6px 7px; border-bottom: 1px solid #2b1e08;
-  }
-  .svc-table th { color: var(--amber-dim); text-transform: uppercase; letter-spacing: 0.08em; }
-  .svc-table a { color: var(--cyan); text-decoration: none; }
-  .svc-table a:hover { text-decoration: underline; }
-  .empty { color: var(--amber-dim); font-size: 12px; padding: 6px 0; }
+    body.crt-off #crt-overlay {
+      display: none;
+    }
 
-  /* Bottom Industrial Thumb Dock (Android & iOS profiles) */
-  #mobile-dock {
-    display: none;
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    background: #060503; border-top: 2px solid var(--amber);
-    padding: 6px calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
-    grid-template-columns: repeat(5, 1fr); gap: 5px;
-  }
-  #mobile-dock button { min-height: 44px; font-size: 10px; padding: 4px 2px; letter-spacing: 0.04em; }
+    @media (prefers-reduced-motion: reduce) {
+      #crt-overlay,
+      .char-flash,
+      .type-cursor {
+        animation: none !important;
+      }
+    }
 
-  /* ==================== DEVICE PROFILE: IPAD WEB ==================== */
-  body[data-device="ipad"] button,
-  body[data-device="ipad"] .btn,
-  body[data-device="ipad"] input,
-  body[data-device="ipad"] select { min-height: 44px; font-size: 14px; }
-  body[data-device="ipad"] .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body[data-device="ipad"] .grid { grid-template-columns: 1.25fr 1fr; gap: 14px; }
-  @media (orientation: portrait) {
-    body[data-device="ipad"] .grid { grid-template-columns: 1fr; }
-  }
+    /* Industrial Top Command Strip */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #060503;
+      border-bottom: 2px solid var(--amber);
+      box-shadow: 0 2px 18px rgba(255, 176, 0, 0.18);
+      padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 8px calc(14px + var(--safe-left));
+    }
 
-  /* ==================== DEVICE PROFILE: ANDROID ==================== */
-  body[data-device="android"] main { padding-bottom: calc(82px + var(--safe-bottom)); }
-  body[data-device="android"] .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body[data-device="android"] .grid { grid-template-columns: 1fr; }
-  body[data-device="android"] .tabs { display: none; }
-  body[data-device="android"] #mobile-dock { display: grid; }
-  body[data-device="android"] button,
-  body[data-device="android"] .btn,
-  body[data-device="android"] input,
-  body[data-device="android"] select { min-height: 46px; font-size: 15px; }
+    .strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-  /* ==================== DEVICE PROFILE: IOS IPHONE ==================== */
-  body[data-device="ios"] main { padding-bottom: calc(84px + var(--safe-bottom)); }
-  body[data-device="ios"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-device="ios"] .grid { grid-template-columns: 1fr; }
-  body[data-device="ios"] .tabs { display: none; }
-  body[data-device="ios"] #mobile-dock { display: grid; }
-  /* 16px inputs prevent iOS Safari auto-zoom on focus */
-  body[data-device="ios"] input,
-  body[data-device="ios"] select { font-size: 16px; min-height: 46px; }
-  body[data-device="ios"] button,
-  body[data-device="ios"] .btn { min-height: 44px; font-size: 13px; }
+    .id-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  @media (max-width: 960px) {
-    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-</style>
+    .corp-tag {
+      background: var(--amber);
+      color: #080705;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding: 3px 9px;
+      font-size: 11px;
+      text-transform: uppercase;
+      text-shadow: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber-hi);
+      text-shadow:
+        0 0 3px rgba(255, 240, 195, 0.72),
+        0 0 12px rgba(255, 176, 0, 0.60),
+        0 0 24px rgba(255, 130, 0, 0.28);
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--amber-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Mechanical Industrial Keycaps & Switches */
+    button,
+    .btn {
+      background: var(--panel-2);
+      color: var(--amber-hi);
+      border: 1px solid var(--amber-dim);
+      border-bottom-width: 3px;
+      padding: 7px 11px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    button:hover,
+    .btn:hover {
+      background: rgba(255, 176, 0, 0.16);
+      border-color: var(--amber);
+    }
+
+    button:active,
+    .btn:active {
+      transform: translateY(1px);
+      border-bottom-width: 2px;
+    }
+
+    button.primary {
+      background: var(--amber);
+      color: #080705;
+      border-color: var(--amber-hi);
+      text-shadow: none;
+    }
+
+    button.primary:hover {
+      background: var(--amber-hi);
+    }
+
+    button.active-mode {
+      background: rgba(255, 176, 0, 0.24);
+      border-color: var(--amber-hi);
+      color: var(--amber-hi);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px calc(14px + var(--safe-right)) calc(34px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    }
+
+    /* Telemetry Bus Bar */
+    .bus-bar {
+      background: rgba(255, 176, 0, 0.06);
+      border: 1px solid var(--bezel);
+      border-left: 4px solid var(--amber);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .bus-bar b {
+      color: var(--amber-hi);
+    }
+
+    .lamp {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--phosphor);
+      box-shadow: 0 0 8px var(--phosphor);
+      margin-right: 5px;
+    }
+
+    .lamp.warn {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    /* 70s/80s Digital Readout Counters */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--bezel);
+      border-top: 2px solid var(--amber-dim);
+      padding: 9px 10px;
+    }
+
+    .kpi .lbl {
+      font-size: 10px;
+      color: var(--amber-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .kpi .val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--amber-hi);
+      margin-top: 2px;
+      text-shadow:
+        0 0 3px rgba(255, 238, 185, 0.65),
+        0 0 12px rgba(255, 176, 0, 0.55),
+        0 0 22px rgba(255, 130, 0, 0.24);
+    }
+
+    .kpi.google .val {
+      color: var(--phosphor);
+      text-shadow:
+        0 0 3px rgba(180, 255, 205, 0.75),
+        0 0 12px rgba(69, 255, 139, 0.65),
+        0 0 22px rgba(69, 255, 139, 0.28);
+    }
+
+    .kpi.apple .val {
+      color: var(--rose);
+      text-shadow:
+        0 0 3px rgba(255, 200, 225, 0.72),
+        0 0 12px rgba(255, 120, 180, 0.62),
+        0 0 22px rgba(255, 120, 180, 0.26);
+    }
+
+    .kpi.matter .val {
+      color: var(--cyan);
+      text-shadow:
+        0 0 3px rgba(190, 250, 255, 0.72),
+        0 0 12px rgba(92, 225, 230, 0.62),
+        0 0 22px rgba(92, 225, 230, 0.26);
+    }
+
+    /* Filter Deck */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    .tab.active {
+      background: var(--amber);
+      color: #080705;
+      border-color: var(--amber-hi);
+      text-shadow: none;
+    }
+
+    /* Split Console Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--bezel);
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 11px;
+      background: rgba(255, 176, 0, 0.08);
+      border-bottom: 1px solid var(--bezel);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber-hi);
+    }
+
+    .card-body {
+      padding: 11px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--amber-dim);
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .tag.matter {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .tag.google {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+    }
+
+    .tag.apple {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .device-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .dev {
+      background: var(--panel-2);
+      border: 1px solid #3a290b;
+      border-left: 3px solid var(--amber);
+      padding: 9px 11px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .dev.matter {
+      border-left-color: var(--cyan);
+    }
+
+    .dev.google {
+      border-left-color: var(--phosphor);
+    }
+
+    .dev.apple {
+      border-left-color: var(--rose);
+    }
+
+    .dev-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dev-title {
+      font-weight: 800;
+      color: var(--amber-hi);
+      font-size: 13px;
+    }
+
+    .dev-meta {
+      font-size: 11px;
+      color: var(--amber-dim);
+      word-break: break-word;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    input,
+    select {
+      background: #050402;
+      color: var(--amber-hi);
+      border: 1px solid var(--amber-dim);
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      min-height: 38px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--amber-hi);
+      box-shadow: 0 0 0 1px var(--amber);
+    }
+
+    .grow {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    pre.out {
+      background: #040302;
+      border: 1px solid #352509;
+      color: #63ff9e;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      overflow: auto;
+      max-height: 240px;
+      white-space: pre-wrap;
+      margin: 8px 0 0;
+      text-shadow:
+        0 0 2px rgba(180, 255, 210, 0.65),
+        0 0 10px rgba(69, 255, 139, 0.55),
+        0 0 20px rgba(69, 255, 139, 0.22);
+      box-shadow: inset 0 0 18px rgba(69, 255, 139, 0.07);
+    }
+
+    .svc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .svc-table th,
+    .svc-table td {
+      text-align: left;
+      padding: 6px 7px;
+      border-bottom: 1px solid #2b1e08;
+    }
+
+    .svc-table th {
+      color: var(--amber-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .svc-table a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .svc-table a:hover {
+      text-decoration: underline;
+    }
+
+    .empty {
+      color: var(--amber-dim);
+      font-size: 12px;
+      padding: 6px 0;
+    }
+
+    /* Bottom Industrial Thumb Dock (Android & iOS profiles) */
+    #mobile-dock {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: #060503;
+      border-top: 2px solid var(--amber);
+      padding: 6px calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    #mobile-dock button {
+      min-height: 44px;
+      font-size: 10px;
+      padding: 4px 2px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==================== DEVICE PROFILE: IPAD WEB ==================== */
+    body[data-device="ipad"] button,
+    body[data-device="ipad"] .btn,
+    body[data-device="ipad"] input,
+    body[data-device="ipad"] select {
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    body[data-device="ipad"] .kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body[data-device="ipad"] .grid {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    @media (orientation: portrait) {
+      body[data-device="ipad"] .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==================== DEVICE PROFILE: ANDROID ==================== */
+    body[data-device="android"] main {
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    body[data-device="android"] .kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body[data-device="android"] .grid {
+      grid-template-columns: 1fr;
+    }
+
+    body[data-device="android"] .tabs {
+      display: none;
+    }
+
+    body[data-device="android"] #mobile-dock {
+      display: grid;
+    }
+
+    body[data-device="android"] button,
+    body[data-device="android"] .btn,
+    body[data-device="android"] input,
+    body[data-device="android"] select {
+      min-height: 46px;
+      font-size: 15px;
+    }
+
+    /* ==================== DEVICE PROFILE: IOS IPHONE ==================== */
+    body[data-device="ios"] main {
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    body[data-device="ios"] .kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-device="ios"] .grid {
+      grid-template-columns: 1fr;
+    }
+
+    body[data-device="ios"] .tabs {
+      display: none;
+    }
+
+    body[data-device="ios"] #mobile-dock {
+      display: grid;
+    }
+
+    /* 16px inputs prevent iOS Safari auto-zoom on focus */
+    body[data-device="ios"] input,
+    body[data-device="ios"] select {
+      font-size: 16px;
+      min-height: 46px;
+    }
+
+    body[data-device="ios"] button,
+    body[data-device="ios"] .btn {
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
 </head>
+
 <body data-device="desktop">
-<div id="crt-overlay" aria-hidden="true"></div>
+  <div id="crt-overlay" aria-hidden="true"></div>
 
-<header>
-  <div class="strip">
-    <div class="id-block">
-      <span class="corp-tag">MU-TH-UR // 6000</span>
-      <div>
-        <h1>DECK 07 // MATTER FABRIC CONSOLE</h1>
-        <div class="sub">GOOGLE HOME · APPLE HOMEKIT · MATTER 1.X · THREAD · BONJOUR</div>
+  <header>
+    <div class="strip">
+      <div class="id-block">
+        <span class="corp-tag">MU-TH-UR // 6000</span>
+        <div>
+          <h1>DECK 07 // MATTER FABRIC CONSOLE</h1>
+          <div class="sub">GOOGLE HOME · APPLE HOMEKIT · MATTER 1.X · THREAD · BONJOUR</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btn-scan">SCAN LAN</button>
+        <button id="btn-mode-auto" data-mode="auto">AUTO</button>
+        <button id="btn-mode-ipad" data-mode="ipad">IPAD</button>
+        <button id="btn-mode-android" data-mode="android">ANDROID</button>
+        <button id="btn-mode-ios" data-mode="ios">IOS</button>
+        <button id="btn-crt">CRT:ON</button>
+        <a class="btn" href="/">DECK 00</a>
       </div>
     </div>
-    <div class="controls">
-      <button class="primary" id="btn-scan">SCAN LAN</button>
-      <button id="btn-mode-auto" data-mode="auto">AUTO</button>
-      <button id="btn-mode-ipad" data-mode="ipad">IPAD</button>
-      <button id="btn-mode-android" data-mode="android">ANDROID</button>
-      <button id="btn-mode-ios" data-mode="ios">IOS</button>
-      <button id="btn-crt">CRT:ON</button>
-      <a class="btn" href="/">DECK 00</a>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main>
-  <div class="bus-bar">
-    <div><span class="lamp" id="lamp"></span><strong id="status-text">INIT FABRIC BUS…</strong> // PROFILE: <b id="profile-label">DESKTOP</b></div>
-    <div>SUBNETS: <b id="subnets-span">192.168.0.0/16 · LAN-V6 · 100.64.0.0/10</b></div>
-  </div>
-
-  <section class="kpis">
-    <div class="kpi matter"><div class="lbl">MATTER NODES</div><div class="val" id="k-matter">0</div></div>
-    <div class="kpi matter"><div class="lbl">COMMISSIONABLE</div><div class="val" id="k-comm">0</div></div>
-    <div class="kpi google"><div class="lbl">GOOGLE CAST</div><div class="val" id="k-google">0/0</div></div>
-    <div class="kpi apple"><div class="lbl">APPLE HOME/AIR</div><div class="val" id="k-apple">0/0</div></div>
-    <div class="kpi"><div class="lbl">THREAD BR</div><div class="val" id="k-thread">0</div></div>
-    <div class="kpi"><div class="lbl">BONJOUR ADS</div><div class="val" id="k-bonjour">0</div></div>
-  </section>
-
-  <div class="tabs" id="tabs">
-    <button class="tab active" data-filter="all">ALL SYSTEMS</button>
-    <button class="tab" data-filter="matter">MATTER + THREAD</button>
-    <button class="tab" data-filter="google">GOOGLE HOME</button>
-    <button class="tab" data-filter="apple">APPLE HOME</button>
-    <button class="tab" data-filter="bonjour">BONJOUR .LOCAL</button>
-  </div>
-
-  <div class="grid">
-    <div id="left-col">
-      <div class="card" data-group="matter">
-        <div class="card-head">
-          <span>MATTER FABRIC NODES &amp; COMMISSIONING</span>
-          <span class="tag matter">_matter._tcp · _matterc._udp :5540</span>
-        </div>
-        <div class="card-body">
-          <div class="device-list" id="matter-list"><div class="empty">SCANNING LAN…</div></div>
-        </div>
-      </div>
-
-      <div class="card" data-group="matter">
-        <div class="card-head">
-          <span>THREAD BORDER ROUTERS</span>
-          <span class="tag matter">_meshcop._udp</span>
-        </div>
-        <div class="card-body">
-          <div class="device-list" id="thread-list"><div class="empty">SCANNING LAN…</div></div>
-        </div>
-      </div>
-
-      <div class="card" data-group="google">
-        <div class="card-head">
-          <span>GOOGLE HOME / CAST SPEAKERS &amp; GROUPS</span>
-          <span class="tag google">_googlecast._tcp :8009</span>
-        </div>
-        <div class="card-body">
-          <div class="device-list" id="google-list"><div class="empty">SCANNING LAN…</div></div>
-        </div>
-      </div>
-
-      <div class="card" data-group="apple">
-        <div class="card-head">
-          <span>APPLE HOMEKIT (HAP) &amp; AIRPLAY ENDPOINTS</span>
-          <span class="tag apple">_hap._tcp · _hap._udp · _airplay._tcp</span>
-        </div>
-        <div class="card-body">
-          <div class="device-list" id="apple-list"><div class="empty">SCANNING LAN…</div></div>
-        </div>
-      </div>
-
-      <div class="card" data-group="bonjour">
-        <div class="card-head">
-          <span>BONJOUR (.LOCAL) SERVICE DIRECTORY</span>
-          <span class="tag" id="bonjour-host">cachyos.local</span>
-        </div>
-        <div class="card-body" style="overflow-x:auto">
-          <table class="svc-table">
-            <thead><tr><th>SERVICE</th><th>TYPE</th><th>PORT</th><th>URI</th></tr></thead>
-            <tbody id="bonjour-tbody"><tr><td colspan="4" class="empty">LOADING…</td></tr></tbody>
-          </table>
-        </div>
-      </div>
+  <main>
+    <div class="bus-bar">
+      <div><span class="lamp" id="lamp"></span><strong id="status-text">INIT FABRIC BUS…</strong> // PROFILE: <b
+          id="profile-label">DESKTOP</b></div>
+      <div>SUBNETS: <b id="subnets-span">192.168.0.0/16 · LAN-V6 · 100.64.0.0/10</b></div>
     </div>
 
-    <div id="right-col">
-      <div class="card">
-        <div class="card-head">
-          <span>MATTER PAIRING DECODER (GOOGLE &amp; APPLE MULTI-ADMIN)</span>
-          <span class="tag matter">VERHOEFF / MT:</span>
-        </div>
-        <div class="card-body">
-          <div class="sub" style="margin-bottom:8px">PASTE 11/21-DIGIT MANUAL CODE OR MT: QR PAYLOAD FROM GOOGLE HOME OR APPLE HOME</div>
-          <div class="row">
-            <input id="matter-code" class="grow" placeholder="MT:Y.K9042C00KA0648G00 OR 3497-011-2332" />
-            <button class="primary" id="btn-decode">DECODE</button>
+    <section class="kpis">
+      <div class="kpi matter">
+        <div class="lbl">MATTER NODES</div>
+        <div class="val" id="k-matter">0</div>
+      </div>
+      <div class="kpi matter">
+        <div class="lbl">COMMISSIONABLE</div>
+        <div class="val" id="k-comm">0</div>
+      </div>
+      <div class="kpi google">
+        <div class="lbl">GOOGLE CAST</div>
+        <div class="val" id="k-google">0/0</div>
+      </div>
+      <div class="kpi apple">
+        <div class="lbl">APPLE HOME/AIR</div>
+        <div class="val" id="k-apple">0/0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">THREAD BR</div>
+        <div class="val" id="k-thread">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">BONJOUR ADS</div>
+        <div class="val" id="k-bonjour">0</div>
+      </div>
+    </section>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="all">ALL SYSTEMS</button>
+      <button class="tab" data-filter="matter">MATTER + THREAD</button>
+      <button class="tab" data-filter="google">GOOGLE HOME</button>
+      <button class="tab" data-filter="apple">APPLE HOME</button>
+      <button class="tab" data-filter="bonjour">BONJOUR .LOCAL</button>
+    </div>
+
+    <div class="grid">
+      <div id="left-col">
+        <div class="card" data-group="matter">
+          <div class="card-head">
+            <span>MATTER FABRIC NODES &amp; COMMISSIONING</span>
+            <span class="tag matter">_matter._tcp · _matterc._udp :5540</span>
           </div>
-          <pre class="out" id="decode-out">AWAITING SETUP PAYLOAD…</pre>
+          <div class="card-body">
+            <div class="device-list" id="matter-list">
+              <div class="empty">SCANNING LAN…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-group="matter">
+          <div class="card-head">
+            <span>THREAD BORDER ROUTERS</span>
+            <span class="tag matter">_meshcop._udp</span>
+          </div>
+          <div class="card-body">
+            <div class="device-list" id="thread-list">
+              <div class="empty">SCANNING LAN…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-group="google">
+          <div class="card-head">
+            <span>GOOGLE HOME / CAST SPEAKERS &amp; GROUPS</span>
+            <span class="tag google">_googlecast._tcp :8009</span>
+          </div>
+          <div class="card-body">
+            <div class="device-list" id="google-list">
+              <div class="empty">SCANNING LAN…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-group="apple">
+          <div class="card-head">
+            <span>APPLE HOMEKIT (HAP) &amp; AIRPLAY ENDPOINTS</span>
+            <span class="tag apple">_hap._tcp · _hap._udp · _airplay._tcp</span>
+          </div>
+          <div class="card-body">
+            <div class="device-list" id="apple-list">
+              <div class="empty">SCANNING LAN…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-group="bonjour">
+          <div class="card-head">
+            <span>BONJOUR (.LOCAL) SERVICE DIRECTORY</span>
+            <span class="tag" id="bonjour-host">cachyos.local</span>
+          </div>
+          <div class="card-body" style="overflow-x:auto">
+            <table class="svc-table">
+              <thead>
+                <tr>
+                  <th>SERVICE</th>
+                  <th>TYPE</th>
+                  <th>PORT</th>
+                  <th>URI</th>
+                </tr>
+              </thead>
+              <tbody id="bonjour-tbody">
+                <tr>
+                  <td colspan="4" class="empty">LOADING…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <span>MATTER CLUSTER COMMAND TERMINAL</span>
-          <span class="tag matter">PORT 5540</span>
-        </div>
-        <div class="card-body">
-          <div class="row" style="margin-bottom:8px">
-            <input id="cmd-node" class="grow" placeholder="NODE ID (E.G. 9833EE75)" />
-            <select id="cmd-cluster">
-              <option value="onoff">onoff</option>
-              <option value="level">level</option>
-              <option value="color">color</option>
-              <option value="thermostat">thermostat</option>
-            </select>
-            <select id="cmd-action">
-              <option value="toggle">toggle</option>
-              <option value="on">on</option>
-              <option value="off">off</option>
-              <option value="read">read</option>
-            </select>
+      <div id="right-col">
+        <div class="card">
+          <div class="card-head">
+            <span>MATTER PAIRING DECODER (GOOGLE &amp; APPLE MULTI-ADMIN)</span>
+            <span class="tag matter">VERHOEFF / MT:</span>
           </div>
-          <div class="row">
-            <input id="cmd-args" class="grow" placeholder='ARGS JSON E.G. {"level":180}' />
-            <button class="primary" id="btn-cmd">TRANSMIT</button>
+          <div class="card-body">
+            <div class="sub" style="margin-bottom:8px">PASTE 11/21-DIGIT MANUAL CODE OR MT: QR PAYLOAD FROM GOOGLE HOME
+              OR APPLE HOME</div>
+            <div class="row">
+              <input id="matter-code" class="grow" placeholder="MT:Y.K9042C00KA0648G00 OR 3497-011-2332" />
+              <button class="primary" id="btn-decode">DECODE</button>
+            </div>
+            <pre class="out" id="decode-out">AWAITING SETUP PAYLOAD…</pre>
           </div>
-          <pre class="out" id="cmd-out">READY.</pre>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <span>GOOGLE CAST INTERCOM (KOKORO TTS)</span>
-          <span class="tag google">LOCAL AUDIO</span>
-        </div>
-        <div class="card-body">
-          <div class="row" style="margin-bottom:8px">
-            <select id="tts-target" class="grow"></select>
-            <button id="btn-cast-stop">STOP</button>
+        <div class="card">
+          <div class="card-head">
+            <span>MATTER CLUSTER COMMAND TERMINAL</span>
+            <span class="tag matter">PORT 5540</span>
           </div>
-          <div class="row">
-            <input id="tts-text" class="grow" placeholder="INTERCOM MESSAGE…" />
-            <button class="primary" id="btn-tts">SPEAK</button>
+          <div class="card-body">
+            <div class="row" style="margin-bottom:8px">
+              <input id="cmd-node" class="grow" placeholder="NODE ID (E.G. 9833EE75)" />
+              <select id="cmd-cluster">
+                <option value="onoff">onoff</option>
+                <option value="level">level</option>
+                <option value="color">color</option>
+                <option value="thermostat">thermostat</option>
+              </select>
+              <select id="cmd-action">
+                <option value="toggle">toggle</option>
+                <option value="on">on</option>
+                <option value="off">off</option>
+                <option value="read">read</option>
+              </select>
+            </div>
+            <div class="row">
+              <input id="cmd-args" class="grow" placeholder='ARGS JSON E.G. {"level":180}' />
+              <button class="primary" id="btn-cmd">TRANSMIT</button>
+            </div>
+            <pre class="out" id="cmd-out">READY.</pre>
           </div>
-          <pre class="out" id="tts-out">IDLE.</pre>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <span>SCENES &amp; NATURAL-LANGUAGE ORCHESTRATOR</span>
-          <span class="tag">DECK 07</span>
-        </div>
-        <div class="card-body">
-          <div class="row" id="scenes-row" style="margin-bottom:8px"></div>
-          <div class="row">
-            <input id="nl-prompt" class="grow" placeholder="NATURAL-LANGUAGE HABITAT ORDER…" />
-            <button id="btn-nl-plan">PLAN</button>
-            <button class="primary" id="btn-nl-exec">EXEC</button>
+        <div class="card">
+          <div class="card-head">
+            <span>GOOGLE CAST INTERCOM (KOKORO TTS)</span>
+            <span class="tag google">LOCAL AUDIO</span>
           </div>
-          <pre class="out" id="nl-out">READY.</pre>
+          <div class="card-body">
+            <div class="row" style="margin-bottom:8px">
+              <select id="tts-target" class="grow"></select>
+              <button id="btn-cast-stop">STOP</button>
+            </div>
+            <div class="row">
+              <input id="tts-text" class="grow" placeholder="INTERCOM MESSAGE…" />
+              <button class="primary" id="btn-tts">SPEAK</button>
+            </div>
+            <pre class="out" id="tts-out">IDLE.</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span>SCENES &amp; NATURAL-LANGUAGE ORCHESTRATOR</span>
+            <span class="tag">DECK 07</span>
+          </div>
+          <div class="card-body">
+            <div class="row" id="scenes-row" style="margin-bottom:8px"></div>
+            <div class="row">
+              <input id="nl-prompt" class="grow" placeholder="NATURAL-LANGUAGE HABITAT ORDER…" />
+              <button id="btn-nl-plan">PLAN</button>
+              <button class="primary" id="btn-nl-exec">EXEC</button>
+            </div>
+            <pre class="out" id="nl-out">READY.</pre>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</main>
+  </main>
 
-<nav id="mobile-dock" aria-label="Mobile Console Deck">
-  <button class="active-mode" data-filter="all">ALL</button>
-  <button data-filter="matter">MATTER</button>
-  <button data-filter="google">GOOGLE</button>
-  <button data-filter="apple">APPLE</button>
-  <button data-filter="bonjour">BONJOUR</button>
-</nav>
+  <nav id="mobile-dock" aria-label="Mobile Console Deck">
+    <button class="active-mode" data-filter="all">ALL</button>
+    <button data-filter="matter">MATTER</button>
+    <button data-filter="google">GOOGLE</button>
+    <button data-filter="apple">APPLE</button>
+    <button data-filter="bonjour">BONJOUR</button>
+  </nav>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function haptic() {
-  if (document.body.dataset.device === "android" && navigator.vibrate) {
-    try { navigator.vibrate(12); } catch {}
-  }
-}
+    const TYPE_TIMERS = new WeakMap();
+    function typeOut(el, text, opts = {}) {
+      if (!el) return;
+      const str = String(text ?? "");
+      const speed = Number(opts.speed ?? 24);
+      const jitter = Number(opts.jitter ?? 12);
+      const maxChars = Number(opts.maxChars ?? 520);
+      const keepCursor = opts.cursor !== false;
 
-function detectDevice() {
-  const path = location.pathname.toLowerCase();
-  if (path.endsWith("/ipad")) return "ipad";
-  if (path.endsWith("/android")) return "android";
-  if (path.endsWith("/ios")) return "ios";
-  const ua = navigator.userAgent || "";
-  const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isIPad) return "ipad";
-  if (/iPhone|iPod/i.test(ua)) return "ios";
-  if (/Android/i.test(ua)) return "android";
-  return "desktop";
-}
+      const prev = TYPE_TIMERS.get(el);
+      if (prev) {
+        prev.dead = true;
+        clearTimeout(prev.timer);
+      }
 
-function applyProfile(mode) {
-  const chosen = mode === "auto" ? detectDevice() : mode;
-  document.body.dataset.device = chosen;
-  $("profile-label").textContent = chosen.toUpperCase() + (mode === "auto" ? " (AUTO)" : " (LOCKED)");
-  localStorage.setItem("aios_matter_profile", mode);
-  document.querySelectorAll("[data-mode]").forEach((b) => {
-    b.classList.toggle("active-mode", b.dataset.mode === mode);
-  });
-}
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.textContent = str;
+        return;
+      }
 
-document.querySelectorAll("[data-mode]").forEach((b) => {
-  b.addEventListener("click", () => { haptic(); applyProfile(b.dataset.mode); });
-});
+      el.textContent = "";
+      const cursor = keepCursor ? document.createElement("span") : null;
+      if (cursor) {
+        cursor.className = "type-cursor";
+        cursor.textContent = "█";
+        el.appendChild(cursor);
+      }
 
-$("btn-crt").addEventListener("click", () => {
-  haptic();
-  const off = document.body.classList.toggle("crt-off");
-  $("btn-crt").textContent = off ? "CRT:OFF" : "CRT:ON";
-  localStorage.setItem("aios_matter_crt", off ? "off" : "on");
-});
+      const token = { timer: null, dead: false };
+      TYPE_TIMERS.set(el, token);
+      const head = str.slice(0, maxChars);
+      const tail = str.slice(maxChars);
+      let idx = 0;
 
-if (localStorage.getItem("aios_matter_crt") === "off") {
-  document.body.classList.add("crt-off");
-  $("btn-crt").textContent = "CRT:OFF";
-}
-const pathExplicit = ["/ipad", "/android", "/ios"].find((s) => location.pathname.toLowerCase().endsWith(s));
-applyProfile(pathExplicit ? pathExplicit.slice(1) : (localStorage.getItem("aios_matter_profile") || "auto"));
+      function step() {
+        if (token.dead) return;
+        if (idx >= head.length) {
+          if (tail) {
+            const rest = document.createTextNode(tail);
+            if (cursor && cursor.parentNode === el) el.insertBefore(rest, cursor);
+            else el.appendChild(rest);
+          }
+          return;
+        }
+        const ch = head[idx++];
+        const span = document.createElement("span");
+        span.className = "char-flash";
+        span.textContent = ch;
+        if (cursor && cursor.parentNode === el) el.insertBefore(span, cursor);
+        else el.appendChild(span);
+        const delay = Math.max(7, speed + Math.floor((Math.random() - 0.35) * jitter));
+        token.timer = setTimeout(step, ch === "\n" ? delay * 2.0 : delay);
+      }
+      step();
+    }
 
-async function api(method, path, body) {
-  const opts = { method, headers: { "Accept": "application/json" } };
-  if (body !== undefined) {
-    opts.headers["Content-Type"] = "application/json";
-    opts.body = JSON.stringify(body);
-  }
-  const res = await fetch(path, opts);
-  const txt = await res.text();
-  try { return { status: res.status, data: JSON.parse(txt) }; }
-  catch { return { status: res.status, data: { ok: false, raw: txt } }; }
-}
+    function haptic() {
+      if (document.body.dataset.device === "android" && navigator.vibrate) {
+        try { navigator.vibrate(12); } catch { }
+      }
+    }
 
-function renderMatter(disc) {
-  const nodes = disc.matter_nodes || [];
-  const comm = disc.matter_commissionable || [];
-  $("k-matter").textContent = nodes.length;
-  $("k-comm").textContent = comm.length;
-  const el = $("matter-list");
-  if (!nodes.length && !comm.length) {
-    el.innerHTML = '<div class="empty">NO MATTER NODES DETECTED. ENABLE PAIRING MODE IN GOOGLE HOME OR APPLE HOME AND PRESS SCAN LAN.</div>';
-    return;
-  }
-  let html = "";
-  for (const n of nodes) {
-    html += `<div class="dev matter">
+    function detectDevice() {
+      const path = location.pathname.toLowerCase();
+      if (path.endsWith("/ipad")) return "ipad";
+      if (path.endsWith("/android")) return "android";
+      if (path.endsWith("/ios")) return "ios";
+      const ua = navigator.userAgent || "";
+      const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIPad) return "ipad";
+      if (/iPhone|iPod/i.test(ua)) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      return "desktop";
+    }
+
+    function applyProfile(mode) {
+      const chosen = mode === "auto" ? detectDevice() : mode;
+      document.body.dataset.device = chosen;
+      $("profile-label").textContent = chosen.toUpperCase() + (mode === "auto" ? " (AUTO)" : " (LOCKED)");
+      localStorage.setItem("aios_matter_profile", mode);
+      document.querySelectorAll("[data-mode]").forEach((b) => {
+        b.classList.toggle("active-mode", b.dataset.mode === mode);
+      });
+    }
+
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.addEventListener("click", () => { haptic(); applyProfile(b.dataset.mode); });
+    });
+
+    $("btn-crt").addEventListener("click", () => {
+      haptic();
+      const off = document.body.classList.toggle("crt-off");
+      $("btn-crt").textContent = off ? "CRT:OFF" : "CRT:ON";
+      localStorage.setItem("aios_matter_crt", off ? "off" : "on");
+    });
+
+    if (localStorage.getItem("aios_matter_crt") === "off") {
+      document.body.classList.add("crt-off");
+      $("btn-crt").textContent = "CRT:OFF";
+    }
+    const pathExplicit = ["/ipad", "/android", "/ios"].find((s) => location.pathname.toLowerCase().endsWith(s));
+    applyProfile(pathExplicit ? pathExplicit.slice(1) : (localStorage.getItem("aios_matter_profile") || "auto"));
+
+    async function api(method, path, body) {
+      const opts = { method, headers: { "Accept": "application/json" } };
+      if (body !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      const txt = await res.text();
+      try { return { status: res.status, data: JSON.parse(txt) }; }
+      catch { return { status: res.status, data: { ok: false, raw: txt } }; }
+    }
+
+    function renderMatter(disc) {
+      const nodes = disc.matter_nodes || [];
+      const comm = disc.matter_commissionable || [];
+      $("k-matter").textContent = nodes.length;
+      $("k-comm").textContent = comm.length;
+      const el = $("matter-list");
+      if (!nodes.length && !comm.length) {
+        el.innerHTML = '<div class="empty">NO MATTER NODES DETECTED. ENABLE PAIRING MODE IN GOOGLE HOME OR APPLE HOME AND PRESS SCAN LAN.</div>';
+        return;
+      }
+      let html = "";
+      for (const n of nodes) {
+        html += `<div class="dev matter">
       <div class="dev-head">
         <span class="dev-title">${esc(n.node_id)}</span>
         <span class="tag matter">OPERATIONAL · FABRIC ${esc(n.fabric_id)}</span>
@@ -525,28 +1080,28 @@ function renderMatter(disc) {
       <div class="dev-meta">${esc(n.ip)}:${esc(n.port)} · ${esc(n.hostname)} (${esc(n.protocol)})</div>
       <div class="row"><button onclick="prefillMatter('${esc(n.node_id)}')">TARGET NODE</button></div>
     </div>`;
-  }
-  for (const c of comm) {
-    html += `<div class="dev matter">
+      }
+      for (const c of comm) {
+        html += `<div class="dev matter">
       <div class="dev-head">
         <span class="dev-title">${esc(c.name)}</span>
         <span class="tag matter">COMMISSIONABLE (${esc(c.transport || "_matterc._udp")})</span>
       </div>
       <div class="dev-meta">${esc(c.ip)}:${esc(c.port)} · D=${esc(c.discriminator || "?")} · VP=${esc(c.vendor_product || "?")} · DT=${esc(c.device_type || "?")}</div>
     </div>`;
-  }
-  el.innerHTML = html;
-}
+      }
+      el.innerHTML = html;
+    }
 
-function renderThread(disc) {
-  const routers = disc.thread_routers || [];
-  $("k-thread").textContent = routers.length;
-  const el = $("thread-list");
-  if (!routers.length) {
-    el.innerHTML = '<div class="empty">NO THREAD BORDER ROUTERS (_meshcop._udp) DETECTED.</div>';
-    return;
-  }
-  el.innerHTML = routers.map((r) => `
+    function renderThread(disc) {
+      const routers = disc.thread_routers || [];
+      $("k-thread").textContent = routers.length;
+      const el = $("thread-list");
+      if (!routers.length) {
+        el.innerHTML = '<div class="empty">NO THREAD BORDER ROUTERS (_meshcop._udp) DETECTED.</div>';
+        return;
+      }
+      el.innerHTML = routers.map((r) => `
     <div class="dev matter">
       <div class="dev-head">
         <span class="dev-title">${esc(r.network_name)}</span>
@@ -555,26 +1110,26 @@ function renderThread(disc) {
       <div class="dev-meta">${esc(r.ip)}:${esc(r.port)} · THREAD ${esc(r.thread_version || "?")} · ${esc(r.hostname)}</div>
     </div>
   `).join("");
-}
+    }
 
-function renderGoogle(disc) {
-  const devs = disc.cast_devices || [];
-  const groups = disc.cast_groups || [];
-  $("k-google").textContent = `${devs.length}/${groups.length}`;
-  const all = [...devs, ...groups];
-  const sel = $("tts-target");
-  const prev = sel.value;
-  sel.innerHTML = all.length
-    ? all.map((d) => `<option value="${esc(d.name)}">${esc(d.name)} [${esc(d.kind === "cast_group" ? "GROUP" : d.model)}]</option>`).join("")
-    : '<option value="">NO CAST TARGETS</option>';
-  if (prev) sel.value = prev;
+    function renderGoogle(disc) {
+      const devs = disc.cast_devices || [];
+      const groups = disc.cast_groups || [];
+      $("k-google").textContent = `${devs.length}/${groups.length}`;
+      const all = [...devs, ...groups];
+      const sel = $("tts-target");
+      const prev = sel.value;
+      sel.innerHTML = all.length
+        ? all.map((d) => `<option value="${esc(d.name)}">${esc(d.name)} [${esc(d.kind === "cast_group" ? "GROUP" : d.model)}]</option>`).join("")
+        : '<option value="">NO CAST TARGETS</option>';
+      if (prev) sel.value = prev;
 
-  const el = $("google-list");
-  if (!all.length) {
-    el.innerHTML = '<div class="empty">NO GOOGLE HOME / CAST DEVICES DETECTED ON 192.168.0.0/16.</div>';
-    return;
-  }
-  el.innerHTML = all.map((d) => `
+      const el = $("google-list");
+      if (!all.length) {
+        el.innerHTML = '<div class="empty">NO GOOGLE HOME / CAST DEVICES DETECTED ON 192.168.0.0/16.</div>';
+        return;
+      }
+      el.innerHTML = all.map((d) => `
     <div class="dev google">
       <div class="dev-head">
         <span class="dev-title">${esc(d.name)}</span>
@@ -589,52 +1144,52 @@ function renderGoogle(disc) {
       </div>
     </div>
   `).join("");
-}
+    }
 
-function renderApple(disc) {
-  const hap = disc.apple_home_devices || [];
-  const air = disc.airplay_devices || [];
-  $("k-apple").textContent = `${hap.length}/${air.length}`;
-  const el = $("apple-list");
-  if (!hap.length && !air.length) {
-    el.innerHTML = '<div class="empty">NO APPLE HOMEKIT (_hap._tcp/_udp) OR AIRPLAY (_airplay._tcp) ENDPOINTS CURRENTLY ADVERTISING ON 192.168.0.0/16.</div>';
-    return;
-  }
-  let html = "";
-  for (const h of hap) {
-    html += `<div class="dev apple">
+    function renderApple(disc) {
+      const hap = disc.apple_home_devices || [];
+      const air = disc.airplay_devices || [];
+      $("k-apple").textContent = `${hap.length}/${air.length}`;
+      const el = $("apple-list");
+      if (!hap.length && !air.length) {
+        el.innerHTML = '<div class="empty">NO APPLE HOMEKIT (_hap._tcp/_udp) OR AIRPLAY (_airplay._tcp) ENDPOINTS CURRENTLY ADVERTISING ON 192.168.0.0/16.</div>';
+        return;
+      }
+      let html = "";
+      for (const h of hap) {
+        html += `<div class="dev apple">
       <div class="dev-head">
         <span class="dev-title">${esc(h.name)}</span>
         <span class="tag apple">HOMEKIT ${h.pairing_ready ? "PAIRING READY" : "PAIRED"}</span>
       </div>
       <div class="dev-meta">${esc(h.model)} · ${esc(h.ip)}:${esc(h.port)} · ${esc(h.transport)}</div>
     </div>`;
-  }
-  for (const a of air) {
-    html += `<div class="dev apple">
+      }
+      for (const a of air) {
+        html += `<div class="dev apple">
       <div class="dev-head">
         <span class="dev-title">${esc(a.name)}</span>
         <span class="tag apple">AIRPLAY · ${esc(a.model)}</span>
       </div>
       <div class="dev-meta">${esc(a.ip)}:${esc(a.port)} · OS ${esc(a.os_version || "?")} · ${esc(a.hostname)}</div>
     </div>`;
-  }
-  el.innerHTML = html;
-}
+      }
+      el.innerHTML = html;
+    }
 
-function renderBonjour(b) {
-  const svcs = b.services || [];
-  $("k-bonjour").textContent = svcs.length;
-  $("bonjour-host").textContent = `${b.hostname || "cachyos.local"} (${b.lan_ip || ""})`;
-  if (b.allowed_subnets && b.allowed_subnets.length) {
-    $("subnets-span").textContent = b.allowed_subnets.join(" · ");
-  }
-  const tb = $("bonjour-tbody");
-  if (!svcs.length) {
-    tb.innerHTML = '<tr><td colspan="4" class="empty">NO AVAHI SERVICES FOUND.</td></tr>';
-    return;
-  }
-  tb.innerHTML = svcs.map((s) => `
+    function renderBonjour(b) {
+      const svcs = b.services || [];
+      $("k-bonjour").textContent = svcs.length;
+      $("bonjour-host").textContent = `${b.hostname || "cachyos.local"} (${b.lan_ip || ""})`;
+      if (b.allowed_subnets && b.allowed_subnets.length) {
+        $("subnets-span").textContent = b.allowed_subnets.join(" · ");
+      }
+      const tb = $("bonjour-tbody");
+      if (!svcs.length) {
+        tb.innerHTML = '<tr><td colspan="4" class="empty">NO AVAHI SERVICES FOUND.</td></tr>';
+        return;
+      }
+      tb.innerHTML = svcs.map((s) => `
     <tr>
       <td><strong>${esc(s.name)}</strong></td>
       <td>${esc(s.type)}</td>
@@ -642,82 +1197,89 @@ function renderBonjour(b) {
       <td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : esc(s.file)}</td>
     </tr>
   `).join("");
-}
+    }
 
-function renderScenes(scenes) {
-  $("scenes-row").innerHTML = (scenes || []).map((s) =>
-    `<button onclick="runScene('${esc(s.id)}')">${esc(s.name)}</button>`
-  ).join("") || '<span class="empty">NO SCENES.</span>';
-}
+    function renderScenes(scenes) {
+      $("scenes-row").innerHTML = (scenes || []).map((s) =>
+        `<button onclick="runScene('${esc(s.id)}')">${esc(s.name)}</button>`
+      ).join("") || '<span class="empty">NO SCENES.</span>';
+    }
 
-window.prefillMatter = (nodeId) => { haptic(); $("cmd-node").value = nodeId; $("cmd-node").focus(); };
-window.castVol = async (target, level) => { haptic(); const r = await api("POST", "/api/home/cast/volume", { target, level }); $("tts-out").textContent = JSON.stringify(r.data, null, 2); };
-window.castStop = async (target) => { haptic(); const r = await api("POST", "/api/home/cast/stop", { target }); $("tts-out").textContent = JSON.stringify(r.data, null, 2); };
-window.runScene = async (id) => { haptic(); $("nl-out").textContent = `EXEC SCENE ${id}…`; const r = await api("POST", "/api/home/scenes/run", { id }); $("nl-out").textContent = JSON.stringify(r.data, null, 2); };
+    window.prefillMatter = (nodeId) => { haptic(); $("cmd-node").value = nodeId; $("cmd-node").focus(); };
+    window.castVol = async (target, level) => { haptic(); const r = await api("POST", "/api/home/cast/volume", { target, level }); typeOut($("tts-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
+    window.castStop = async (target) => { haptic(); const r = await api("POST", "/api/home/cast/stop", { target }); typeOut($("tts-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
+    window.runScene = async (id) => { haptic(); typeOut($("nl-out"), `EXEC SCENE ${id}…`, { speed: 24, jitter: 10 }); const r = await api("POST", "/api/home/scenes/run", { id }); typeOut($("nl-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
 
-function setFilter(f) {
-  document.querySelectorAll("#tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.filter === f));
-  document.querySelectorAll("#mobile-dock button").forEach((b) => b.classList.toggle("active-mode", b.dataset.filter === f));
-  document.querySelectorAll("#left-col .card").forEach((card) => {
-    card.style.display = (f === "all" || card.dataset.group === f) ? "" : "none";
-  });
-}
+    function setFilter(f) {
+      document.querySelectorAll("#tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.filter === f));
+      document.querySelectorAll("#mobile-dock button").forEach((b) => b.classList.toggle("active-mode", b.dataset.filter === f));
+      document.querySelectorAll("#left-col .card").forEach((card) => {
+        card.style.display = (f === "all" || card.dataset.group === f) ? "" : "none";
+      });
+    }
 
-$("tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) { haptic(); setFilter(b.dataset.filter); } });
-$("mobile-dock").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { haptic(); setFilter(b.dataset.filter); } });
+    $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) { haptic(); setFilter(b.dataset.filter); } });
+    $("mobile-dock").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { haptic(); setFilter(b.dataset.filter); } });
 
-async function refresh(force = false) {
-  $("status-text").textContent = force ? "SCANNING LAN FABRIC…" : "QUERYING FABRIC…";
-  $("lamp").classList.remove("warn");
-  const [st, bj] = await Promise.all([
-    api("GET", `/api/home/status?force=${force ? 1 : 0}`),
-    api("GET", "/api/home/bonjour"),
-  ]);
-  if (st.status === 200 && st.data) {
-    const disc = st.data.discovery || st.data;
-    renderMatter(disc);
-    renderThread(disc);
-    renderGoogle(disc);
-    renderApple(disc);
-    renderScenes(st.data.scenes || []);
-    $("status-text").textContent = "FABRIC ONLINE";
-  } else if (st.status === 401) {
-    $("lamp").classList.add("warn");
-    $("status-text").textContent = "PIN LOCKED — UNLOCK ON DECK 00 (/)";
-  } else {
-    $("lamp").classList.add("warn");
-    $("status-text").textContent = `FAULT HTTP ${st.status}`;
-  }
-  if (bj.status === 200 && bj.data) renderBonjour(bj.data);
-}
+    async function refresh(force = false) {
+      typeOut($("status-text"), force ? "SCANNING LAN FABRIC…" : "QUERYING FABRIC…", { speed: 28, jitter: 12, cursor: false });
+      $("lamp").classList.remove("warn");
+      const [st, bj] = await Promise.all([
+        api("GET", `/api/home/status?force=${force ? 1 : 0}`),
+        api("GET", "/api/home/bonjour"),
+      ]);
+      if (st.status === 200 && st.data) {
+        const disc = st.data.discovery || st.data;
+        renderMatter(disc);
+        renderThread(disc);
+        renderGoogle(disc);
+        renderApple(disc);
+        renderScenes(st.data.scenes || []);
+        typeOut($("status-text"), "FABRIC ONLINE", { speed: 34, jitter: 14, cursor: true });
+      } else if (st.status === 401) {
+        $("lamp").classList.add("warn");
+        typeOut($("status-text"), "PIN LOCKED — UNLOCK ON DECK 00 (/)", { speed: 24, jitter: 10, cursor: true });
+      } else {
+        $("lamp").classList.add("warn");
+        typeOut($("status-text"), `FAULT HTTP ${st.status}`, { speed: 24, jitter: 10, cursor: true });
+      }
+      if (bj.status === 200 && bj.data) renderBonjour(bj.data);
+    }
 
-$("btn-scan").onclick = () => { haptic(); refresh(true); };
-$("btn-decode").onclick = async () => { haptic(); const r = await api("POST", "/api/home/matter/decode", { code: $("matter-code").value }); $("decode-out").textContent = JSON.stringify(r.data, null, 2); };
-$("btn-cmd").onclick = async () => {
-  haptic();
-  let args = {};
-  const raw = $("cmd-args").value.trim();
-  if (raw) {
-    try { args = JSON.parse(raw); } catch (e) { $("cmd-out").textContent = `INVALID JSON: ${e}`; return; }
-  }
-  const r = await api("POST", "/api/home/matter/command", {
-    node_id: $("cmd-node").value.trim(), cluster: $("cmd-cluster").value, command: $("cmd-action").value, args,
-  });
-  $("cmd-out").textContent = JSON.stringify(r.data, null, 2);
-};
-$("btn-tts").onclick = async () => {
-  haptic();
-  const target = $("tts-target").value, text = $("tts-text").value.trim();
-  if (!target || !text) { $("tts-out").textContent = "SELECT TARGET AND ENTER MESSAGE."; return; }
-  $("tts-out").textContent = "SYNTHESIZING & CASTING…";
-  const r = await api("POST", "/api/home/cast/speak", { target, text });
-  $("tts-out").textContent = JSON.stringify(r.data, null, 2);
-};
-$("btn-cast-stop").onclick = () => window.castStop($("tts-target").value);
-$("btn-nl-plan").onclick = async () => { haptic(); const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: false }); $("nl-out").textContent = JSON.stringify(r.data, null, 2); };
-$("btn-nl-exec").onclick = async () => { haptic(); const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: true }); $("nl-out").textContent = JSON.stringify(r.data, null, 2); };
+    $("btn-scan").onclick = () => { haptic(); refresh(true); };
+    $("btn-decode").onclick = async () => { haptic(); const r = await api("POST", "/api/home/matter/decode", { code: $("matter-code").value }); typeOut($("decode-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
+    $("btn-cmd").onclick = async () => {
+      haptic();
+      let args = {};
+      const raw = $("cmd-args").value.trim();
+      if (raw) {
+        try { args = JSON.parse(raw); } catch (e) { typeOut($("cmd-out"), `INVALID JSON: ${e}`, { speed: 20, jitter: 10 }); return; }
+      }
+      const r = await api("POST", "/api/home/matter/command", {
+        node_id: $("cmd-node").value.trim(), cluster: $("cmd-cluster").value, command: $("cmd-action").value, args,
+      });
+      typeOut($("cmd-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 });
+    };
+    $("btn-tts").onclick = async () => {
+      haptic();
+      const target = $("tts-target").value, text = $("tts-text").value.trim();
+      if (!target || !text) { typeOut($("tts-out"), "SELECT TARGET AND ENTER MESSAGE.", { speed: 24, jitter: 10 }); return; }
+      typeOut($("tts-out"), "SYNTHESIZING & CASTING…", { speed: 26, jitter: 10 });
+      const r = await api("POST", "/api/home/cast/speak", { target, text });
+      typeOut($("tts-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 });
+    };
+    $("btn-cast-stop").onclick = () => window.castStop($("tts-target").value);
+    $("btn-nl-plan").onclick = async () => { haptic(); const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: false }); typeOut($("nl-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
+    $("btn-nl-exec").onclick = async () => { haptic(); const r = await api("POST", "/api/home/nl", { prompt: $("nl-prompt").value, execute: true }); typeOut($("nl-out"), JSON.stringify(r.data, null, 2), { speed: 14, jitter: 8 }); };
 
-refresh(false);
-</script>
+    const titleEl = document.querySelector("header h1");
+    if (titleEl) typeOut(titleEl, titleEl.textContent, { speed: 34, jitter: 16, cursor: false });
+    typeOut($("decode-out"), $("decode-out").textContent, { speed: 26, jitter: 12 });
+    typeOut($("cmd-out"), $("cmd-out").textContent, { speed: 32, jitter: 14 });
+    typeOut($("tts-out"), $("tts-out").textContent, { speed: 32, jitter: 14 });
+    typeOut($("nl-out"), $("nl-out").textContent, { speed: 32, jitter: 14 });
+    refresh(false);
+  </script>
 </body>
+
 </html>

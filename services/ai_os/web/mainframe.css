@@ -2,7 +2,43 @@
    AI_OS // AMBER HULL (v5.1) — MAINFRAME CHROME, BOOT TERMINAL & SUB-PAGE UNIFIER
    ============================================================================ */
 
-/* CRT Scanlines & Edge Vignette Overlay (toggleable via body.mf-crt-off) */
+/* CRT Scanlines, Phosphor Aperture Grill & Edge Vignette Overlay (toggleable via body.mf-crt-off) */
+@keyframes mf-crt-flicker {
+  0%, 100% { opacity: 0.96; }
+  48% { opacity: 1; }
+  50% { opacity: 0.93; }
+  52% { opacity: 0.99; }
+}
+@keyframes mf-phosphor-flash {
+  0% {
+    color: #fffdf2;
+    text-shadow: 0 0 4px #ffffff, 0 0 12px #ffe6a8, 0 0 24px #ffb000, 0 0 36px rgba(255, 140, 0, 0.7);
+  }
+  45% {
+    color: #ffe6a8;
+    text-shadow: 0 0 3px #ffe6a8, 0 0 10px #ffb000, 0 0 18px rgba(255, 140, 0, 0.45);
+  }
+  100% {
+    color: inherit;
+    text-shadow: inherit;
+  }
+}
+@keyframes mf-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.mf-char-flash {
+  display: inline;
+  animation: mf-phosphor-flash 260ms ease-out forwards;
+}
+.mf-type-cursor {
+  display: inline-block;
+  color: #fff6d6;
+  text-shadow: 0 0 6px #ffe6a8, 0 0 14px #ffb000;
+  animation: mf-cursor-blink 0.9s steps(1, end) infinite;
+  margin-left: 2px;
+}
+
 #mf-crt-overlay {
   position: fixed;
   inset: 0;
@@ -11,15 +47,25 @@
   background:
     repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.20) 0px,
-      rgba(0, 0, 0, 0.20) 1px,
+      rgba(0, 0, 0, 0.34) 0px,
+      rgba(0, 0, 0, 0.34) 1.5px,
+      rgba(255, 176, 0, 0.03) 1.5px,
+      rgba(255, 176, 0, 0.03) 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 176, 0, 0.025) 0px,
       transparent 1px,
       transparent 3px
     ),
-    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
-  mix-blend-mode: multiply;
+    radial-gradient(ellipse at center, transparent 54%, rgba(0, 0, 0, 0.58) 100%);
+  mix-blend-mode: normal;
+  animation: mf-crt-flicker 7s infinite;
 }
 body.mf-crt-off #mf-crt-overlay { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #mf-crt-overlay, .mf-char-flash, .mf-type-cursor { animation: none !important; }
+}
 
 /* Persistent Top Mainframe Command Deck */
 #mf-topbar {
@@ -573,12 +619,27 @@ body.mf-fullheight .stash-shell {
   min-height: 0 !important;
 }
 
-/* Force deep amber CRT ground & typography over any page inline <style> */
+/* Force deep amber CRT ground & rich P3 phosphor bloom over any page inline <style> */
 html:has(body.mf-active),
 body.mf-active {
-  background: #080705 !important;
-  color: #ffca55 !important;
+  background: #070604 !important;
+  color: #ffcf66 !important;
   font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace !important;
+  text-shadow: 0 0 2px rgba(255, 224, 150, 0.45), 0 0 9px rgba(255, 176, 0, 0.42), 0 0 18px rgba(255, 130, 0, 0.18);
+}
+body.mf-active h1,
+body.mf-active h2,
+body.mf-active h3,
+body.mf-active .mf-node-meta b,
+body.mf-active .mf-chip {
+  text-shadow: 0 0 3px rgba(255, 238, 185, 0.65), 0 0 11px rgba(255, 176, 0, 0.55), 0 0 22px rgba(255, 130, 0, 0.24);
+}
+body.mf-active pre,
+body.mf-active code {
+  text-shadow: 0 0 2px rgba(255, 230, 168, 0.45), 0 0 8px rgba(255, 176, 0, 0.40);
+}
+body.mf-active #mf-topbar {
+  box-shadow: 0 2px 18px rgba(255, 176, 0, 0.18);
 }
 
 body.mf-active .p-title,

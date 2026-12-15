@@ -210,7 +210,11 @@
       if (r.ok) {
         const d = await r.json();
         if (d.release && revLbl) {
-          revLbl.textContent = (d.release.version || "v5.1") + " // " + String(d.release.codename || "AMBER HULL").toUpperCase();
+          const nextRev = (d.release.version || "v5.1") + " // " + String(d.release.codename || "AMBER HULL").toUpperCase();
+          if (revLbl.dataset.mfTarget !== nextRev) {
+            revLbl.dataset.mfTarget = nextRev;
+            MuthurType.write(revLbl, nextRev, { speed: 34, jitter: 16, cursor: true });
+          }
         }
         if (d.services_summary && svcChip) {
           const up = d.services_summary.up ?? 0;
@@ -321,30 +325,26 @@
         : "[00.84] OPERATOR TERMINAL CLEARANCE VERIFIED ................. [AUTHORIZED]",
     ];
 
-    postEl.textContent = "";
-    if (forceShow) {
-      postEl.textContent = lines.join("\n");
-    } else {
-      let idx = 0;
-      const timer = setInterval(() => {
-        if (idx >= lines.length) { clearInterval(timer); return; }
-        postEl.textContent += (idx ? "\n" : "") + lines[idx++];
-      }, 95);
-    }
+    MuthurType.write(postEl, lines.join("\n"), {
+      speed: forceShow ? 8 : 22,
+      jitter: forceShow ? 4 : 10,
+      maxChars: 900,
+      cursor: true,
+    });
 
     const tier = auth ? String(auth.tier || "local").toUpperCase() : "LOCAL";
     const pol = auth ? String(auth.lan_policy || "open").toUpperCase() : "OPEN";
     polEl.textContent = "POLICY: " + pol;
 
     if (locked) {
-      clrEl.textContent = "STATUS: OPERATOR AUTHENTICATION REQUIRED (" + tier + ")";
+      MuthurType.write(clrEl, "STATUS: OPERATOR AUTHENTICATION REQUIRED (" + tier + ")", { speed: 24, jitter: 10, cursor: false });
       pinRow.style.display = "flex";
       enterRow.style.display = "none";
       quickGrid.style.opacity = "0.4";
       quickGrid.style.pointerEvents = "none";
       setTimeout(() => pinInp && pinInp.focus(), 60);
     } else {
-      clrEl.textContent = "STATUS: CLEARANCE GRANTED [" + tier + "]";
+      MuthurType.write(clrEl, "STATUS: CLEARANCE GRANTED [" + tier + "]", { speed: 24, jitter: 10, cursor: false });
       pinRow.style.display = "none";
       enterRow.style.display = "flex";
       quickGrid.style.opacity = "1";
@@ -906,6 +906,69 @@
   })();
   window.MuthurDevice = DeviceEdition;
 
+  const MuthurType = (function () {
+    const ACTIVE = new WeakMap();
+
+    function write(el, text, opts) {
+      if (!el) return;
+      const o = opts || {};
+      const str = String(text ?? "");
+      const speed = Number(o.speed ?? 28);
+      const jitter = Number(o.jitter ?? 14);
+      const maxChars = Number(o.maxChars ?? 650);
+      const keepCursor = o.cursor !== false;
+
+      const prev = ACTIVE.get(el);
+      if (prev) {
+        prev.dead = true;
+        clearTimeout(prev.timer);
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.textContent = str;
+        return;
+      }
+
+      el.textContent = "";
+      const cursor = keepCursor ? document.createElement("span") : null;
+      if (cursor) {
+        cursor.className = "mf-type-cursor";
+        cursor.textContent = "█";
+        el.appendChild(cursor);
+      }
+
+      const token = { timer: null, dead: false };
+      ACTIVE.set(el, token);
+      const head = str.slice(0, maxChars);
+      const tail = str.slice(maxChars);
+      let idx = 0;
+
+      function step() {
+        if (token.dead) return;
+        if (idx >= head.length) {
+          if (tail) {
+            const rest = document.createTextNode(tail);
+            if (cursor && cursor.parentNode === el) el.insertBefore(rest, cursor);
+            else el.appendChild(rest);
+          }
+          return;
+        }
+        const ch = head[idx++];
+        const span = document.createElement("span");
+        span.className = "mf-char-flash";
+        span.textContent = ch;
+        if (cursor && cursor.parentNode === el) el.insertBefore(span, cursor);
+        else el.appendChild(span);
+        const delay = Math.max(8, speed + Math.floor((Math.random() - 0.35) * jitter));
+        token.timer = setTimeout(step, ch === "\n" ? delay * 2.2 : delay);
+      }
+      step();
+    }
+
+    return { write };
+  })();
+  window.MuthurType = MuthurType;
+
   function init() {
     document.body.classList.add("mf-active");
     const p = currentPath();
@@ -920,6 +983,12 @@
     startClock();
     bindGlobalEvents();
     MuthurAudio.init();
+    const revEl = document.getElementById("mf-rev-label");
+    if (revEl) {
+      const initRev = revEl.textContent || "v5.1 // AMBER HULL";
+      revEl.dataset.mfTarget = initRev;
+      MuthurType.write(revEl, initRev, { speed: 34, jitter: 16, cursor: true });
+    }
     refreshMainframeTelemetry();
     setInterval(refreshMainframeTelemetry, 15000);
     openBootGate(false);
