@@ -3,15 +3,26 @@
 from __future__ import annotations
 
 import time
-import urllib.request
-from typing import Any
 
 import aios_grok_archive
 import aios_services
-import aios_vision
 
-from muthur.core.router import CockpitHandler, Ctx, HttpError, route, route_inventory_by_deck
-from muthur.core.runtime import KNOWLEDGE_DB, MEMORY_DB, PWA_ICON_SVG, PWA_MANIFEST, auth
+from muthur.core.router import (
+    CockpitHandler,
+    Ctx,
+    HttpError,
+    route,
+    route_inventory_by_deck,
+)
+from muthur.core.runtime import (
+    KNOWLEDGE_DB,
+    MATTER_PWA_MANIFEST,
+    MEMORY_DB,
+    PWA_ICON_SVG,
+    PWA_MANIFEST,
+    WEB_DIR,
+    auth,
+)
 
 
 def _page(rel: str):
@@ -54,9 +65,57 @@ def r_manifest(c: Ctx) -> None:
     c.h.send_bytes(200, "application/manifest+json; charset=utf-8", PWA_MANIFEST, {"Cache-Control": "no-cache"})
 
 
+@route("GET", "/matter/manifest.json", public=True)
+def r_matter_manifest(c: Ctx) -> None:
+    c.h.send_bytes(200, "application/manifest+json; charset=utf-8", MATTER_PWA_MANIFEST, {"Cache-Control": "no-cache"})
+
+
+@route("GET", "/sw.js", public=True)
+def r_sw(c: Ctx) -> None:
+    fp = WEB_DIR / "sw.js"
+    if not fp.is_file():
+        raise HttpError(404, "not found")
+    c.h.send_bytes(
+        200,
+        "application/javascript; charset=utf-8",
+        fp.read_bytes(),
+        {"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
+
+
 @route("GET", "/icon.svg", public=True)
 def r_icon(c: Ctx) -> None:
-    c.h.send_bytes(200, "image/svg+xml", PWA_ICON_SVG, {"Cache-Control": "public, max-age=3600"})
+    fp = WEB_DIR / "icons" / "muthur.svg"
+    data = fp.read_bytes() if fp.is_file() else PWA_ICON_SVG
+    c.h.send_bytes(200, "image/svg+xml", data, {"Cache-Control": "public, max-age=3600"})
+
+
+@route("GET", "/matter/icon.svg", public=True)
+def r_matter_icon_svg(c: Ctx) -> None:
+    fp = WEB_DIR / "icons" / "matter.svg"
+    data = fp.read_bytes() if fp.is_file() else PWA_ICON_SVG
+    c.h.send_bytes(200, "image/svg+xml", data, {"Cache-Control": "public, max-age=3600"})
+
+
+def _png_icon(filename: str):
+    def fn(c: Ctx) -> None:
+        fp = WEB_DIR / "icons" / filename
+        if not fp.is_file():
+            raise HttpError(404, "not found")
+        c.h.send_bytes(200, "image/png", fp.read_bytes(), {"Cache-Control": "public, max-age=3600"})
+
+    return fn
+
+
+for _icon_route, _icon_file in (
+    ("/apple-touch-icon.png", "muthur-180.png"),
+    ("/icon-192.png", "muthur-192.png"),
+    ("/icon-512.png", "muthur-512.png"),
+    ("/matter/apple-touch-icon.png", "matter-180.png"),
+    ("/matter/icon-192.png", "matter-192.png"),
+    ("/matter/icon-512.png", "matter-512.png"),
+):
+    route("GET", _icon_route, public=True)(_png_icon(_icon_file))
 
 
 @route("GET", "/health", public=True)

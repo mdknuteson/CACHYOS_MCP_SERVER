@@ -15,8 +15,8 @@ WEB_DIR = AI_OS_DIR / "web"
 if str(AI_OS_DIR) not in sys.path:
     sys.path.insert(0, str(AI_OS_DIR))
 
-import aios_cockpit_auth as auth  # noqa: E402
-import aios_grok_archive  # noqa: E402
+import aios_cockpit_auth as auth
+import aios_grok_archive
 
 KNOWLEDGE_DB = AI_OS_DIR / "os_knowledge.db"
 MEMORY_DB = AI_OS_DIR / "aios_memory.db"
@@ -34,15 +34,54 @@ SHARED_CLIP_MAX = 256 * 1024
 
 PWA_MANIFEST = json.dumps(
     {
+        "id": "/",
         "name": "USCSS Nostromo // MU-TH-UR 6000",
         "short_name": "MU-TH-UR",
         "description": "USCSS Nostromo MU-TH-UR 6000 Mainframe — Weyland-Yutani Interface 2037",
         "start_url": "/",
+        "scope": "/",
         "display": "standalone",
+        "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
         "background_color": "#080705",
         "theme_color": "#080705",
         "orientation": "any",
-        "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
+        "categories": ["utilities", "productivity"],
+        "icons": [
+            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+        ],
+        "shortcuts": [
+            {"name": "Matter Fabric Console", "short_name": "Matter", "url": "/matter"},
+            {"name": "System Ops Deck", "short_name": "Ops", "url": "/ops"},
+            {"name": "Terminal Console", "short_name": "Console", "url": "/console"},
+        ],
+    }
+).encode("utf-8")
+
+MATTER_PWA_MANIFEST = json.dumps(
+    {
+        "id": "/matter",
+        "name": "MU-TH-UR 6000 // Matter Fabric Console",
+        "short_name": "MATTER 6000",
+        "description": "Deck 07 Habitat Matter, Thread, Google Home, Apple HomeKit & Bonjour Console",
+        "start_url": "/matter",
+        "scope": "/",
+        "display": "standalone",
+        "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+        "background_color": "#080705",
+        "theme_color": "#080705",
+        "orientation": "any",
+        "categories": ["utilities", "lifestyle"],
+        "icons": [
+            {"src": "/matter/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "/matter/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "/matter/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "/matter/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": "/matter/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+        ],
     }
 ).encode("utf-8")
 
@@ -88,24 +127,25 @@ def _decode_b64_image(raw_b64: str) -> bytes:
 
 __all__ = [
     "AI_OS_DIR",
-    "WEB_DIR",
-    "auth",
+    "FAVORITES_FILE",
+    "GROK_BIN",
+    "GROK_HOME",
+    "HMI_STATE_FILE",
     "KNOWLEDGE_DB",
+    "MATTER_PWA_MANIFEST",
+    "MAX_BODY_BYTES",
     "MEMORY_DB",
+    "PWA_ICON_SVG",
+    "PWA_MANIFEST",
     "ROUTER_CFG",
     "ROUTER_CHAT_URL",
-    "TELEMETRY_DB",
     "ROUTER_DB",
-    "HMI_STATE_FILE",
-    "FAVORITES_FILE",
-    "GROK_HOME",
-    "GROK_BIN",
-    "MAX_BODY_BYTES",
     "SHARED_CLIP_MAX",
-    "PWA_MANIFEST",
-    "PWA_ICON_SVG",
-    "get_compat_attr",
-    "set_compat_attr",
-    "ro_conn",
+    "TELEMETRY_DB",
+    "WEB_DIR",
     "_decode_b64_image",
+    "auth",
+    "get_compat_attr",
+    "ro_conn",
+    "set_compat_attr",
 ]

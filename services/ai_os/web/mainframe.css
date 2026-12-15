@@ -795,4 +795,170 @@ body.mf-active[data-mf-device="ios"] .btn {
   min-height: 44px;
 }
 
+/* ============================================================================
+   MU-TH-UR 6000 — CROSS-DEVICE APP INSTALL BANNER & CRT DEPLOYMENT MODAL
+   (Android · Windows · iOS · iPadOS · WebView)
+   ============================================================================ */
+#mf-install-btn.mf-install-ready {
+  background: rgba(69, 255, 139, 0.16);
+  border-color: #45ff8b;
+  color: #b6ffd2;
+  text-shadow: 0 0 8px rgba(69, 255, 139, 0.6);
+}
+
+#mf-install-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(90deg, #130e06 0%, #0b0804 100%);
+  border-bottom: 1px solid rgba(255, 176, 0, 0.55);
+  box-shadow: 0 2px 14px rgba(255, 176, 0, 0.14);
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffe6a8;
+  z-index: 90;
+}
+#mf-install-bar.open {
+  display: flex;
+}
+#mf-install-bar .mf-inst-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+}
+#mf-install-bar .mf-inst-badge {
+  background: #ffb000;
+  color: #080705;
+  font-weight: 800;
+  padding: 2px 7px;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-shadow: none;
+}
+#mf-install-bar .mf-inst-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#mf-install-bar button {
+  background: #17120a;
+  color: #ffe6a8;
+  border: 1px solid #ffb000;
+  border-bottom-width: 2px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#mf-install-bar button.mf-inst-go {
+  background: #ffb000;
+  color: #080705;
+  text-shadow: none;
+}
+#mf-install-bar button.mf-inst-dismiss {
+  border-color: rgba(255, 176, 0, 0.35);
+  color: #b57d1e;
+}
+
+#mf-install-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  background: rgba(5, 4, 2, 0.86);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+#mf-install-modal.open {
+  display: flex;
+}
+#mf-install-modal .mf-inst-box {
+  width: min(580px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: #0b0906;
+  border: 2px solid #ffb000;
+  box-shadow: 0 0 36px rgba(255, 176, 0, 0.28);
+  color: #ffcf66;
+}
+#mf-install-modal .mf-inst-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #ffb000;
+  color: #080705;
+  font-weight: 800;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+#mf-install-modal .mf-inst-body {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+#mf-install-modal .mf-inst-meta {
+  font-size: 0.72rem;
+  color: #b57d1e;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 176, 0, 0.25);
+  padding-bottom: 8px;
+}
+#mf-install-modal .mf-inst-meta b {
+  color: #ffe6a8;
+}
+#mf-install-modal pre.mf-inst-steps {
+  margin: 0;
+  padding: 11px 12px;
+  background: #040302;
+  border: 1px solid rgba(255, 176, 0, 0.35);
+  color: #63ff9e;
+  font-family: inherit;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  text-shadow: 0 0 2px rgba(180, 255, 210, 0.65), 0 0 10px rgba(69, 255, 139, 0.5);
+}
+#mf-install-modal .mf-inst-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+#mf-install-modal .mf-inst-foot button {
+  background: #17120a;
+  color: #ffe6a8;
+  border: 1px solid #ffb000;
+  border-bottom-width: 3px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#mf-install-modal .mf-inst-foot button.primary {
+  background: #ffb000;
+  color: #080705;
+  text-shadow: none;
+}
+
+
 

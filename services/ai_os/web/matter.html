@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#080705" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MU-TH-UR MATTER" />
+  <meta name="apple-mobile-web-app-title" content="MATTER 6000" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/matter/manifest.json" />
+  <link rel="icon" href="/matter/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/matter/apple-touch-icon.png" />
   <title>MU-TH-UR 6000 // HABITAT MATTER CONSOLE (GOOGLE · APPLE · THREAD · BONJOUR)</title>
   <style>
     :root {
@@ -706,6 +706,100 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+
+    /* Cross-Device Install Banner & CRT Deployment Modal */
+    button.install-ready {
+      background: rgba(69, 255, 139, 0.16);
+      border-color: var(--phosphor);
+      color: #c2ffda;
+      text-shadow: 0 0 8px rgba(69, 255, 139, 0.6);
+    }
+
+    #install-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #161006 0%, #0b0804 100%);
+      border: 1px solid var(--amber);
+      border-left: 4px solid var(--phosphor);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #install-bar.open {
+      display: flex;
+    }
+
+    #install-bar .inst-badge {
+      background: var(--phosphor);
+      color: #080705;
+      font-weight: 800;
+      padding: 2px 7px;
+      margin-right: 8px;
+      text-shadow: none;
+    }
+
+    #install-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9980;
+      background: rgba(5, 4, 2, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #install-modal.open {
+      display: flex;
+    }
+
+    #install-modal .inst-box {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: #0b0906;
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 36px rgba(255, 176, 0, 0.28);
+    }
+
+    #install-modal .inst-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--amber);
+      color: #080705;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-shadow: none;
+    }
+
+    #install-modal .inst-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    #install-modal .inst-meta {
+      font-size: 11px;
+      color: var(--amber-dim);
+      border-bottom: 1px solid var(--bezel);
+      padding-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    #install-modal .inst-meta b {
+      color: var(--amber-hi);
+    }
   </style>
 </head>
 
@@ -727,6 +821,7 @@
         <button id="btn-mode-ipad" data-mode="ipad">IPAD</button>
         <button id="btn-mode-android" data-mode="android">ANDROID</button>
         <button id="btn-mode-ios" data-mode="ios">IOS</button>
+        <button id="btn-install" title="Install Matter Console as a standalone app">INSTALL</button>
         <button id="btn-crt">CRT:ON</button>
         <a class="btn" href="/">DECK 00</a>
       </div>
@@ -734,6 +829,14 @@
   </header>
 
   <main>
+    <div id="install-bar">
+      <div><span class="inst-badge">DEPLOY APP</span><span id="install-bar-msg">INSTALL MATTER 6000 AS A STANDALONE CRT CONSOLE APP</span></div>
+      <div class="row">
+        <button class="primary" id="btn-install-go">INSTALL APP</button>
+        <button id="btn-install-later">LATER</button>
+      </div>
+    </div>
+
     <div class="bus-bar">
       <div><span class="lamp" id="lamp"></span><strong id="status-text">INIT FABRIC BUS…</strong> // PROFILE: <b
           id="profile-label">DESKTOP</b></div>
@@ -940,6 +1043,24 @@
     <button data-filter="apple">APPLE</button>
     <button data-filter="bonjour">BONJOUR</button>
   </nav>
+
+  <div id="install-modal" role="dialog" aria-modal="true">
+    <div class="inst-box">
+      <div class="inst-hdr">
+        <span>DECK 07 MATTER // APP DEPLOYMENT</span>
+        <button type="button" id="btn-inst-x" style="min-height:26px;padding:2px 8px;background:#080705;color:#ffb000;border-color:#080705">✕</button>
+      </div>
+      <div class="inst-body">
+        <div class="inst-meta" id="inst-meta">HOST: --</div>
+        <pre class="out" id="inst-steps" style="margin:0;max-height:none"></pre>
+        <div class="row" style="justify-content:flex-end">
+          <button type="button" id="btn-inst-copy">COPY URL</button>
+          <button type="button" class="primary" id="btn-inst-native" style="display:none">INSTALL NOW</button>
+          <button type="button" id="btn-inst-close">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -1278,6 +1399,139 @@
     typeOut($("cmd-out"), $("cmd-out").textContent, { speed: 32, jitter: 14 });
     typeOut($("tts-out"), $("tts-out").textContent, { speed: 32, jitter: 14 });
     typeOut($("nl-out"), $("nl-out").textContent, { speed: 32, jitter: 14 });
+
+    /* ==================== CROSS-DEVICE PWA INSTALL OFFER ==================== */
+    (function initMatterInstall() {
+      const DISMISS_KEY = "aios_matter_install_dismissed_v1";
+      let deferredPrompt = null;
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+      }
+
+      const isStandalone = () =>
+        (window.matchMedia &&
+          (window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: window-controls-overlay)").matches)) ||
+        window.navigator.standalone === true;
+
+      function detectEnv() {
+        const ua = navigator.userAgent || "";
+        const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isIPhone = /iPhone|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
+        const isWindows = /Windows NT|Win64|Win32/i.test(ua);
+        const isMac = !isIPad && /Macintosh|Mac OS X/i.test(ua);
+        let os = "linux";
+        if (isIPad) os = "ipados";
+        else if (isIPhone) os = "ios";
+        else if (isAndroid) os = "android";
+        else if (isWindows) os = "windows";
+        else if (isMac) os = "macos";
+        const isAndroidWv = isAndroid && (/; wv\)/i.test(ua) || (/Version\/\d+\.\d+/i.test(ua) && /Chrome\//i.test(ua)));
+        const isIosWv = (isIPad || isIPhone) && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+        const isWebView = isAndroidWv || isIosWv;
+        let browser = "browser";
+        if (isWebView) browser = "webview";
+        else if (/Edg|EdgA|EdgiOS/i.test(ua)) browser = "edge";
+        else if (/SamsungBrowser/i.test(ua)) browser = "samsung";
+        else if (/CriOS|Chrome/i.test(ua)) browser = "chrome";
+        else if (/FxiOS|Firefox/i.test(ua)) browser = "firefox";
+        else if (/Safari/i.test(ua)) browser = "safari";
+        return { os, browser, isWebView, isSecure: Boolean(window.isSecureContext) };
+      }
+
+      function buildSteps(env) {
+        const url = window.location.origin + "/matter";
+        if (env.isWebView) {
+          return env.os === "ios" || env.os === "ipados"
+            ? `EMBEDDED WEBVIEW DETECTED (${env.os.toUpperCase()}).\n\n1. TAP 'OPEN IN SAFARI' (COMPASS ICON).\n2. TAP SHARE (↑) -> 'ADD TO HOME SCREEN'.\n3. TAP 'ADD' TO INSTALL MATTER 6000.`
+            : `EMBEDDED WEBVIEW DETECTED (${env.os.toUpperCase()}).\n\n1. TAP MENU (⋮) -> 'OPEN IN CHROME'.\n2. TAP 'INSTALL APP' OR 'ADD TO HOME SCREEN'.\n3. CONFIRM TO DEPLOY MATTER 6000 ICON.`;
+        }
+        if (deferredPrompt) {
+          return `NATIVE OS INSTALL READY [${env.os.toUpperCase()} // ${env.browser.toUpperCase()}].\n\nPRESS [INSTALL NOW] TO INSTALL MATTER 6000 AS A STANDALONE APP.`;
+        }
+        if (env.os === "ios" || env.os === "ipados") {
+          return `APPLE ${env.os.toUpperCase()} INSTALLATION:\n\n${env.browser !== "safari" ? `0. OPEN IN SAFARI: ${url}\n` : ""}1. TAP SHARE (↑) IN THE SAFARI TOOLBAR.\n2. SELECT 'ADD TO HOME SCREEN'.\n3. TAP 'ADD' TO DEPLOY FULL-SCREEN MATTER 6000.`;
+        }
+        if (env.os === "android") {
+          return `ANDROID CHROME / EDGE INSTALLATION:\n\n1. TAP BROWSER MENU (⋮ OR ☰).\n2. SELECT 'INSTALL APP' OR 'ADD TO HOME SCREEN'.\n3. CONFIRM TO ADD MATTER 6000 TO YOUR HOME SCREEN.${!env.isSecure ? "\n\nTIP: OPEN OVER TAILSCALE HTTPS FOR ONE-TAP NATIVE INSTALL." : ""}`;
+        }
+        if (env.os === "windows") {
+          return `WINDOWS DESKTOP APP INSTALLATION:\n\nEDGE:   MENU (⋯) -> APPS -> 'INSTALL THIS SITE AS AN APP'\nCHROME: MENU (⋮) -> CAST, SAVE, AND SHARE -> 'INSTALL PAGE AS APP…'${!env.isSecure ? "\n\nTIP: OPEN VIA HTTPS (TAILSCALE) OR LOCALHOST FOR ONE-CLICK PROMPT." : ""}`;
+        }
+        return `DESKTOP INSTALLATION (${env.os.toUpperCase()}):\n\nCHROME / EDGE: MENU -> 'INSTALL PAGE AS APP'\nSAFARI (MAC):  FILE -> 'ADD TO DOCK…'`;
+      }
+
+      function closeModal() { $("install-modal").classList.remove("open"); }
+      function openModal() {
+        const env = detectEnv();
+        $("inst-meta").innerHTML = `TARGET OS: <b>${esc(env.os.toUpperCase())}</b> // ENGINE: <b>${esc(env.browser.toUpperCase())}</b> // TRANSPORT: <b>${env.isSecure ? "HTTPS / SECURE" : "LAN HTTP"}</b>`;
+        $("btn-inst-native").style.display = deferredPrompt ? "inline-flex" : "none";
+        $("install-modal").classList.add("open");
+        typeOut($("inst-steps"), buildSteps(env), { speed: 14, jitter: 6, cursor: true });
+      }
+
+      async function triggerInstall() {
+        haptic();
+        if (!deferredPrompt) { openModal(); return; }
+        const ev = deferredPrompt;
+        deferredPrompt = null;
+        sync();
+        try {
+          await ev.prompt();
+          const c = await ev.userChoice;
+          if (c && c.outcome === "accepted") { hideAll(); closeModal(); }
+        } catch { }
+      }
+
+      function hideAll() {
+        $("install-bar").classList.remove("open");
+        $("btn-install").style.display = "none";
+      }
+
+      function sync() {
+        if (isStandalone()) { hideAll(); return; }
+        const env = detectEnv();
+        $("btn-install").style.display = "";
+        $("btn-install").classList.toggle("install-ready", Boolean(deferredPrompt));
+        $("btn-install").textContent = deferredPrompt ? "INSTALL ⬇" : "INSTALL";
+        const dismissed = localStorage.getItem(DISMISS_KEY) === "1";
+        const autoOffer = deferredPrompt || ["android", "windows", "ios", "ipados"].includes(env.os) || env.isWebView;
+        if (autoOffer && !dismissed) {
+          $("install-bar-msg").textContent =
+            env.os === "ios" || env.os === "ipados"
+              ? `ADD MATTER 6000 TO ${env.os.toUpperCase()} HOME SCREEN FOR FULL-SCREEN CRT CONSOLE`
+              : env.os === "windows"
+                ? "INSTALL MATTER 6000 AS A WINDOWS DESKTOP CRT APP"
+                : "INSTALL MATTER 6000 AS AN ANDROID / STANDALONE CRT APP";
+          $("btn-install-go").textContent = deferredPrompt ? "INSTALL NOW ⬇" : "INSTALL APP";
+          $("install-bar").classList.add("open");
+        }
+      }
+
+      $("btn-install").onclick = triggerInstall;
+      $("btn-install-go").onclick = triggerInstall;
+      $("btn-install-later").onclick = () => { haptic(); $("install-bar").classList.remove("open"); localStorage.setItem(DISMISS_KEY, "1"); };
+      $("btn-inst-native").onclick = triggerInstall;
+      $("btn-inst-close").onclick = closeModal;
+      $("btn-inst-x").onclick = closeModal;
+      $("install-modal").addEventListener("click", (e) => { if (e.target === $("install-modal")) closeModal(); });
+      $("btn-inst-copy").onclick = () => {
+        haptic();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(() => {
+            $("btn-inst-copy").textContent = "URL COPIED";
+            setTimeout(() => ($("btn-inst-copy").textContent = "COPY URL"), 1800);
+          }).catch(() => {});
+        }
+      };
+
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; sync(); });
+      window.addEventListener("appinstalled", () => { deferredPrompt = null; hideAll(); });
+      sync();
+    })();
+
     refresh(false);
   </script>
 </body>

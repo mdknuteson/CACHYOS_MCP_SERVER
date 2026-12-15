@@ -91,6 +91,7 @@
       '<span class="mf-chip" id="mf-clock-chip">--:--:--</span>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-sfx-btn" title="1979 MU-TH-UR Computing Audio (OFF / COMPUTE / AMBIENT)">SFX: OFF</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-dev-btn" title="Switch CRT Device Edition (AUTO / IPAD / ANDROID / IOS)">DEV: AUTO</button>' +
+      '<button type="button" class="mf-ctrl-btn" id="mf-install-btn" title="Install MU-TH-UR 6000 as a standalone app (Android / Windows / iOS / iPadOS)">INSTALL</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-crt-btn" title="Toggle CRT scanline filter">CRT: ON</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-cmd-btn" title="Open Command Prompt (Ctrl+K)">CMD ^K</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-lock-btn" title="Open Mainframe Boot / Login Terminal">LOCK</button>' +
@@ -809,8 +810,14 @@
       if (!document.querySelector('link[rel="apple-touch-icon"]')) {
         const ic = document.createElement("link");
         ic.rel = "apple-touch-icon";
-        ic.href = "/icon.svg";
+        ic.sizes = "180x180";
+        ic.href = "/apple-touch-icon.png";
         document.head.appendChild(ic);
+      } else {
+        const existing = document.querySelector('link[rel="apple-touch-icon"]');
+        if (existing && (existing.getAttribute("href") || "").endsWith(".svg")) {
+          existing.setAttribute("href", "/apple-touch-icon.png");
+        }
       }
     }
 
@@ -969,6 +976,299 @@
   })();
   window.MuthurType = MuthurType;
 
+  const MuthurInstall = (function () {
+    const DISMISS_KEY = "aios_mf_install_dismissed_v1";
+    let deferredPrompt = null;
+    let barEl = null;
+    let modalEl = null;
+
+    function isStandalone() {
+      return (
+        (window.matchMedia &&
+          (window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: window-controls-overlay)").matches)) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function detectEnv() {
+      const ua = navigator.userAgent || "";
+      const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isIPhone = /iPhone|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isWindows = /Windows NT|Win64|Win32/i.test(ua);
+      const isMac = !isIPad && /Macintosh|Mac OS X/i.test(ua);
+
+      let os = "linux";
+      if (isIPad) os = "ipados";
+      else if (isIPhone) os = "ios";
+      else if (isAndroid) os = "android";
+      else if (isWindows) os = "windows";
+      else if (isMac) os = "macos";
+
+      const isAndroidWv = isAndroid && (/; wv\)/i.test(ua) || (/Version\/\d+\.\d+/i.test(ua) && /Chrome\//i.test(ua)));
+      const isIosWv = (isIPad || isIPhone) && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+      const isWebView = isAndroidWv || isIosWv;
+
+      let browser = "browser";
+      if (isWebView) browser = "webview";
+      else if (/Edg|EdgA|EdgiOS/i.test(ua)) browser = "edge";
+      else if (/SamsungBrowser/i.test(ua)) browser = "samsung";
+      else if (/CriOS|Chrome/i.test(ua)) browser = "chrome";
+      else if (/FxiOS|Firefox/i.test(ua)) browser = "firefox";
+      else if (/Safari/i.test(ua)) browser = "safari";
+
+      return { os, browser, isWebView, isSecure: Boolean(window.isSecureContext) };
+    }
+
+    function buildSteps(env) {
+      const url = window.location.origin + "/";
+      const lines = [];
+      if (env.isWebView) {
+        lines.push("EMBEDDED WEBVIEW DETECTED (" + env.os.toUpperCase() + ").");
+        lines.push("HOST WEBVIEW SANDBOXES BLOCK DIRECT HOME-SCREEN INSTALL.");
+        lines.push("");
+        if (env.os === "ios" || env.os === "ipados") {
+          lines.push("1. TAP THE COMPASS / 'OPEN IN SAFARI' ICON.");
+          lines.push("2. IN SAFARI, TAP SHARE (↑) -> 'ADD TO HOME SCREEN'.");
+          lines.push("3. TAP 'ADD' TO LAUNCH FULL-SCREEN MU-TH-UR 6000.");
+        } else {
+          lines.push("1. TAP MENU (⋮) -> 'OPEN IN CHROME' OR 'OPEN IN BROWSER'.");
+          lines.push("2. TAP 'INSTALL APP' (OR ⋮ -> 'ADD TO HOME SCREEN').");
+          lines.push("3. CONFIRM TO DEPLOY STANDALONE MU-TH-UR ICON.");
+        }
+        return lines.join("\n");
+      }
+
+      if (deferredPrompt) {
+        lines.push("NATIVE OS INSTALL HOOK ARMED [" + env.os.toUpperCase() + " // " + env.browser.toUpperCase() + "].");
+        lines.push("");
+        lines.push("PRESS [INSTALL NOW] BELOW TO DEPLOY MU-TH-UR 6000 AS A");
+        lines.push("STANDALONE TERMINAL APP WITH HOME SCREEN / START MENU ICON.");
+        return lines.join("\n");
+      }
+
+      if (env.os === "ios" || env.os === "ipados") {
+        lines.push("APPLE " + env.os.toUpperCase() + " DEPLOYMENT SEQUENCE:");
+        lines.push("");
+        if (env.browser !== "safari") {
+          lines.push("0. FOR BEST FULL-SCREEN CRT MODE, OPEN THIS URL IN SAFARI:");
+          lines.push("   " + url);
+        }
+        lines.push("1. TAP THE SHARE BUTTON (↑ SQUARE WITH ARROW) IN TOOLBAR.");
+        lines.push("2. SCROLL AND SELECT 'ADD TO HOME SCREEN'.");
+        lines.push("3. CONFIRM NAME 'MU-TH-UR' AND TAP 'ADD'.");
+        lines.push("");
+        lines.push("LAUNCH FROM HOME SCREEN FOR FULL-SCREEN NO-CHROME CRT MODE.");
+        return lines.join("\n");
+      }
+
+      if (env.os === "android") {
+        lines.push("ANDROID CHROME / EDGE DEPLOYMENT SEQUENCE:");
+        lines.push("");
+        lines.push("1. TAP BROWSER MENU (⋮ OR ☰) IN THE TOP/BOTTOM CORNER.");
+        lines.push("2. SELECT 'INSTALL APP' OR 'ADD TO HOME SCREEN'.");
+        lines.push("3. CONFIRM TO PLACE THE MU-TH-UR 6000 ICON ON YOUR DECK.");
+        if (!env.isSecure) {
+          lines.push("");
+          lines.push("TIP: PLAIN HTTP LAN USES 'ADD TO HOME SCREEN'. FOR ONE-TAP");
+          lines.push("NATIVE PWA INSTALL, OPEN OVER TAILSCALE HTTPS.");
+        }
+        return lines.join("\n");
+      }
+
+      if (env.os === "windows") {
+        lines.push("WINDOWS DESKTOP APP DEPLOYMENT SEQUENCE:");
+        lines.push("");
+        lines.push("EDGE:   CLICK MENU (⋯) -> APPS -> 'INSTALL THIS SITE AS AN APP'");
+        lines.push("CHROME: CLICK MENU (⋮) -> CAST, SAVE, AND SHARE -> 'INSTALL PAGE AS APP…'");
+        lines.push("");
+        lines.push("PINS MU-TH-UR 6000 TO START MENU & TASKBAR AS ITS OWN WINDOW.");
+        if (!env.isSecure) {
+          lines.push("");
+          lines.push("TIP: OPEN VIA HTTPS (TAILSCALE) OR LOCALHOST FOR ONE-CLICK");
+          lines.push("NATIVE INSTALL PROMPT.");
+        }
+        return lines.join("\n");
+      }
+
+      lines.push("DESKTOP STANDALONE TERMINAL DEPLOYMENT (" + env.os.toUpperCase() + "):");
+      lines.push("");
+      lines.push("CHROME / EDGE: MENU -> 'INSTALL PAGE AS APP' / 'APPS -> INSTALL'");
+      lines.push("SAFARI (MAC):  FILE -> 'ADD TO DOCK…'");
+      return lines.join("\n");
+    }
+
+    function ensureModal() {
+      if (modalEl) return modalEl;
+      modalEl = document.createElement("div");
+      modalEl.id = "mf-install-modal";
+      modalEl.setAttribute("role", "dialog");
+      modalEl.setAttribute("aria-modal", "true");
+      modalEl.innerHTML =
+        '<div class="mf-inst-box">' +
+        '<div class="mf-inst-hdr">' +
+        "<span>MU-TH-UR 6000 // TERMINAL APP DEPLOYMENT</span>" +
+        '<button type="button" id="mf-inst-close-x" style="background:#080705;color:#ffb000;border:1px solid #080705;padding:2px 8px;cursor:pointer;font-family:inherit;font-weight:800">✕</button>' +
+        "</div>" +
+        '<div class="mf-inst-body">' +
+        '<div class="mf-inst-meta" id="mf-inst-meta">HOST: --</div>' +
+        '<pre class="mf-inst-steps" id="mf-inst-steps"></pre>' +
+        '<div class="mf-inst-foot">' +
+        '<button type="button" id="mf-inst-copy">COPY URL</button>' +
+        '<button type="button" class="primary" id="mf-inst-native" style="display:none">INSTALL NOW</button>' +
+        '<button type="button" id="mf-inst-close">CLOSE</button>' +
+        "</div>" +
+        "</div>" +
+        "</div>";
+      document.body.appendChild(modalEl);
+
+      const close = () => modalEl.classList.remove("open");
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) close();
+      });
+      modalEl.querySelector("#mf-inst-close")?.addEventListener("click", close);
+      modalEl.querySelector("#mf-inst-close-x")?.addEventListener("click", close);
+      modalEl.querySelector("#mf-inst-copy")?.addEventListener("click", () => {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            const b = modalEl.querySelector("#mf-inst-copy");
+            if (b) {
+              b.textContent = "URL COPIED";
+              setTimeout(() => (b.textContent = "COPY URL"), 1800);
+            }
+          }).catch(() => {});
+        }
+      });
+      modalEl.querySelector("#mf-inst-native")?.addEventListener("click", triggerNativeInstall);
+      return modalEl;
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) {
+        openModal();
+        return;
+      }
+      const promptEv = deferredPrompt;
+      deferredPrompt = null;
+      syncUI();
+      try {
+        await promptEv.prompt();
+        const choice = await promptEv.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          hideAll();
+          if (modalEl) modalEl.classList.remove("open");
+        }
+      } catch (_) {}
+    }
+
+    function openModal() {
+      const m = ensureModal();
+      const env = detectEnv();
+      const meta = m.querySelector("#mf-inst-meta");
+      const stepsEl = m.querySelector("#mf-inst-steps");
+      const nativeBtn = m.querySelector("#mf-inst-native");
+      if (meta) {
+        meta.innerHTML =
+          "TARGET OS: <b>" + env.os.toUpperCase() + "</b> // ENGINE: <b>" + env.browser.toUpperCase() +
+          "</b> // TRANSPORT: <b>" + (env.isSecure ? "HTTPS / SECURE" : "LAN HTTP") + "</b>";
+      }
+      if (nativeBtn) nativeBtn.style.display = deferredPrompt ? "inline-flex" : "none";
+      m.classList.add("open");
+      MuthurType.write(stepsEl, buildSteps(env), { speed: 14, jitter: 6, cursor: true });
+    }
+
+    function buildBanner() {
+      if (barEl) return barEl;
+      const env = detectEnv();
+      barEl = document.createElement("div");
+      barEl.id = "mf-install-bar";
+      const label =
+        env.os === "ios" || env.os === "ipados"
+          ? "ADD MU-TH-UR 6000 TO " + env.os.toUpperCase() + " HOME SCREEN FOR FULL-SCREEN CRT APP"
+          : env.os === "android"
+            ? "INSTALL MU-TH-UR 6000 AS AN ANDROID STANDALONE CRT APP"
+            : env.os === "windows"
+              ? "INSTALL MU-TH-UR 6000 AS A WINDOWS DESKTOP TERMINAL APP"
+              : "INSTALL MU-TH-UR 6000 AS A STANDALONE TERMINAL APP";
+      barEl.innerHTML =
+        '<div class="mf-inst-msg">' +
+        '<span class="mf-inst-badge">DEPLOY APP</span>' +
+        '<span id="mf-inst-banner-txt">' + label + "</span>" +
+        "</div>" +
+        '<div class="mf-inst-actions">' +
+        '<button type="button" class="mf-inst-go" id="mf-inst-bar-go">INSTALL APP</button>' +
+        '<button type="button" class="mf-inst-dismiss" id="mf-inst-bar-no" title="Dismiss banner">LATER</button>' +
+        "</div>";
+      const topbar = document.getElementById("mf-topbar");
+      if (topbar && topbar.parentNode) topbar.parentNode.insertBefore(barEl, topbar.nextSibling);
+      else document.body.prepend(barEl);
+
+      barEl.querySelector("#mf-inst-bar-go")?.addEventListener("click", () => {
+        if (deferredPrompt) triggerNativeInstall();
+        else openModal();
+      });
+      barEl.querySelector("#mf-inst-bar-no")?.addEventListener("click", () => {
+        barEl.classList.remove("open");
+        try { localStorage.setItem(DISMISS_KEY, "1"); } catch (_) {}
+      });
+      return barEl;
+    }
+
+    function hideAll() {
+      if (barEl) barEl.classList.remove("open");
+      const btn = document.getElementById("mf-install-btn");
+      if (btn) btn.style.display = "none";
+    }
+
+    function syncUI() {
+      const btn = document.getElementById("mf-install-btn");
+      if (isStandalone()) {
+        hideAll();
+        return;
+      }
+      if (btn) {
+        btn.style.display = "";
+        btn.classList.toggle("mf-install-ready", Boolean(deferredPrompt));
+        btn.textContent = deferredPrompt ? "INSTALL ⬇" : "INSTALL";
+      }
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(DISMISS_KEY) === "1"; } catch (_) {}
+      const env = detectEnv();
+      const autoOffer = deferredPrompt || env.os === "android" || env.os === "windows" || env.os === "ios" || env.os === "ipados" || env.isWebView;
+      if (autoOffer && !dismissed) {
+        const b = buildBanner();
+        const goBtn = b.querySelector("#mf-inst-bar-go");
+        if (goBtn) goBtn.textContent = deferredPrompt ? "INSTALL NOW ⬇" : "INSTALL APP";
+        b.classList.add("open");
+      }
+    }
+
+    function init() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+      }
+      document.getElementById("mf-install-btn")?.addEventListener("click", () => {
+        if (deferredPrompt) triggerNativeInstall();
+        else openModal();
+      });
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        syncUI();
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        hideAll();
+      });
+      syncUI();
+    }
+
+    return { init, openModal, triggerNativeInstall, isStandalone, detectEnv };
+  })();
+  window.MuthurInstall = MuthurInstall;
+
   function init() {
     document.body.classList.add("mf-active");
     const p = currentPath();
@@ -979,6 +1279,7 @@
     document.body.prepend(buildTopbar());
     initCrtOverlay();
     DeviceEdition.init();
+    MuthurInstall.init();
     injectSubmenuHomeIcons();
     startClock();
     bindGlobalEvents();

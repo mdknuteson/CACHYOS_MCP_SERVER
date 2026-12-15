@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#171408"/>
+      <stop offset="100%" stop-color="#070604"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect x="44" y="44" width="424" height="424" fill="none" stroke="#ffb000" stroke-width="12" filter="url(#glow)"/>
+  <rect x="64" y="64" width="384" height="384" fill="none" stroke="#5ce1e6" stroke-opacity="0.45" stroke-width="3"/>
+  <!-- 3-node Matter fabric triad in P3 amber + CRT cyan -->
+  <line x1="256" y1="138" x2="164" y2="274" stroke="#5ce1e6" stroke-width="10" filter="url(#glow)"/>
+  <line x1="256" y1="138" x2="348" y2="274" stroke="#5ce1e6" stroke-width="10" filter="url(#glow)"/>
+  <line x1="164" y1="274" x2="348" y2="274" stroke="#ffb000" stroke-width="10" filter="url(#glow)"/>
+  <circle cx="256" cy="138" r="24" fill="#ffe6a8" stroke="#ffb000" stroke-width="6" filter="url(#glow)"/>
+  <circle cx="164" cy="274" r="22" fill="#45ff8b" stroke="#080705" stroke-width="4" filter="url(#glow)"/>
+  <circle cx="348" cy="274" r="22" fill="#5ce1e6" stroke="#080705" stroke-width="4" filter="url(#glow)"/>
+  <text x="256" y="384" text-anchor="middle" fill="#ffe6a8" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="48" letter-spacing="6" filter="url(#glow)">MATTER</text>
+  <text x="256" y="422" text-anchor="middle" fill="#5ce1e6" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="22" letter-spacing="5">DECK 07 // 6000</text>
+</svg>
