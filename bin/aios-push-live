@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+branch=$(git rev-parse --abbrev-ref HEAD)
+[ "$branch" = main ] || { echo "refusing: on $branch, not main" >&2; exit 1; }
+exec git push cachyos main
