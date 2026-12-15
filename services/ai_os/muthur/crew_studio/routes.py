@@ -317,6 +317,36 @@ def r_personas_edit(c: Ctx) -> None:
         raise HttpError(400, str(exc))
 
 
+@route("GET", "/api/personal/bruder-up")
+def r_bruder_up_status(c: Ctx) -> None:
+    include_content = c.q("content", "0") in ("1", "true", "yes")
+    boot = aios_grok_archive.load_bruder_boot_stones(sync_drive=False, include_content=include_content)
+    c.json(
+        200,
+        {
+            "ok": True,
+            "active_persona": aios_grok_archive.list_personas().get("active"),
+            "missing_slots": [s for s in boot["missing_slots"] if s != "running_memory"],
+            "stones": boot["stones"],
+        },
+    )
+
+
+@route("POST", "/api/personal/bruder-up")
+def r_bruder_up(c: Ctx) -> None:
+    body = c.body
+    try:
+        res = aios_grok_archive.bruder_up(
+            strike_note=str(body.get("strike_note") or ""),
+            activate_persona=bool(body.get("activate_persona", True)),
+            sync_drive=bool(body.get("sync_drive", True)),
+            include_content=bool(body.get("include_content", False)),
+        )
+        c.json(200, res)
+    except Exception as exc:
+        raise HttpError(400, str(exc))
+
+
 @route("GET", "/api/personal/avatar")
 def r_avatar_info(c: Ctx) -> None:
     c.json(200, aios_grok_archive.get_avatar_info(persona_id=c.q("persona_id").strip().lower() or None, slot=c.q("slot", "persona").strip().lower()))
