@@ -33,6 +33,9 @@ for _p, _f in (
     ("/piano", "piano.html"),
     ("/home", "home.html"),
     ("/matter", "matter.html"),
+    ("/matter/ipad", "matter.html"),
+    ("/matter/android", "matter.html"),
+    ("/matter/ios", "matter.html"),
     ("/google", "google.html"),
 ):
     route("GET", _p, public=True)(_page(_f))
