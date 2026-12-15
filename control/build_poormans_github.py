@@ -103,7 +103,7 @@ def write_repo_tree_md(data: dict) -> None:
         f"- **Branch:** `{data['branch']}` (`{data['head']}`)",
         f"- **Tracked Files:** {data['file_count']} ({data['total_bytes'] / 1024 / 1024:.2f} MB)",
         f"- **Updated:** {data['generated_at_utc']}",
-        f"- **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail2c7e84.ts.net`)",
+        f"- **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail68d22d.ts.net`)",
         f"- **Primary MCP Endpoint:** `http://cachyos:8109/mcp`",
         "",
         "## Recent Commits",
@@ -196,9 +196,9 @@ def write_static_html(data: dict) -> None:
       <div class="card-hd">Live Host Endpoints</div>
       <div class="card-bd mono" style="font-size:12px; line-height:1.8">
         <div>MCP (37): <a href="http://cachyos:8109/mcp">cachyos:8109/mcp</a></div>
-        <div>Cockpit: <a href="https://cachyos.tail2c7e84.ts.net:10000">ts.net:10000</a></div>
-        <div>Web Console: <a href="https://cachyos.tail2c7e84.ts.net">cachyos.ts.net</a></div>
-        <div>Browser noVNC: <a href="https://cachyos.tail2c7e84.ts.net:8443">ts.net:8443</a></div>
+        <div>Cockpit: <a href="https://cachyos.tail68d22d.ts.net:10000">ts.net:10000</a></div>
+        <div>Web Console: <a href="https://cachyos.tail68d22d.ts.net">cachyos.ts.net</a></div>
+        <div>Browser noVNC: <a href="https://cachyos.tail68d22d.ts.net:8443">ts.net:8443</a></div>
       </div>
     </div>
   </aside>

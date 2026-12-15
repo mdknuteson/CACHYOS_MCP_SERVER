@@ -1,21 +1,82 @@
-|-- tcp://cachyos.tail2c7e84.ts.net:5001 (tailnet only)
-|-- tcp://100.72.56.35:5001
-|-- tcp://[fd7a:115c:a1e0::733a:3824]:5001
+|-- tcp://cachyos.tail68d22d.ts.net:8466 (tailnet only)
+|-- tcp://100.113.23.70:8466
+|-- tcp://[fd7a:115c:a1e0::ab39:1748]:8466
+|--> tcp://127.0.0.1:3389
+|-- tcp://cachyos.tail68d22d.ts.net:5001 (tailnet only)
+|-- tcp://100.113.23.70:5001
+|-- tcp://[fd7a:115c:a1e0::ab39:1748]:5001
 |--> tcp://127.0.0.1:5001
 
-https://cachyos.tail2c7e84.ts.net:10000 (tailnet only)
+https://cachyos.tail68d22d.ts.net:10000 (tailnet only)
 |-- / proxy http://127.0.0.1:8100
 
-https://cachyos.tail2c7e84.ts.net (tailnet only)
+https://cachyos.tail68d22d.ts.net (tailnet only)
 |-- /    proxy http://127.0.0.1:8110
 |-- /mcp proxy http://127.0.0.1:8109/mcp
 
-https://cachyos.tail2c7e84.ts.net:8443 (tailnet only)
+https://cachyos.tail68d22d.ts.net:8443 (tailnet only)
 |-- / proxy http://127.0.0.1:6080
 
-https://cachyos.tail2c7e84.ts.net:8445 (tailnet only)
+https://cachyos.tail68d22d.ts.net:8445 (tailnet only)
 |-- / proxy http://127.0.0.1:8118
 
-https://cachyos.tail2c7e84.ts.net:8446 (tailnet only)
+https://cachyos.tail68d22d.ts.net:8446 (tailnet only)
 |-- / proxy http://127.0.0.1:8109
+
+https://cachyos.tail68d22d.ts.net:8447 (tailnet only)
+|-- / proxy http://127.0.0.1:8099
+
+https://cachyos.tail68d22d.ts.net:8448 (tailnet only)
+|-- / proxy http://127.0.0.1:8113
+
+https://cachyos.tail68d22d.ts.net:8449 (tailnet only)
+|-- / proxy http://127.0.0.1:8115
+
+https://cachyos.tail68d22d.ts.net:8450 (tailnet only)
+|-- / proxy http://127.0.0.1:8105
+
+https://cachyos.tail68d22d.ts.net:8451 (tailnet only)
+|-- / proxy http://127.0.0.1:8119
+
+https://cachyos.tail68d22d.ts.net:8452 (tailnet only)
+|-- / proxy http://127.0.0.1:8112
+
+https://cachyos.tail68d22d.ts.net:8453 (tailnet only)
+|-- / proxy http://127.0.0.1:8114
+
+https://cachyos.tail68d22d.ts.net:8454 (tailnet only)
+|-- / proxy http://127.0.0.1:8787
+
+https://cachyos.tail68d22d.ts.net:8455 (tailnet only)
+|-- / proxy http://127.0.0.1:7681
+
+https://cachyos.tail68d22d.ts.net:8456 (tailnet only)
+|-- / proxy http://127.0.0.1:8080
+
+https://cachyos.tail68d22d.ts.net:8457 (tailnet only)
+|-- / proxy http://127.0.0.1:8081
+
+https://cachyos.tail68d22d.ts.net:8458 (tailnet only)
+|-- / proxy http://127.0.0.1:11434
+
+https://cachyos.tail68d22d.ts.net:8459 (tailnet only)
+|-- / proxy http://127.0.0.1:8000
+
+https://cachyos.tail68d22d.ts.net:8460 (tailnet only)
+|-- / proxy http://127.0.0.1:8107
+
+https://cachyos.tail68d22d.ts.net:8461 (tailnet only)
+|-- / proxy http://127.0.0.1:8108
+
+https://cachyos.tail68d22d.ts.net:8462 (tailnet only)
+|-- / proxy http://127.0.0.1:13390
+
+https://cachyos.tail68d22d.ts.net:8463 (tailnet only)
+|-- / proxy http://127.0.0.1:4153
+
+https://cachyos.tail68d22d.ts.net:8464 (tailnet only)
+|-- / proxy http://127.0.0.1:9999
+
+https://cachyos.tail68d22d.ts.net:8465 (tailnet only)
+|-- / proxy http://127.0.0.1:8045
 

@@ -46,7 +46,7 @@ git status --porcelain
 Check the service user can import the tree:
 
 ```
-sudo -u aicockpit -i python -m pytest -q --collect-only 2>&1 | tail -3
+python -m pytest -q --collect-only 2>&1 | tail -3
 ```
 
 ## 2. Ground rules
@@ -1285,5 +1285,5 @@ One phase per session.
 ## Notes for the operator
 
 - `pre-refactor` tag is the rollback: `git reset --hard pre-refactor`.
-- Do not merge to `main` until `tests/test_transport.py` passes *as `aicockpit`*, since the unit runs as that user.
+- Do not merge to `main` until `tests/test_transport.py` passes *as `arkan`*, since the unit runs as that user.
 - `cachyos` deploys on push. `bin/aios-push-live` is the only sanctioned path to it.

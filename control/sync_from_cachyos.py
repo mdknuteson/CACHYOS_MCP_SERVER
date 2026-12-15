@@ -94,7 +94,7 @@ def extract_tar_gz(blob: bytes, dest: Path, *, clean_first: bool = True) -> int:
 def sync_ai_os_linux(host: str) -> int:
     print("[1/6] Syncing /srv/aicockpit/repo/services/ai_os -> services/ai_os/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/ai_os \
+sudo -Hu arkan tar czf - -C /srv/aicockpit/repo/services/ai_os \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='settings.toml' \
@@ -139,7 +139,7 @@ sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/ai_os \
 def sync_web_console(host: str) -> int:
     print("[2/6] Syncing /srv/aicockpit/repo/services/web_console -> services/web_console/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/web_console \
+sudo -Hu arkan tar czf - -C /srv/aicockpit/repo/services/web_console \
   --exclude='.git' \
   --exclude='.venv' \
   --exclude='__pycache__' \
@@ -167,7 +167,7 @@ sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/web_console \
 def sync_cloud_stack_mcps(host: str) -> int:
     print("[3/6] Syncing /srv/aicockpit/repo/services/cloud_stack -> services/cloud_stack/ ...")
     script = """
-sudo -Hu aicockpit tar czf - -C /srv/aicockpit/repo/services/cloud_stack \
+sudo -Hu arkan tar czf - -C /srv/aicockpit/repo/services/cloud_stack \
   --exclude='__pycache__' \
   --exclude='*.pyc' \
   --exclude='*secret*' \
@@ -336,15 +336,15 @@ out = {
         "hostname": sh("hostname"),
         "kernel": sh("uname -r"),
         "os_pretty": sh("grep PRETTY_NAME /etc/os-release | cut -d= -f2").strip('"'),
-        "service_user": "aicockpit",
+        "service_user": "arkan",
         "service_root": "/srv/aicockpit",
         "lan_ip": sh("ip -4 -o addr show enp0s25 | awk '{print $4}' | cut -d/ -f1"),
         "tailscale_ip": sh("tailscale ip -4 2>/dev/null | head -n1"),
-        "tailscale_dns": "cachyos.tail2c7e84.ts.net",
-        "ai_os_linux_branch": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/ai_os rev-parse --abbrev-ref HEAD"),
-        "ai_os_linux_head": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/ai_os rev-parse --short HEAD"),
-        "web_console_branch": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/web_console rev-parse --abbrev-ref HEAD"),
-        "web_console_head": sh("sudo -Hu aicockpit git -C /srv/aicockpit/app/web_console rev-parse --short HEAD"),
+        "tailscale_dns": "cachyos.tail68d22d.ts.net",
+        "ai_os_linux_branch": sh("sudo -Hu arkan git -C /srv/aicockpit/app/ai_os rev-parse --abbrev-ref HEAD"),
+        "ai_os_linux_head": sh("sudo -Hu arkan git -C /srv/aicockpit/app/ai_os rev-parse --short HEAD"),
+        "web_console_branch": sh("sudo -Hu arkan git -C /srv/aicockpit/app/web_console rev-parse --abbrev-ref HEAD"),
+        "web_console_head": sh("sudo -Hu arkan git -C /srv/aicockpit/app/web_console rev-parse --short HEAD"),
         "active_aios_units": sh("systemctl list-units 'aios*' 'antigravity*' --state=active --no-legend --no-pager | awk '{print $1}'").splitlines(),
     },
 }

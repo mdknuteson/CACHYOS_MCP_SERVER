@@ -255,7 +255,7 @@ def cmd_deploy(args: argparse.Namespace) -> int:
     write_cmd = (
         f"sudo tee '{remote_path}' > /dev/null"
         if needs_sudo
-        else f"sudo -Hu aicockpit tee '{remote_path}' > /dev/null"
+        else f"sudo -Hu arkan tee '{remote_path}' > /dev/null"
     )
     res = ssh_run(args.host, write_cmd, stdin_bytes=data, timeout=30)
     if res.returncode != 0:

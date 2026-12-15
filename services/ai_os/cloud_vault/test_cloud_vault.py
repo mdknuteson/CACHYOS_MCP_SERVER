@@ -396,7 +396,7 @@ class TestCloudVault(unittest.TestCase):
 
         class _FakeHandler:
             headers = {
-                "Host": "cachyos.tail2c7e84.ts.net:10000",
+                "Host": "cachyos.tail68d22d.ts.net:10000",
                 "Tailscale-User-Login": "mdknuteson@example.com",
                 "X-Forwarded-Proto": "https",
             }
@@ -423,7 +423,7 @@ class TestCloudVault(unittest.TestCase):
             cvr.r_cloud_google_oauth_start(c2)
             code2, res2 = captured[-1]
             self.assertEqual(code2, 200)
-            self.assertEqual(res2["redirect_uri"], "https://cachyos.tail2c7e84.ts.net:10000/api/google/oauth/callback")
+            self.assertEqual(res2["redirect_uri"], "https://cachyos.tail68d22d.ts.net:10000/api/google/oauth/callback")
             self.assertFalse(res2["needs_manual_paste"])
             self.assertIn("photoslibrary.readonly", res2["auth_url"])
         finally:

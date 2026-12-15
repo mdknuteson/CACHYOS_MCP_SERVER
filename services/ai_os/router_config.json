@@ -351,12 +351,11 @@
   ],
   "routes": {
     "auto": [
+      "local-gpu",
       "venice-fast",
       "venice-uncensored",
       "grok-fast",
       "grok-cloud",
-      "local-llama",
-      "local-gpu",
       "local-moe",
       "local-ollama"
     ],

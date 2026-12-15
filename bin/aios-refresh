@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ $EUID -eq 0 ]]; then
-    sudo -Hu aicockpit python3 /srv/aicockpit/repo/services/ai_os/collect_os_knowledge.py
+    sudo -Hu arkan python3 /srv/aicockpit/repo/services/ai_os/collect_os_knowledge.py
     python3 /srv/aicockpit/repo/services/ai_os/collect_root_supplement.py
 else
     python3 /srv/aicockpit/repo/services/ai_os/collect_os_knowledge.py

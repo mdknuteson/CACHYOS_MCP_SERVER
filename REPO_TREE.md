@@ -3,7 +3,7 @@
 - **Branch:** `main` (`9ed5e1b`)
 - **Tracked Files:** 360 (6.63 MB)
 - **Updated:** 2026-12-11 23:46 UTC
-- **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail2c7e84.ts.net`)
+- **Live Host:** `cachyos` (LAN `192.168.8.222` / Tailscale `100.72.56.35` / `cachyos.tail68d22d.ts.net`)
 - **Primary MCP Endpoint:** `http://cachyos:8109/mcp`
 
 ## Recent Commits

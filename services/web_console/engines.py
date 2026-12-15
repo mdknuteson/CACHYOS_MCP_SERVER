@@ -947,8 +947,44 @@ _DSML_PARAM_RE = re.compile(r"<[|｜]DSML[|｜]\s*parameter\s+name=\"([^\"]+)\"[
 _TOOL_CALL_TAG_RE = re.compile(r"<tool_call>\s*(\{[\s\S]*?\})\s*</tool_call>", re.IGNORECASE)
 
 
+_JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(\{[\s\S]*?\})\s*```", re.IGNORECASE)
+_KNOWN_ROUTER_TOOLS = frozenset({"run_shell", "shell", "bash", "read_file", "write_file", "edit_file", "report_task_state"})
+
+
+def _parse_json_tool_obj(obj: Any, idx: int) -> dict[str, Any] | None:
+    """Convert a leaked JSON tool-call dict into an OpenAI-style tool_call if it targets a known router tool."""
+    if not isinstance(obj, dict):
+        return None
+    fn_name = ""
+    raw_args = None
+    fn_val = obj.get("function")
+    if isinstance(fn_val, dict) and fn_val.get("name"):
+        fn_name = str(fn_val["name"]).strip()
+        raw_args = fn_val.get("arguments")
+        if raw_args is None:
+            raw_args = fn_val.get("parameters") or fn_val.get("args") or {}
+    elif isinstance(fn_val, str) and fn_val.strip():
+        fn_name = fn_val.strip()
+        raw_args = obj.get("arguments")
+        if raw_args is None:
+            raw_args = obj.get("parameters") or obj.get("args") or obj.get("input") or {}
+    elif obj.get("name") or obj.get("tool"):
+        fn_name = str(obj.get("name") or obj.get("tool")).strip()
+        raw_args = obj.get("arguments")
+        if raw_args is None:
+            raw_args = obj.get("parameters") or obj.get("args") or obj.get("input") or {}
+    if fn_name.lower() not in _KNOWN_ROUTER_TOOLS:
+        return None
+    arg_str = raw_args if isinstance(raw_args, str) else json.dumps(raw_args or {}, ensure_ascii=False)
+    return {
+        "id": f"json_tc_{int(time.time() * 1000)}_{idx}",
+        "type": "function",
+        "function": {"name": fn_name, "arguments": arg_str},
+    }
+
+
 def _extract_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
-    """Parse fallback DSML or <tool_call> blocks emitted by models that leak raw tool markup into content."""
+    """Parse fallback DSML, <tool_call>, or leaked JSON tool blocks emitted by models into content."""
     if not text:
         return "", []
     calls: list[dict[str, Any]] = []
@@ -971,25 +1007,72 @@ def _extract_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
     if calls:
         cleaned = _DSML_BLOCK_RE.sub("", cleaned).strip()
 
+    tag_matched = False
     for m in _TOOL_CALL_TAG_RE.finditer(cleaned):
         try:
             obj = json.loads(m.group(1))
         except json.JSONDecodeError:
             continue
-        if isinstance(obj, dict) and obj.get("name"):
+        if not isinstance(obj, dict):
+            continue
+        if not (obj.get("name") or obj.get("function")):
+            continue
+        tc = _parse_json_tool_obj(obj, len(calls))
+        if tc is None and obj.get("name"):
             raw_args = obj.get("arguments") or obj.get("parameters") or {}
             arg_str = raw_args if isinstance(raw_args, str) else json.dumps(raw_args, ensure_ascii=False)
-            calls.append(
-                {
-                    "id": f"tc_{int(time.time() * 1000)}_{len(calls)}",
-                    "type": "function",
-                    "function": {"name": str(obj["name"]), "arguments": arg_str},
-                }
-            )
-    if calls:
+            tc = {
+                "id": f"tc_{int(time.time() * 1000)}_{len(calls)}",
+                "type": "function",
+                "function": {"name": str(obj["name"]), "arguments": arg_str},
+            }
+        if not tc:
+            continue
+        calls.append(tc)
+        tag_matched = True
+    if tag_matched:
         cleaned = _TOOL_CALL_TAG_RE.sub("", cleaned).strip()
 
+    def _strip_fence(m: re.Match[str]) -> str:
+        try:
+            obj = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            return m.group(0)
+        tc = _parse_json_tool_obj(obj, len(calls))
+        if tc:
+            calls.append(tc)
+            return ""
+        return m.group(0)
+
+    cleaned = _JSON_FENCE_RE.sub(_strip_fence, cleaned).strip()
+
+    stripped = cleaned.strip()
+    if not calls and stripped.startswith("{") and stripped.endswith("}"):
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            pass
+        else:
+            tc = _parse_json_tool_obj(obj, len(calls)) if obj is not None else None
+            if tc:
+                calls.append(tc)
+                cleaned = ""
+
     return cleaned, calls
+
+
+def _sanitize_leaked_tool_history(convo: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Prevent models from parroting prior turns that leaked raw tool JSON into assistant prose."""
+    out: list[dict[str, Any]] = []
+    for msg in convo:
+        m = dict(msg)
+        if m.get("role") == "assistant" and not m.get("tool_calls") and isinstance(m.get("content"), str):
+            cleaned, leaked = _extract_text_tool_calls(m["content"])
+            if leaked:
+                names = ", ".join(tc["function"]["name"] for tc in leaked)
+                m["content"] = cleaned or f"[prior turn attempted tool call ({names}) as raw JSON — use native tool calls and answer directly]"
+        out.append(m)
+    return out
 
 
 _BLOCKED_RE = re.compile(r"\b(blocked:|cannot proceed|cannot move any further|hard block|impossible without|unable to proceed)\b", re.IGNORECASE)
@@ -1295,7 +1378,7 @@ def stream_router(
     allow_write = mode != "plan"
     tools_schema = _router_tools_schema(allow_write) if agentic else None
 
-    convo: list[dict[str, Any]] = [dict(m) for m in messages]
+    convo: list[dict[str, Any]] = _sanitize_leaked_tool_history(messages) if agentic else [dict(m) for m in messages]
     if agentic:
         sess_block = format_session_state(sess)
         extra_sys = SESSION_CONTINUITY_CONTRACT + (f"\n\n{sess_block}" if sess_block else "")

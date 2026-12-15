@@ -6,7 +6,7 @@
   "service_root": "/srv/aicockpit",
   "lan_ip": "192.168.8.222",
   "tailscale_ip": "100.72.56.35",
-  "tailscale_dns": "cachyos.tail2c7e84.ts.net",
+  "tailscale_dns": "cachyos.tail68d22d.ts.net",
   "ai_os_linux_branch": "v5.1-amber-hull",
   "ai_os_linux_head": "9491309",
   "web_console_branch": "v5.1-amber-hull",

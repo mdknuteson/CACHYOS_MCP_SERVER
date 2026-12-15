@@ -44,7 +44,7 @@ case "$ACTION" in
         if [[ "$STATE" != "Running" || -z "$DNS_NAME" ]]; then
             echo ""
             echo "Tailscale is not logged in yet. To authenticate once (human approval):"
-            echo "  sudo tailscale up --operator=aicockpit"
+            echo "  sudo tailscale up --operator=arkan"
             echo "Then enable private Tailscale HTTPS Serve with:"
             echo "  /srv/aicockpit/app/ai_os/aios_tailscale_serve.sh enable"
         fi
@@ -53,7 +53,7 @@ case "$ACTION" in
         if [[ "$STATE" != "Running" || -z "$DNS_NAME" ]]; then
             echo "Tailscale is not logged in (BackendState=${STATE})." >&2
             echo "Run once as human operator:" >&2
-            echo "  sudo tailscale up --operator=aicockpit" >&2
+            echo "  sudo tailscale up --operator=arkan" >&2
             exit 1
         fi
         echo "Configuring private Tailscale HTTPS & TCP Serve on ${DNS_NAME}..."
