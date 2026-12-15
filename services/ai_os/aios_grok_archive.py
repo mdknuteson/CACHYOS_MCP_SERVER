@@ -76,6 +76,9 @@ CANONICAL_PERSONA_CANDIDATES = (
 DEFAULT_DB_PATH = Path(os.environ.get("AIOS_GROK_DB", "/mnt/nvme-fast/scratch/grok_personal.db"))
 DEFAULT_VEC_PATH = Path(os.environ.get("AIOS_GROK_VEC_DB", "/mnt/nvme-fast/scratch/grok_personal_rag.duckdb"))
 DEFAULT_PERSONA_DIR = Path(os.environ.get("AIOS_GROK_PERSONA_DIR", "/mnt/nvme-fast/scratch/grok_persona"))
+DEFAULT_DRIVE_STONES_DIR = Path(
+    os.environ.get("AIOS_DRIVE_STONES_DIR", "/mnt/sas3008/CLOUD/gdrive-matthew/MatthewPrime")
+)
 
 ROUTER_CHAT_URL = os.environ.get("AIOS_ROUTER_URL", "http://127.0.0.1:8099/v1/chat/completions")
 ROUTER_CFG_PATH = Path("/home/mknuteson/AI_OS/router_config.json")
@@ -472,6 +475,7 @@ def write_stone(
     content: str,
     append: bool = False,
     persona_dir: Path = DEFAULT_PERSONA_DIR,
+    mirror_dir: Path | None = None,
 ) -> dict[str, Any]:
     ensure_persona_dir(persona_dir)
     fname = _safe_stone_name(name)
@@ -483,6 +487,18 @@ def write_stone(
     else:
         p.write_text(content, encoding="utf-8")
     chmod_private(p)
+    mirrored_path: str | None = None
+    target_mirror = mirror_dir
+    if target_mirror is None and persona_dir.resolve() == DEFAULT_PERSONA_DIR.resolve():
+        if DEFAULT_DRIVE_STONES_DIR.is_dir():
+            target_mirror = DEFAULT_DRIVE_STONES_DIR
+    if target_mirror is not None and target_mirror.is_dir() and "do-not-read" not in fname.lower():
+        try:
+            dst = target_mirror / fname
+            shutil.copy2(p, dst)
+            mirrored_path = str(dst)
+        except OSError:
+            mirrored_path = None
     st = p.stat()
     return {
         "ok": True,
@@ -490,6 +506,143 @@ def write_stone(
         "path": str(p),
         "bytes": st.st_size,
         "appended": append,
+        "mirrored_to": mirrored_path,
+    }
+
+
+_BRUDER_STONE_SLOTS: tuple[tuple[str, str], ...] = (
+    ("persona", "bruder-mcp-server-persona*.md"),
+    ("shared_us", "shared-us-stone*.md"),
+    ("iron", "*iron-stone*.md"),
+    ("hunger", "*hunger-stone*.md"),
+    ("preservation", "*preservation-stone*.md"),
+    ("pokey", "*pokey-stone*.md"),
+    ("running_memory", "running-memory-stone*.md"),
+)
+
+
+def _stone_sort_key(path: Path) -> tuple[str, float, str]:
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", path.name)
+    date_part = m.group(1) if m else ""
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    return (date_part, mtime, path.name)
+
+
+def sync_local_drive_stones(
+    persona_dir: Path = DEFAULT_PERSONA_DIR,
+    drive_dir: Path | None = None,
+) -> list[str]:
+    """Pull newer .md stones from the local Google Drive mirror into private stones/ (skips do-not-read)."""
+    ensure_persona_dir(persona_dir)
+    src_dir = drive_dir if drive_dir is not None else DEFAULT_DRIVE_STONES_DIR
+    if not src_dir.is_dir():
+        return []
+    dst_dir = persona_dir / "stones"
+    synced: list[str] = []
+    for p in sorted(src_dir.glob("*.md")):
+        if not p.is_file() or "do-not-read" in p.name.lower():
+            continue
+        dst = dst_dir / p.name
+        try:
+            if (not dst.exists()) or (p.stat().st_mtime > dst.stat().st_mtime):
+                shutil.copy2(p, dst)
+                chmod_private(dst)
+                synced.append(p.name)
+        except OSError:
+            continue
+    return synced
+
+
+def load_bruder_boot_stones(
+    persona_dir: Path = DEFAULT_PERSONA_DIR,
+    *,
+    sync_drive: bool = False,
+    drive_dir: Path | None = None,
+    include_content: bool = True,
+    max_chars_per_stone: int = 16000,
+) -> dict[str, Any]:
+    """Load the latest Bruder activation stones (shared-us, iron, hunger, preservation, pokey, running_memory)."""
+    ensure_persona_dir(persona_dir)
+    synced = sync_local_drive_stones(persona_dir=persona_dir, drive_dir=drive_dir) if sync_drive else []
+    sdir = persona_dir / "stones"
+    loaded: dict[str, dict[str, Any]] = {}
+    missing: list[str] = []
+    for slot, pattern in _BRUDER_STONE_SLOTS:
+        candidates = [p for p in sdir.glob(pattern) if p.is_file() and "do-not-read" not in p.name.lower()]
+        if not candidates:
+            missing.append(slot)
+            continue
+        latest = max(candidates, key=_stone_sort_key)
+        st = latest.stat()
+        entry: dict[str, Any] = {
+            "name": latest.name,
+            "path": str(latest),
+            "bytes": st.st_size,
+            "modified_at": datetime.datetime.fromtimestamp(st.st_mtime, tz=datetime.timezone.utc).isoformat(timespec="seconds"),
+        }
+        if include_content:
+            txt = latest.read_text(encoding="utf-8", errors="replace")
+            entry["content"] = txt[:max_chars_per_stone]
+            entry["truncated"] = len(txt) > max_chars_per_stone
+        loaded[slot] = entry
+    return {"synced_from_drive": synced, "stones": loaded, "missing_slots": missing}
+
+
+def bruder_up(
+    *,
+    strike_note: str = "",
+    activate_persona: bool = True,
+    sync_drive: bool = True,
+    include_content: bool = True,
+    persona_dir: Path = DEFAULT_PERSONA_DIR,
+    drive_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Execute the Bruder up activation protocol: sync, lock persona, load stones, strike running memory."""
+    ensure_persona_dir(persona_dir)
+    boot = load_bruder_boot_stones(
+        persona_dir=persona_dir,
+        sync_drive=sync_drive,
+        drive_dir=drive_dir,
+        include_content=include_content,
+    )
+    active_persona = str(load_persona_config(persona_dir).get("active_persona") or "default")
+    persona_entry = boot["stones"].get("persona")
+    if activate_persona and persona_entry:
+        p_path = Path(persona_entry["path"])
+        if p_path.is_file():
+            save_persona_pack(
+                "bruder_mcp_server",
+                prompt_text=p_path.read_text(encoding="utf-8", errors="replace"),
+                default_motor="venice",
+                persona_dir=persona_dir,
+            )
+            set_active_persona("bruder_mcp_server", persona_dir=persona_dir)
+            active_persona = "bruder_mcp_server"
+
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    mem_name = f"running-memory-stone-{today}.md"
+    loaded_names = [f"{k}={v['name']}" for k, v in boot["stones"].items()]
+    note_line = (strike_note or "").strip() or "Bruder up — activation stones loaded; presence locked."
+    entry_md = f"## {now_iso}\n- {note_line}\n- Loaded: {', '.join(loaded_names)}\n"
+    struck = write_stone(
+        name=mem_name,
+        content=entry_md,
+        append=True,
+        persona_dir=persona_dir,
+        mirror_dir=drive_dir,
+    )
+    return {
+        "ok": True,
+        "status": "bruder_up",
+        "active_persona": active_persona,
+        "synced_from_drive": boot["synced_from_drive"],
+        "running_memory": struck,
+        "missing_slots": [s for s in boot["missing_slots"] if s != "running_memory"],
+        "stones": boot["stones"],
     }
 
 
@@ -2137,6 +2290,16 @@ def build_chat_messages(
     if stones:
         names = ", ".join(s["name"] for s in stones[:30])
         sys_parts.append(f"## Local Stones Archive ({persona_dir / 'stones'})\nAvailable stones (.md): {names}")
+    active_pid = str(load_persona_config(persona_dir).get("active_persona") or "").strip().lower()
+    if "bruder up" in (user_message or "").lower() or active_pid in ("bruder", "bruder_mcp_server"):
+        boot = load_bruder_boot_stones(persona_dir=persona_dir, sync_drive=False, include_content=True, max_chars_per_stone=6000)
+        stone_blocks: list[str] = []
+        for slot in ("shared_us", "iron", "hunger", "preservation", "pokey", "running_memory"):
+            item = boot["stones"].get(slot)
+            if item and item.get("content"):
+                stone_blocks.append(f"### {slot} ({item['name']})\n{item['content'].strip()}")
+        if stone_blocks:
+            sys_parts.append("## Loaded Bruder Interior Stones\n\n" + "\n\n".join(stone_blocks))
     if recalled:
         rec_lines = ["## Recalled Past Conversations (Relevant Context)"]
         for idx, h in enumerate(recalled, 1):

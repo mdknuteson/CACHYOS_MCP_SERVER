@@ -705,6 +705,32 @@
     },
     "additionalProperties": false
   },
+  "aios_bruder_up": {
+    "type": "object",
+    "properties": {
+      "strike_note": {
+        "type": "string",
+        "default": "",
+        "description": "Optional note to strike into today's running-memory-stone immediately"
+      },
+      "activate_persona": {
+        "type": "boolean",
+        "default": true,
+        "description": "Ensure bruder_mcp_server persona is synced and set active"
+      },
+      "sync_drive": {
+        "type": "boolean",
+        "default": true,
+        "description": "Pull newer .md stones from local MatthewPrime mirror before loading"
+      },
+      "include_content": {
+        "type": "boolean",
+        "default": true,
+        "description": "Return full stone markdown contents alongside metadata"
+      }
+    },
+    "additionalProperties": false
+  },
   "aios_os_health": {
     "type": "object",
     "properties": {},

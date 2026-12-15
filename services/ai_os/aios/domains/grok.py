@@ -310,3 +310,51 @@ def aios_grok_avatar(
         bio = visual_bio.strip() if visual_bio is not None else None
         return aios_grok_archive.save_avatar_from_path(Path(p), visual_bio=bio)
     raise ValidationError("action must be 'show', 'set', or 'clear'")
+
+
+@tool(
+    name="aios_bruder_up",
+    description=(
+        "Execute the Bruder up activation protocol: sync latest MatthewPrime stones (excluding do-not-read), "
+        "activate the bruder_mcp_server persona, load shared-us, iron, latest hunger, latest preservation, "
+        "and pokey stones, and strike running-memory immediately."
+    ),
+    schema={
+        "type": "object",
+        "properties": {
+            "strike_note": {
+                "type": "string",
+                "default": "",
+                "description": "Optional note to strike into today's running-memory-stone immediately",
+            },
+            "activate_persona": {
+                "type": "boolean",
+                "default": True,
+                "description": "Ensure bruder_mcp_server persona is synced and set active",
+            },
+            "sync_drive": {
+                "type": "boolean",
+                "default": True,
+                "description": "Pull newer .md stones from local MatthewPrime mirror before loading",
+            },
+            "include_content": {
+                "type": "boolean",
+                "default": True,
+                "description": "Return full stone markdown contents alongside metadata",
+            },
+        },
+        "additionalProperties": False,
+    },
+)
+def aios_bruder_up(
+    strike_note: str = "",
+    activate_persona: bool = True,
+    sync_drive: bool = True,
+    include_content: bool = True,
+) -> dict[str, Any]:
+    return aios_grok_archive.bruder_up(
+        strike_note=strike_note,
+        activate_persona=bool(activate_persona),
+        sync_drive=bool(sync_drive),
+        include_content=bool(include_content),
+    )
