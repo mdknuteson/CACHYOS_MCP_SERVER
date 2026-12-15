@@ -31,7 +31,7 @@ TasksMax=512
 # --- filesystem: NO ProtectSystem / NO ProtectKernelTunables (aios-ctl writes /etc + /proc/sys) ---
 PrivateTmp=yes
 ProtectHome=read-only
-ReadWritePaths=/srv/aicockpit /mnt/nvme-fast/aicockpit /etc/aios /var/lib/aios /mnt/sas3008
+ReadWritePaths=/srv/aicockpit /mnt/nvme-fast/aicockpit -/etc/aios /var/lib/aios /mnt/sas3008 -/home/arkan/.config/antigravity-web-console -/home/arkan/.config/aios
 UMask=0077
 
 # --- kernel surface (safe subset only) ---
