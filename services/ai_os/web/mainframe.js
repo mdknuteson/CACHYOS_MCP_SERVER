@@ -26,6 +26,7 @@
     { key: "F5", id: "console", label: "CONSOLE", href: "/console", desc: "Live Interactive PTY · tmux · Shared Clipboard" },
     { key: "F6", id: "rea", label: "REA", href: "/rea", desc: "Reverse Engineer Anything Console" },
     { key: "F7", id: "iot", label: "IOT/HOME", href: "/home", desc: "Google Home · Matter Fabric · Wireless MIDI" },
+    { key: "MTR", id: "matter", label: "MATTER", href: "/matter", desc: "Custom Matter Console · Google Home · Apple HomeKit · Thread · Bonjour" },
     { key: "F8", id: "piano", label: "PIANO", href: "/piano", desc: "Roland KR-177 Bench & MIDI Accompanist" },
     { key: "F9", id: "hmi", label: "HMI", href: "/hmi", desc: "CrowPanel 7.0 Remote Touch Mirror" },
     { key: "F10", id: "eye", label: "EYE", href: "/eye", desc: "Mobile Sensing & Vision Node (Note 4)" },
@@ -89,6 +90,7 @@
       '<span class="mf-chip" id="mf-auth-chip">AUTH: --</span>' +
       '<span class="mf-chip" id="mf-clock-chip">--:--:--</span>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-sfx-btn" title="1979 MU-TH-UR Computing Audio (OFF / COMPUTE / AMBIENT)">SFX: OFF</button>' +
+      '<button type="button" class="mf-ctrl-btn" id="mf-dev-btn" title="Switch CRT Device Edition (AUTO / IPAD / ANDROID / IOS)">DEV: AUTO</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-crt-btn" title="Toggle CRT scanline filter">CRT: ON</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-cmd-btn" title="Open Command Prompt (Ctrl+K)">CMD ^K</button>' +
       '<button type="button" class="mf-ctrl-btn" id="mf-lock-btn" title="Open Mainframe Boot / Login Terminal">LOCK</button>' +
@@ -774,6 +776,136 @@
   })();
   window.MuthurAudio = MuthurAudio;
 
+  const DeviceEdition = (function () {
+    const MODES = ["auto", "ipad", "android", "ios"];
+    const STORE_KEY = "aios_mf_device";
+
+    function ensureMeta(name, content) {
+      let el = document.querySelector('meta[name="' + name + '"]');
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute("name", name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    }
+
+    function injectPwaHead() {
+      const vp = document.querySelector('meta[name="viewport"]');
+      if (vp && !(vp.getAttribute("content") || "").includes("viewport-fit=cover")) {
+        vp.setAttribute("content", (vp.getAttribute("content") || "width=device-width,initial-scale=1") + ",viewport-fit=cover");
+      }
+      ensureMeta("theme-color", "#080705");
+      ensureMeta("apple-mobile-web-app-capable", "yes");
+      ensureMeta("apple-mobile-web-app-status-bar-style", "black-translucent");
+      ensureMeta("apple-mobile-web-app-title", "MU-TH-UR 6000");
+      ensureMeta("mobile-web-app-capable", "yes");
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const lk = document.createElement("link");
+        lk.rel = "manifest";
+        lk.href = "/manifest.json";
+        document.head.appendChild(lk);
+      }
+      if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+        const ic = document.createElement("link");
+        ic.rel = "apple-touch-icon";
+        ic.href = "/icon.svg";
+        document.head.appendChild(ic);
+      }
+    }
+
+    function detectUA() {
+      const p = currentPath().toLowerCase();
+      if (p === "/ipad" || p.endsWith("/ipad")) return "ipad";
+      if (p === "/android" || p.endsWith("/android")) return "android";
+      if (p === "/ios" || p.endsWith("/ios")) return "ios";
+      const ua = navigator.userAgent || "";
+      const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIPad) return "ipad";
+      if (/iPhone|iPod/i.test(ua)) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      return "desktop";
+    }
+
+    function apply(mode) {
+      const safe = MODES.includes(mode) ? mode : "auto";
+      const resolved = safe === "auto" ? detectUA() : safe;
+      document.body.dataset.mfDevice = resolved;
+      try { localStorage.setItem(STORE_KEY, safe); } catch (_) {}
+      const btn = document.getElementById("mf-dev-btn");
+      if (btn) {
+        btn.textContent = "DEV: " + (safe === "auto" ? "AUTO/" + resolved.toUpperCase() : safe.toUpperCase());
+        btn.classList.toggle("active", safe !== "auto");
+      }
+    }
+
+    function buildMobileDock() {
+      if (document.getElementById("mf-mobile-dock")) return;
+      const dock = document.createElement("nav");
+      dock.id = "mf-mobile-dock";
+      dock.setAttribute("aria-label", "MU-TH-UR Mobile Thumb Deck");
+      const p = currentPath();
+      const items = [
+        { label: "STUDIO", href: "/" },
+        { label: "MATTER", href: "/matter" },
+        { label: "OPS", href: "/ops" },
+        { label: "CONSOLE", href: "/console" },
+      ];
+      dock.innerHTML =
+        items
+          .map(
+            (it) =>
+              '<a class="mf-dock-btn' +
+              (p === it.href ? " active" : "") +
+              '" href="' +
+              it.href +
+              '">' +
+              it.label +
+              "</a>"
+          )
+          .join("") +
+        '<button type="button" class="mf-dock-btn" id="mf-dock-cmd">DECKS ☰</button>';
+      document.body.appendChild(dock);
+      dock.querySelector("#mf-dock-cmd")?.addEventListener("click", () => {
+        document.getElementById("mf-cmd-btn")?.click();
+      });
+    }
+
+    function init() {
+      injectPwaHead();
+      buildMobileDock();
+      const qs = new URLSearchParams(window.location.search).get("device");
+      const p = currentPath().toLowerCase();
+      let initial = "auto";
+      if (qs && MODES.includes(qs.toLowerCase())) initial = qs.toLowerCase();
+      else if (p === "/ipad" || p.endsWith("/ipad")) initial = "ipad";
+      else if (p === "/android" || p.endsWith("/android")) initial = "android";
+      else if (p === "/ios" || p.endsWith("/ios")) initial = "ios";
+      else {
+        try { initial = localStorage.getItem(STORE_KEY) || "auto"; } catch (_) {}
+      }
+      apply(initial);
+
+      document.getElementById("mf-dev-btn")?.addEventListener("click", () => {
+        let cur = "auto";
+        try { cur = localStorage.getItem(STORE_KEY) || "auto"; } catch (_) {}
+        const next = MODES[(MODES.indexOf(cur) + 1) % MODES.length];
+        apply(next);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (document.body.dataset.mfDevice === "android" && navigator.vibrate) {
+          if (e.target && e.target.closest && e.target.closest("button, a.mf-nav-item, a.mf-dock-btn")) {
+            try { navigator.vibrate(10); } catch (_) {}
+          }
+        }
+      });
+    }
+
+    return { init, apply };
+  })();
+  window.MuthurDevice = DeviceEdition;
+
   function init() {
     document.body.classList.add("mf-active");
     const p = currentPath();
@@ -783,6 +915,7 @@
 
     document.body.prepend(buildTopbar());
     initCrtOverlay();
+    DeviceEdition.init();
     injectSubmenuHomeIcons();
     startClock();
     bindGlobalEvents();

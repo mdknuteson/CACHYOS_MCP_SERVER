@@ -23,6 +23,9 @@ def _page(rel: str):
 
 for _p, _f in (
     ("/", "index.html"),
+    ("/ipad", "index.html"),
+    ("/android", "index.html"),
+    ("/ios", "index.html"),
     ("/ops", "ops.html"),
     ("/antigravity", "antigravity.html"),
     ("/console", "console.html"),

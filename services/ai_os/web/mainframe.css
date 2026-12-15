@@ -621,3 +621,117 @@ body.mf-active .panel input[type="range"] {
   accent-color: #ffb000 !important;
 }
 
+/* ============================================================================
+   70s/80s INDUSTRIAL CRT DEVICE EDITIONS — IPAD WEB · ANDROID · IOS
+   ============================================================================ */
+
+#mf-mobile-dock {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  background: #060503;
+  border-top: 2px solid #ffb000;
+  padding: 6px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+
+#mf-mobile-dock .mf-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  background: #141009;
+  border: 1px solid rgba(255, 176, 0, 0.42);
+  border-bottom: 3px solid #b57d1e;
+  color: #ffca55;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#mf-mobile-dock .mf-dock-btn.active {
+  background: #ffb000;
+  color: #080705;
+  border-color: #ffe6a8;
+  text-shadow: none;
+}
+
+/* --- IPAD WEB EDITION (Tactile Split-Console CRT) --- */
+body.mf-active[data-mf-device="ipad"] {
+  touch-action: manipulation;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+body.mf-active[data-mf-device="ipad"] #mf-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+body.mf-active[data-mf-device="ipad"] .mf-nav-rail {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;
+}
+body.mf-active[data-mf-device="ipad"] .mf-nav-item,
+body.mf-active[data-mf-device="ipad"] .mf-ctrl-btn,
+body.mf-active[data-mf-device="ipad"] button,
+body.mf-active[data-mf-device="ipad"] .btn {
+  min-height: 44px;
+  font-size: 0.80rem;
+}
+
+/* --- ANDROID EDITION (Full-Width Industrial CRT + Thumb Dock + Haptics) --- */
+body.mf-active[data-mf-device="android"] {
+  touch-action: manipulation;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.mf-active[data-mf-device="android"] .mf-node-meta,
+body.mf-active[data-mf-device="android"] .mf-nav-rail {
+  display: none !important;
+}
+body.mf-active[data-mf-device="android"] #mf-mobile-dock {
+  display: grid;
+}
+body.mf-active[data-mf-device="android"] button,
+body.mf-active[data-mf-device="android"] .btn,
+body.mf-active[data-mf-device="android"] input,
+body.mf-active[data-mf-device="android"] select,
+body.mf-active[data-mf-device="android"] textarea {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+/* --- IOS IPHONE EDITION (Notch/Safe-Area CRT Handset + Zero-Zoom 16px Inputs) --- */
+body.mf-active[data-mf-device="ios"] {
+  touch-action: manipulation;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.mf-active[data-mf-device="ios"] #mf-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+body.mf-active[data-mf-device="ios"] .mf-node-meta,
+body.mf-active[data-mf-device="ios"] .mf-nav-rail {
+  display: none !important;
+}
+body.mf-active[data-mf-device="ios"] #mf-mobile-dock {
+  display: grid;
+}
+body.mf-active[data-mf-device="ios"] input,
+body.mf-active[data-mf-device="ios"] select,
+body.mf-active[data-mf-device="ios"] textarea {
+  font-size: 16px !important;
+  min-height: 46px;
+}
+body.mf-active[data-mf-device="ios"] button,
+body.mf-active[data-mf-device="ios"] .btn {
+  min-height: 44px;
+}
+
+
