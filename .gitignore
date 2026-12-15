@@ -4,6 +4,7 @@ mandate.md
 *.env
 *secret*
 !*secret*.example
+!services/ai_os/aios/secrets.py
 token
 creds.txt
 settings.toml

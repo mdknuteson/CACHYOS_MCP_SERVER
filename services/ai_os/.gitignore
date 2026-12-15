@@ -11,6 +11,7 @@ firmware/**/.pio/
 firmware/**/wifi_secrets.h
 *secret*
 !*secret*.example
+!aios/secrets.py
 archive_stale/
 t[1-5].sh
 android/**/build/
