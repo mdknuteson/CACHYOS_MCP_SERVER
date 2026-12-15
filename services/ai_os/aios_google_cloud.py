@@ -83,7 +83,8 @@ CONFIG_DIR = Path(os.environ.get("AIOS_CONFIG_DIR", str(Path.home() / ".config" 
 STORE_PATH = CONFIG_DIR / "google_cloud.json"
 PICKED_CACHE_PATH = CONFIG_DIR / "google_photos_picked.json"
 RCLONE_CONF_PATH = Path(os.environ.get("AIOS_RCLONE_CONF", str(Path.home() / ".config" / "rclone" / "rclone.conf")))
-RCLONE_MOUNT_DIR = Path(os.environ.get("AIOS_GDRIVE_MOUNT", str(Path.home() / "GoogleDrive")))
+RCLONE_MOUNT_DIR = Path(os.environ.get("AIOS_GDRIVE_MOUNT", "/mnt/gdrive"))
+DEFAULT_LOGIN_HINT = os.environ.get("AIOS_GOOGLE_LOGIN_HINT", "matthew.knuteson@gmail.com")
 DEFAULT_SYNC_DIR = Path(os.environ.get("AIOS_GOOGLE_SYNC_DIR", "/mnt/nvme-fast/cloud-stack/google-sync"))
 MAX_UPLOAD_BYTES = 28 * 1024 * 1024  # 28 MiB
 
@@ -474,6 +475,8 @@ class GoogleCloudManager:
             "code_challenge_method": "S256",
             "state": state_tok,
         }
+        if DEFAULT_LOGIN_HINT:
+            params["login_hint"] = DEFAULT_LOGIN_HINT
         return {
             "ok": True,
             "auth_url": f"{GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}",
@@ -622,16 +625,17 @@ class GoogleCloudManager:
     # -------------------- rclone FUSE Mount Sync --------------------
 
     def rclone_status(self) -> dict[str, Any]:
-        mount_exists = self.rclone_mount_dir.exists()
+        real_mount = os.path.realpath(str(self.rclone_mount_dir))
+        mount_exists = Path(real_mount).exists()
         is_mounted = False
         try:
-            is_mounted = os.path.ismount(str(self.rclone_mount_dir))
+            is_mounted = os.path.ismount(real_mount)
         except Exception:
             is_mounted = False
         svc_state = "unknown"
         try:
             r = subprocess.run(
-                ["systemctl", "--user", "is-active", "rclone-gdrive.service"],
+                ["systemctl", "is-active", "aios-gdrive.service"],
                 capture_output=True,
                 text=True,
                 timeout=4,
@@ -641,11 +645,12 @@ class GoogleCloudManager:
             svc_state = "unavailable"
         return {
             "conf_exists": self.rclone_conf_path.is_file(),
-            "mount_dir": str(self.rclone_mount_dir),
+            "mount_dir": real_mount,
             "mount_exists": mount_exists,
             "is_mounted": is_mounted,
-            "service": "rclone-gdrive.service",
+            "service": "aios-gdrive.service",
             "service_state": svc_state,
+            "expected_account": DEFAULT_LOGIN_HINT,
         }
 
     def sync_token_to_rclone(self, *, restart_service: bool = True) -> dict[str, Any]:
@@ -691,17 +696,40 @@ class GoogleCloudManager:
         restarted = False
         restart_msg = ""
         if restart_service:
+            # Prefer aios-ops-agent loopback control plane (works under NoNewPrivileges=yes)
             try:
-                r = subprocess.run(
-                    ["systemctl", "--user", "restart", "rclone-gdrive.service"],
-                    capture_output=True,
-                    text=True,
-                    timeout=10,
-                )
-                restarted = r.returncode == 0
-                restart_msg = (r.stdout or r.stderr or "").strip()
+                tok = ""
+                sec_file = CONFIG_DIR / "secrets.env"
+                if sec_file.is_file():
+                    for line in sec_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+                        if line.startswith("AIOS_SERVICE_TOKEN="):
+                            tok = line.split("=", 1)[1].strip().strip("'\"")
+                            break
+                if tok:
+                    req = urllib.request.Request(
+                        "http://127.0.0.1:8119/ctl",
+                        data=json.dumps({"args": ["service", "restart", "aios-gdrive.service"]}).encode("utf-8"),
+                        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        body = json.loads(resp.read().decode("utf-8", errors="replace"))
+                        restarted = bool(body.get("ok"))
+                        restart_msg = str(body.get("output") or body.get("error") or "").strip()
             except Exception as exc:
                 restart_msg = str(exc)
+            if not restarted:
+                try:
+                    r = subprocess.run(
+                        ["sudo", "-n", "systemctl", "restart", "aios-gdrive.service"],
+                        capture_output=True,
+                        text=True,
+                        timeout=12,
+                    )
+                    restarted = r.returncode == 0
+                    restart_msg = (r.stdout or r.stderr or restart_msg).strip()
+                except Exception as exc:
+                    restart_msg = str(exc)
 
         return {
             "ok": True,

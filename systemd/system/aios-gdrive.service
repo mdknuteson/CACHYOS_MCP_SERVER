@@ -1,0 +1,30 @@
+[Unit]
+Description=AI_OS Google Drive Startup Mount (matthew.knuteson@gmail.com -> /mnt/gdrive)
+Documentation=man:rclone(1)
+After=network-online.target local-fs.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=arkan
+Group=ai-collab
+Slice=aios.slice
+Environment=AIOS_GDRIVE_REMOTE=gdrive
+Environment=AIOS_GDRIVE_MOUNT=/mnt/gdrive
+Environment=AIOS_RCLONE_CONF=/home/arkan/.config/rclone/rclone.conf
+Environment=AIOS_GDRIVE_CACHE_DIR=/mnt/nvme-fast/scratch/rclone-cache
+Environment=EXPECTED_GOOGLE_EMAIL=matthew.knuteson@gmail.com
+ExecStartPre=-/usr/bin/fusermount3 -uz /mnt/gdrive
+ExecStart=/usr/local/bin/aios-gdrive-mount
+ExecStop=/usr/bin/fusermount3 -uz /mnt/gdrive
+TimeoutStartSec=45
+TimeoutStopSec=15
+KillMode=mixed
+Restart=on-failure
+RestartSec=30s
+
+[Install]
+WantedBy=multi-user.target
