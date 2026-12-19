@@ -20,6 +20,7 @@ google_photos_picked.json
 *.db.tmp
 services/ai_os/aios_memory.db
 services/ai_os/os_knowledge.db
+services/ai_os/tendril/tendril.jsonl
 services/ai_os/research
 services/ai_os/archive_stale
 services/web_console/console.db

@@ -1,0 +1,25 @@
+[Unit]
+Description=Tendril serial daemon (persistent owner of /dev/ttyACM0)
+Documentation=file:///mnt/nvme-fast/cloud-stack/AI_OS_LINUX/tendril/README.md
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX/tendril
+ExecStart=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX/tendril/.venv/bin/python -u /mnt/nvme-fast/cloud-stack/AI_OS_LINUX/tendril/tendril_daemon.py
+Restart=always
+RestartSec=3
+# boot grace: give udev time to settle the CDC-ACM node before the first open
+ExecStartPre=/bin/sh -c 'sleep 2'
+Environment=TENDRIL_LOG=/mnt/nvme-fast/cloud-stack/AI_OS_LINUX/tendril/tendril.jsonl
+Environment=TENDRIL_SOCK=%t/tendril.sock
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tendril-daemon
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=default.target

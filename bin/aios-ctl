@@ -75,7 +75,7 @@ valid_managed_unit() {
 
 valid_sysctl_key() {
     case "$1" in
-        vm.dirty_bytes|vm.dirty_background_bytes|vm.swappiness|vm.vfs_cache_pressure|vm.max_map_count)
+        vm.dirty_bytes|vm.dirty_background_bytes|vm.swappiness|vm.vfs_cache_pressure|vm.max_map_count|vm.overcommit_memory)
             return 0 ;;
         fs.inotify.max_user_watches|fs.inotify.max_user_instances|fs.inotify.max_queued_events)
             return 0 ;;

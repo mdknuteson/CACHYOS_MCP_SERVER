@@ -11,7 +11,7 @@ from typing import Any
 AI_OS = Path("/srv/aicockpit/repo/services/ai_os")
 sys.path.insert(0, str(AI_OS))
 
-import aios_mcp_lib  # noqa: E402
+from aios.domains.memory import aios_memory_remember  # noqa: E402
 import aios_mind  # noqa: E402
 
 
@@ -39,7 +39,7 @@ def console_health() -> Any:
 
 
 def memory_remember_preference(key: str, value: str, rationale: str = "") -> dict[str, Any]:
-    return aios_mcp_lib.memory_remember(kind="preference", title=key, body=value, extra=rationale)
+    return aios_memory_remember(kind="preference", title=key, body=value, extra=rationale)
 
 
 def cloud_stack_status() -> dict[str, Any]:

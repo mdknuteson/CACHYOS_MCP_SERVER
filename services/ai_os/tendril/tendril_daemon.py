@@ -10,6 +10,7 @@ serves commands over a unix socket so CLI runs never touch the tty directly.
   python3 tendril_daemon.py --status   # is it alive?
   python3 tendril_daemon.py --stop
 """
+import fcntl
 import json
 import os
 import socket
@@ -19,10 +20,26 @@ import time
 
 import tendril
 
-SOCK = os.environ.get("TENDRIL_SOCK", "/tmp/tendril.sock")
-PIDF = "/tmp/tendril.pid"
+def _rt_dir():
+    """Pick a rendezvous dir that is shared between the systemd user manager
+    and interactive shells. /tmp is NOT safe: the user manager and the
+    antigravity-web-console service each get a private tmpfs, so a socket bound
+    in one /tmp is invisible (ECONNREFUSED) to clients in the other.
+    /run/user/<uid> is a single shared tmpfs, so prefer it."""
+    for cand in (os.environ.get("XDG_RUNTIME_DIR"), "/run/user/%d" % os.getuid()):
+        if cand and os.path.isdir(cand) and os.access(cand, os.W_OK):
+            return cand
+    return "/tmp"
+
+
+_RT = _rt_dir()
+SOCK = os.environ.get("TENDRIL_SOCK", os.path.join(_RT, "tendril.sock"))
+PIDF = os.path.join(_RT, "tendril.pid")
 
 _pending = {}
+_subs = set()
+_sublock = threading.Lock()
+_own_ino = None
 _plock = threading.Lock()
 _ser = None
 _stop = threading.Event()
@@ -35,6 +52,20 @@ def audit(rec):
             f.write(json.dumps(rec) + "\n")
     except Exception:
         pass
+
+
+def broadcast(obj):
+    """Fan an unsolicited board event out to every subscribed client."""
+    data = (json.dumps(obj) + "\n").encode()
+    with _sublock:
+        dead = []
+        for c in _subs:
+            try:
+                c.sendall(data)
+            except Exception:
+                dead.append(c)
+        for c in dead:
+            _subs.discard(c)
 
 
 def reader():
@@ -57,6 +88,7 @@ def reader():
             continue
         if "ev" in obj:
             audit({"dir": "rx", "resp": obj})
+            broadcast(obj)
             continue
         rid = obj.get("id")
         with _plock:
@@ -80,6 +112,13 @@ def handle(conn):
             except Exception as e:
                 f.write((json.dumps({"ok": False, "err": "badjson:" + str(e)}) + "\n").encode())
                 f.flush()
+                continue
+            if req.get("c") == "subscribe":
+                f.write((json.dumps({"ok": True, "c": "subscribe", "sub": True}) + "\n").encode())
+                f.flush()
+                with _sublock:
+                    _subs.add(conn)
+                audit({"dir": "daemon", "ev": "subscribe"})
                 continue
             rid = req.get("id") or int(time.time() * 1000) % 100000
             req["id"] = rid
@@ -108,6 +147,8 @@ def handle(conn):
     except Exception:
         pass
     finally:
+        with _sublock:
+            _subs.discard(conn)
         try:
             conn.close()
         except Exception:
@@ -115,11 +156,16 @@ def handle(conn):
 
 
 def serve():
+    global _own_ino
     if os.path.exists(SOCK):
         os.unlink(SOCK)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     srv.bind(SOCK)
     os.chmod(SOCK, 0o600)
+    try:
+        _own_ino = os.stat(SOCK).st_ino
+    except OSError:
+        _own_ino = None
     srv.listen(8)
     srv.settimeout(1.0)
     while not _stop.is_set():
@@ -157,6 +203,17 @@ def main():
                 pass
         return 0
 
+    # Exclusive lock: a second daemon must fail fast instead of unlinking the
+    # live daemon's socket and orphaning it (that left a dead socket on disk
+    # while the real daemon kept running, so every CLI call fell back to the
+    # tty and collided).
+    lockf = open(os.path.join(_RT, "tendril.lock"), "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("another daemon holds the lock", file=sys.stderr)
+        return 0
+
     _ser = tendril.serial.Serial(tendril.PORT, tendril.BAUD, timeout=0.5)
     time.sleep(0.2)
     _ser.reset_input_buffer()
@@ -176,7 +233,13 @@ def main():
         _stop.set()
         audit({"dir": "daemon", "ev": "stop"})
         try:
-            os.unlink(SOCK)
+            # Only unlink if the path still points at our own socket. A dying
+            # daemon must not delete the socket a freshly started daemon just
+            # bound, or the path is left dangling and every client gets
+            # ECONNREFUSED while the live daemon keeps listening on an
+            # unreachable inode.
+            if _own_ino is not None and os.stat(SOCK).st_ino == _own_ino:
+                os.unlink(SOCK)
         except Exception:
             pass
         try:

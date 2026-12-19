@@ -28,7 +28,7 @@ def overhaul_mind_boot(oneline: bool = True) -> dict[str, Any]:
 def overhaul_stack_status() -> dict[str, Any]:
     st = load_cloud_module("ai-overhaul", "overhaul_mcp_lib").cloud_stack_status()
     st["unified_mcp"] = "http://127.0.0.1:8109/mcp"
-    st["service_user"] = "aicockpit"
+    st["service_user"] = "arkan"
     st["root"] = "/srv/aicockpit"
     return st
 
