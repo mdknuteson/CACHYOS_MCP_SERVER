@@ -1,5 +1,5 @@
 [Unit]
-Description=AI_OS NUMA-Distributed llama.cpp Server (127.0.0.1:8080, qwen3-30b-a3b)
+Description=AI_OS NUMA-Local llama.cpp Server (127.0.0.1:8080, qwen3-30b-a3b, node0-pinned)
 After=network-online.target local-fs.target
 RequiresMountsFor=/mnt/nvme-fast
 
@@ -10,7 +10,25 @@ Group=ai-collab
 Slice=aios.slice
 MemoryLow=16G
 MemorySwapMax=0
-ExecStart=/srv/aicockpit/venvs/compute/opt/llama-cpp/current/llama-server --model /srv/aicockpit/models/ollama/blobs/sha256-58574f2e94b99fb9e4391408b57e5aeaaaec10f6384e9a699fc2cb43a5c8eabf --alias local-default --host 127.0.0.1 --port 8080 --threads 24 --threads-batch 32 --ctx-size 16384 --parallel 2 --numa distribute -fa on --chat-template-file /srv/aicockpit/venvs/compute/opt/llama-cpp/qwen3-toggle-think.jinja --no-warmup
+# mlock of an 18.5 GiB model needs the memlock rlimit lifted.
+LimitMEMLOCK=infinity
+# Bind the whole service to node0 memory + node0 CPUs. Strict membind guarantees
+# zero remote pages; the 2.1x interconnect penalty never gets paid.
+# Native systemd NUMA binding: strict membind to node0, CPUs node0-only.
+NUMAPolicy=bind
+NUMAMask=0
+CPUAffinity=0-15 32-47
+ExecStart=/srv/aicockpit/venvs/compute/opt/llama-cpp/current/llama-server \
+  --model /srv/aicockpit/models/ollama/blobs/sha256-58574f2e94b99fb9e4391408b57e5aeaaaec10f6384e9a699fc2cb43a5c8eabf \
+  --alias local-default --host 127.0.0.1 --port 8080 \
+  --threads 16 --threads-batch 16 \
+  --cpu-range 0-15,32-47 --cpu-strict 1 \
+  --cpu-range-batch 0-15,32-47 --cpu-strict-batch 1 \
+  --ctx-size 16384 --parallel 2 \
+  --numa isolate --load-mode mlock \
+  -fa on \
+  --chat-template-file /srv/aicockpit/venvs/compute/opt/llama-cpp/qwen3-toggle-think.jinja \
+  --no-warmup
 Restart=on-failure
 RestartSec=5
 Nice=0
